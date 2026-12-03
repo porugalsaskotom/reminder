@@ -1,5 +1,5 @@
 import {
-  taskRecurrence, taskState, pendingTasks as pending
+  taskRecurrence, taskState
 } from "../domain/recurrence.js";
 import { clock, dayKey as key } from "../utils/time.js";
 
