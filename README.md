@@ -27,17 +27,6 @@ The `BOT_TOKEN`, `CHAT_ID`, and `WEBHOOK_SECRET` secrets are configured in Cloud
 - `src/presentation/` - Screen text, keyboards, and state presentation
 - `src/infrastructure/` - D1 and Telegram API integrations
 - `src/utils/` - Shared time utilities
-- `tests/` - Automated domain, time, and task-use-case tests
-
-## Tests
-
-Run the automated test suite with:
-
-```sh
-npm test
-```
-
-The project uses Node.js's built-in test runner and does not require test dependencies.
 
 ## Recurrence types
 
