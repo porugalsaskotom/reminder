@@ -40,7 +40,7 @@ The current list and add-menu presentation reads these optional fields from `def
 - `addLabel`: label used in the add menu
 - `creation`: currently supported values are `text` and `day_then_text`
 
-The current creation handler interprets `text` as asking for the task text immediately and `day_then_text` as selecting a day (1-31) before asking for the text. These are not yet a fully extensible prompt-strategy registry. If a new type needs different inputs, validation, or multiple parameters, explicitly design and implement the corresponding application flow rather than pretending metadata alone handles it.
+The current creation handler interprets `text` as asking for the task text immediately, `day_then_text` as selecting a day (1-31) before asking for the text, and `month_day_then_text` as selecting a month and day before asking for the text. These are not yet a fully extensible prompt-strategy registry. If a new type needs different inputs, validation, or multiple parameters, explicitly design and implement the corresponding application flow rather than pretending metadata alone handles it.
 
 ## 3. Register the type
 
@@ -93,7 +93,7 @@ Trace how the type participates in:
 - Reminder eligibility and scheduled processing in `src/worker.js`
 - Completion toggling in `src/application/task-use-cases.js`
 
-Check relevant boundaries for the recurrence rule, invalid or missing parameters, timezone behavior, and date transitions. A task type that is visible in the all-tasks list but never becomes active for reminders is not complete.
+Check relevant boundaries for the recurrence rule, invalid or missing parameters, timezone behavior, and date transitions. For yearly dates, explicitly check year rollover and February 29 in leap and non-leap years. A task type that is visible in the all-tasks list but never becomes active for reminders is not complete.
 
 ## 7. Preserve stored-data compatibility
 
