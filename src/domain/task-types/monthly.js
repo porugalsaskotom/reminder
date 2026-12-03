@@ -13,23 +13,17 @@ export const monthlyRecurrence = {
   },
 
   getState(task, state, date, recurrence) {
-    const p = parts(date, state.utc_offset);
+    const currentDate = dayKey(date, state.reset_at, state.utc_offset);
+    const [year, month] = currentDate.split("-").map(Number);
     const requestedDay = Number(recurrence.day) || 1;
-    const lastDay = new Date(Date.UTC(
-      Number(p.year),
-      Number(p.month),
-      0
-    )).getUTCDate();
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const dueDay = Math.min(requestedDay, lastDay);
+    const dueDate = year + "-" + String(month).padStart(2, "0") + "-" +
+      String(dueDay).padStart(2, "0");
 
-    if (Number(p.day) < dueDay) return "waiting";
+    if (currentDate < dueDate) return "waiting";
 
-    const offset = parseUtcOffset(state.utc_offset) ?? 240;
-    const dueAt = Date.UTC(
-      Number(p.year),
-      Number(p.month) - 1,
-      dueDay
-    ) - offset * 60000;
+    const dueAt = dayStart(dueDate, state.utc_offset, state.reset_at);
     const completedAt = task.last_completed_at
       ? new Date(task.last_completed_at).getTime()
       : 0;
