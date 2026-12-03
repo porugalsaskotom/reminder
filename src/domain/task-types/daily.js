@@ -2,6 +2,7 @@ import { dayKey, dayStart } from "../../utils/time.js";
 
 export const dailyRecurrence = {
   type: "daily",
+  ui: { sectionLabel: "ежедневные", addLabel: "ежедневную", creation: "text" },
 
   getState(task, state, date) {
     const completedAt = task.last_completed_at
