@@ -1,5 +1,17 @@
 import { parts } from "../../utils/time.js";
 
+export function isValidYearlyDate(month, day) {
+  const numericMonth = Number(month);
+  const numericDay = Number(day);
+  if (!Number.isInteger(numericMonth) || !Number.isInteger(numericDay) ||
+      numericMonth < 1 || numericMonth > 12 || numericDay < 1) {
+    return false;
+  }
+
+  const maxDay = new Date(Date.UTC(2024, numericMonth, 0)).getUTCDate();
+  return numericDay <= maxDay;
+}
+
 export const yearlyRecurrence = {
   type: "yearly",
   ui: {
@@ -20,11 +32,7 @@ export const yearlyRecurrence = {
     const current = parts(date);
     const month = Number(recurrence.month);
     const requestedDay = Number(recurrence.day);
-    const maxValidDay = new Date(Date.UTC(2024, month, 0)).getUTCDate();
-    if (!Number.isInteger(month) || !Number.isInteger(requestedDay) ||
-        month < 1 || month > 12 || requestedDay < 1 || requestedDay > maxValidDay) {
-      return "unsupported";
-    }
+    if (!isValidYearlyDate(month, requestedDay)) return "unsupported";
 
     const lastDay = new Date(Date.UTC(
       Number(current.year),
