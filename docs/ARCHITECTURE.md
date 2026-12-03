@@ -88,6 +88,7 @@ New format:
 - Monthly: `recurrence: { type: "monthly", day: 1..31 }`
 - Yearly: `recurrence: { type: "yearly", month: 1..12, day: 1..31 }`
 - Timezone: `utc_offset: "+04:00"` (or another valid fixed UTC offset)
+- Period start: `reset_at: "06:00"` (shared by daily, monthly, and yearly recurrence)
 
 Yearly date validation allows February 29, but rejects dates that cannot exist in the selected month. In non-leap years, February 29 is observed on February 28.
 
