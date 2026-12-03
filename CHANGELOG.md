@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-04 - yearly recurrence
+
+- Added a yearly task type with month-and-day recurrence
+- Added month/day selection when creating yearly tasks and date editing from task details
+- Displayed yearly dates as `month.day:` in the all-tasks list
+- Sorted yearly tasks by calendar date and treated February 29 as February 28 in non-leap years
+- Updated architecture and development documentation
+- No existing task records or production infrastructure were migrated or changed
+
 ## 2026-12-04 - agent onboarding and recurrence type guide
 
 - Made `AGENTS.md` the explicit entry point with task-specific reading paths
