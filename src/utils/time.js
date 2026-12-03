@@ -4,7 +4,8 @@ export function parseUtcOffset(value) {
 
   const hours = Number(match[2]);
   const minutes = Number(match[3]);
-  if (hours > 14 || minutes > 59 || (hours === 14 && minutes !== 0)) {
+  if (hours > (match[1] === "-" ? 12 : 14) || minutes > 59 ||
+      (hours === 14 && minutes !== 0) || (match[1] === "-" && hours === 12 && minutes !== 0)) {
     return null;
   }
 
