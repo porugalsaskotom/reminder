@@ -19,7 +19,7 @@ Required contract:
 
 Optional contract:
 
-- `resetForNewDay(task)`: return the task representation to use when the application resets the day
+- `resetForNewDay(task)`: optional type-specific cleanup when the shared period boundary advances
 - `sortTasks(tasks, date, state)`: return a sorted copy or array for this type's section
 
 Keep recurrence rules in the domain module. Do not import Telegram, D1, application handlers, or presentation modules into it. Use shared date/time helpers from `src/utils/time.js` where appropriate.
@@ -93,7 +93,7 @@ Trace how the type participates in:
 - Reminder eligibility and scheduled processing in `src/worker.js`
 - Completion toggling in `src/application/task-use-cases.js`
 
-Check relevant boundaries for the recurrence rule, invalid or missing parameters, timezone behavior, and date transitions. For yearly dates, explicitly check year rollover and February 29 in leap and non-leap years. A task type that is visible in the all-tasks list but never becomes active for reminders is not complete.
+All recurrence types share the configured period boundary (`state.reset_at`, default `06:00`) and fixed UTC offset (`state.utc_offset`). Evaluate the effective calendar date using that boundary rather than assuming midnight. A task scheduled for a date becomes due at the period-start time on that date. Check relevant boundaries immediately before and after the boundary, invalid or missing parameters, timezone behavior, and date transitions. For monthly dates, check days 29-31 and shorter-month fallback. For yearly dates, explicitly check year rollover and February 29 in leap and non-leap years. A task type that is visible in the all-tasks list but never becomes active for reminders is not complete.
 
 ## 7. Preserve stored-data compatibility
 
