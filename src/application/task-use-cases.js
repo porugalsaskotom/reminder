@@ -27,6 +27,15 @@ export function changeMonthlyTaskDay(state, taskId, day) {
   return task;
 }
 
+export function changeYearlyTaskDate(state, taskId, month, day) {
+  const task = state.tasks.find(item => item.id === taskId);
+  if (!task || taskRecurrence(task).type !== "yearly") return null;
+  task.recurrence = { ...taskRecurrence(task), month, day };
+  delete task.period;
+  delete task.schedule;
+  return task;
+}
+
 export function toggleTaskCompletion(state, taskId, date) {
   const task = state.tasks.find(item => item.id === taskId);
   if (!task) return null;
