@@ -89,7 +89,7 @@ Trace how the type participates in:
 
 - `taskState()`, `pendingTasks()`, and `isTaskDone()`
 - `groupTasks()` and section sorting
-- Daily reset through `resetTaskForNewDay()`
+- Shared period boundary through `state.reset_at`; optional type-specific cleanup through `resetTaskForNewDay()`
 - Reminder eligibility and scheduled processing in `src/worker.js`
 - Completion toggling in `src/application/task-use-cases.js`
 
