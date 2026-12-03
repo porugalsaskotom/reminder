@@ -51,7 +51,7 @@ reminder/
 - обязательный `getState(task, state, date, recurrence)`, возвращающий `active`, `waiting`, `done` или `unsupported`
 - необязательный `resetForNewDay(task)`, если типу нужно особое поведение при смене дня
 
-Новый тип регистрируется через `registerRecurrenceType()`. Например, будущий `yearly.js` должен содержать только правила ежегодного цикла, а не Telegram-кнопки или SQL.
+Новый тип регистрируется через `registerRecurrenceType()`. Для автоматического появления в интерфейсе определение типа также содержит `ui.sectionLabel`, `ui.addLabel` и `ui.creation` (`text` или `day_then_text`). При необходимости тип может определить `sortTasks(tasks, date, state)`. Например, будущий `yearly.js` должен содержать правила ежегодного цикла и метаданные интерфейса, а не Telegram-кнопки или SQL.
 
 ### Application - application/
 
