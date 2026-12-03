@@ -1,54 +1,54 @@
 # reminder
 
-Telegram-бот повторяющихся задач и напоминаний.
+A Telegram bot for recurring tasks and reminders.
 
-## Назначение
+## Purpose
 
-Бот показывает задачи, позволяет отмечать выполнение, управлять повторениями и настраивать интервал и окно уведомлений.
+The bot displays tasks, lets users mark them as completed, manage recurrence, and configure the notification interval and active hours.
 
-## Инфраструктура
+## Infrastructure
 
 - **Runtime:** Cloudflare Workers
-- **Хранилище:** Cloudflare D1, таблица `bot_state`, поле `state_json`
-- **Интеграция:** Telegram Bot API через webhook
-- **Часовой пояс:** `Asia/Tbilisi`
+- **Storage:** Cloudflare D1, `bot_state` table, `state_json` field
+- **Integration:** Telegram Bot API via webhook
+- **Timezone:** `Asia/Tbilisi`
 - **Cron:** `*/15 * * * *`
 - **Entry point:** `src/worker.js`
 
-Секреты `BOT_TOKEN`, `CHAT_ID` и `WEBHOOK_SECRET` задаются в Cloudflare и не хранятся в репозитории.
+The `BOT_TOKEN`, `CHAT_ID`, and `WEBHOOK_SECRET` secrets are configured in Cloudflare and must not be stored in the repository.
 
-## Структура исходников
+## Source structure
 
-- `src/worker.js` - точки входа Cloudflare и запуск прикладных обработчиков
-- `src/application/` - обработка Telegram-команд, callback и пользовательских сценариев
-- `src/config/` - начальное состояние и конфигурация
-- `src/domain/` - модель задач и правила повторения
-- `src/domain/task-types/` - отдельные реализации типов повторения с метаданными интерфейса для регистрации
-- `src/presentation/` - тексты экранов, клавиатуры и отображение состояния
-- `src/infrastructure/` - D1 и Telegram API
-- `src/utils/` - общие утилиты времени
+- `src/worker.js` - Cloudflare entry points and application orchestration
+- `src/application/` - Telegram command, callback, and user-flow handling
+- `src/config/` - Initial state and configuration
+- `src/domain/` - Task model and recurrence rules
+- `src/domain/task-types/` - Recurrence implementations and their UI registration metadata
+- `src/presentation/` - Screen text, keyboards, and state presentation
+- `src/infrastructure/` - D1 and Telegram API integrations
+- `src/utils/` - Shared time utilities
 
-## Типы повторения
+## Recurrence types
 
-Сейчас поддерживаются:
+Currently supported:
 
-- `daily` - ежедневное повторение
-- `monthly` - ежемесячное повторение с днём месяца
+- `daily` - Daily recurrence
+- `monthly` - Monthly recurrence on a specified day
 
-Типы регистрируются в `src/domain/recurrence.js`. Новый тип должен реализовать контракт `getState(task, state, date, recurrence)`. При необходимости он может реализовать `resetForNewDay(task)`. Правила конкретного типа не должны попадать в общий обработчик webhook или Cron.
+Types are registered in `src/domain/recurrence.js`. A new type must implement the `getState(task, state, date, recurrence)` contract. It may also implement `resetForNewDay(task)` when needed. Type-specific rules must not be placed in the shared webhook or Cron handlers.
 
-Пока сценарии создания задач и часть экранов списка привязаны к ежедневному и ежемесячному типам. При добавлении нового типа нужно обновить доменный реестр, пользовательский сценарий и отображение.
+Task creation flows and some list screens are currently coupled to the daily and monthly types. Adding another type requires updating the domain registry, the relevant user flow, and presentation.
 
-Старые записи D1 с полями `period` и `schedule` продолжают поддерживаться. Новые записи используют `recurrence`. Формат существующих данных не мигрировался.
+Existing D1 records using `period` and `schedule` remain supported. New records use `recurrence`. Existing data has not been migrated.
 
-## Деплой
+## Deployment
 
-Cloudflare Workers Builds подключён к GitHub, ветка деплоя - `main`. Команда деплоя: `npx wrangler deploy`. Каждый push в `main` запускает автоматическую сборку и деплой.
+Cloudflare Workers Builds is connected to GitHub and deploys the `main` branch. The deployment command is `npx wrangler deploy`. A push to `main` triggers an automated build and deployment.
 
-Конфигурация Worker, D1 binding и Cron описаны в `wrangler.toml`. Секреты остаются в Cloudflare.
+Worker configuration, the D1 binding, and Cron schedule are defined in `wrangler.toml`. Secrets remain in Cloudflare.
 
-## Документация
+## Documentation
 
-- [Архитектура](docs/ARCHITECTURE.md)
-- [Правила разработки](docs/DEVELOPMENT.md)
-- [История изменений](CHANGELOG.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Development guide](docs/DEVELOPMENT.md)
+- [Changelog](CHANGELOG.md)
