@@ -45,6 +45,7 @@ The domain model must not depend on Telegram or D1.
 - `recurrence.js` - recurrence type registry, legacy-format compatibility, and shared task operations
 - `task-types/daily.js` - daily task rules
 - `task-types/monthly.js` - monthly task rules
+- `task-types/yearly.js` - annual task rules
 
 Recurrence type contract:
 
@@ -84,6 +85,7 @@ New format:
 
 - Daily: `recurrence: { type: "daily" }`
 - Monthly: `recurrence: { type: "monthly", day: 1..31 }`
+- Yearly: `recurrence: { type: "yearly", month: 1..12, day: 1..31 }`
 
 Completion is stored in `last_completed_at`.
 
@@ -111,4 +113,4 @@ Secrets must never be committed to GitHub.
 
 1. Verify the current build and the main Telegram flows after each change
 
-Task lists and the add menu are already generated from registered recurrence types. To add a type, register its domain definition with UI metadata and a supported creation flow.
+Task lists and the add menu are generated from registered recurrence types. Daily, monthly, and yearly recurrence strategies are registered. Yearly dates are displayed as `month.day:`; February 29 is observed on February 28 in non-leap years.
