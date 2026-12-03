@@ -4,7 +4,7 @@ A Telegram bot for recurring tasks and reminders.
 
 ## Purpose
 
-The bot displays tasks, lets users mark them as completed, manage recurrence, and configure the notification interval, active hours, and UTC offset.
+The bot displays tasks, lets users mark them as completed, manage recurrence, and configure the notification interval, active hours, period start time, and UTC offset.
 
 ## Infrastructure
 
