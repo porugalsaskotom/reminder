@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-04 - yearly date validation
+
+- Added shared calendar validation for yearly month/day values
+- Applied validation when creating and editing yearly tasks, as well as when evaluating yearly task state
+- February 29 remains valid; impossible dates such as February 30 are rejected before they can be saved
+- Updated the architecture guide to include the yearly module and describe its validation
+- No D1 data, Cloudflare configuration, webhook, Cron schedule, or production deployment was changed
+
+
 ## 2026-12-04 - yearly recurrence
 
 - Added a yearly task type with month-and-day recurrence
