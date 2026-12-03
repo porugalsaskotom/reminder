@@ -29,3 +29,12 @@
 - Обновлены README, архитектура и правила разработки
 - Формат данных D1, bindings, webhook и Cron не менялись
 - UI и application handlers пока остаются в worker.js и будут выделены следующими этапами
+
+
+## 2026-12-04 - выделение Telegram presentation layer
+
+- Тексты экранов, inline-клавиатуры и управление сообщениями экранов вынесены в `src/presentation/telegram-ui.js`
+- Presentation получает Telegram и storage-функции через объект зависимостей
+- Worker оставлен точкой входа и пока содержит application handlers
+- Обновлены README, архитектура и правила разработки
+- Формат D1, bindings, webhook и Cron не менялись
