@@ -74,11 +74,11 @@ Register new types with `registerRecurrenceType()`. For automatic UI integration
 
 ### Utils - utils/
 
-- `time.js` - timezone handling, time parsing, day keys, time windows, and formatting
+- `time.js` - fixed UTC-offset parsing, local day keys, time windows, and formatting
 
 ### Config - config/
 
-- `default-state.js` - application initial state
+- `default-state.js` - application initial state, including the default UTC offset
 
 ## Data model and backward compatibility
 
@@ -87,8 +87,11 @@ New format:
 - Daily: `recurrence: { type: "daily" }`
 - Monthly: `recurrence: { type: "monthly", day: 1..31 }`
 - Yearly: `recurrence: { type: "yearly", month: 1..12, day: 1..31 }`
+- Timezone: `utc_offset: "+04:00"` (or another valid fixed UTC offset)
 
 Yearly date validation allows February 29, but rejects dates that cannot exist in the selected month. In non-leap years, February 29 is observed on February 28.
+
+The default offset for existing state records without `utc_offset` remains `+04:00`. Supported offsets range from `-12:00` to `+14:00` in `чч:мм` format. The offset is fixed and does not automatically change for daylight saving time.
 
 Completion is stored in `last_completed_at`.
 
@@ -108,7 +111,7 @@ Bindings:
 - `WEBHOOK_SECRET` - webhook verification secret
 - `DB` - D1 database
 
-Timezone: `Asia/Tbilisi`. Cron: `*/15 * * * *`.
+Default UTC offset: `+04:00`. Cron: `*/15 * * * *`.
 
 Secrets must never be committed to GitHub.
 
