@@ -4,9 +4,7 @@ export function createTask(state, { text, recurrence }) {
   const task = {
     id: state.next_task_id++,
     text,
-    recurrence: recurrence.type === "monthly"
-      ? { type: "monthly", day: recurrence.day }
-      : { type: "daily" },
+    recurrence: { ...recurrence },
     last_completed_at: null
   };
   state.tasks.push(task);
