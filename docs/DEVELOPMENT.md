@@ -77,7 +77,7 @@ Telegram update handlers live in `src/application/telegram-handlers.js`. They ar
 
 ## Task use cases
 
-Task operations live in `src/application/task-use-cases.js`. Handlers must not directly mutate task fields or the `state.tasks` array. Creation, renaming, changing a monthly task's day, toggling completion, and deletion must go through use-case functions. User-input validation and screen selection remain in Telegram handlers. Use cases must not depend on the Telegram API or UI.
+Task operations live in `src/application/task-use-cases.js`. Handlers must not directly mutate task fields or the `state.tasks` array. Creation, renaming, changing a monthly task's day or a yearly task's date, toggling completion, and deletion must go through use-case functions. User-input validation and screen selection remain in Telegram handlers. Use cases must not depend on the Telegram API or UI.
 
 ## Registry-driven recurrence UI
 
