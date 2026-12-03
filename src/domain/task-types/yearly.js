@@ -29,30 +29,22 @@ export const yearlyRecurrence = {
   },
 
   getState(task, state, date, recurrence) {
-    const current = parts(date, state.utc_offset);
+    const currentDate = dayKey(date, state.reset_at, state.utc_offset);
+    const [year, currentMonth, currentDay] = currentDate.split("-").map(Number);
     const month = Number(recurrence.month);
     const requestedDay = Number(recurrence.day);
     if (!isValidYearlyDate(month, requestedDay)) return "unsupported";
 
-    const lastDay = new Date(Date.UTC(
-      Number(current.year),
-      month,
-      0
-    )).getUTCDate();
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const dueDay = Math.min(requestedDay, lastDay);
-    const currentMonth = Number(current.month);
-    const currentDay = Number(current.day);
 
     if (currentMonth < month || (currentMonth === month && currentDay < dueDay)) {
       return "waiting";
     }
 
-    const offset = parseUtcOffset(state.utc_offset) ?? 240;
-    const dueAt = Date.UTC(
-      Number(current.year),
-      month - 1,
-      dueDay
-    ) - offset * 60000;
+    const dueDate = year + "-" + String(month).padStart(2, "0") + "-" +
+      String(dueDay).padStart(2, "0");
+    const dueAt = dayStart(dueDate, state.utc_offset, state.reset_at);
     const completedAt = task.last_completed_at
       ? new Date(task.last_completed_at).getTime()
       : 0;
