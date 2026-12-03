@@ -62,8 +62,9 @@ Registering a domain type does not automatically add a user-facing task creation
 - Yearly tasks, including year boundaries and February 29 in leap and non-leap years
 - Completing and undoing task completion
 - Creating, editing, and deleting tasks
-- Notification interval, active hours, pause, and resume
+- Notification interval, active hours, UTC offset, pause, and resume
 - No reminders when the task list is empty or outside the active window
+- UTC offset parsing, including positive, negative, fractional-hour, and invalid values
 - Telegram message updates and cleanup
 
 ## Deployment
