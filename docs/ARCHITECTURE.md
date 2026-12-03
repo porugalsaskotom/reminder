@@ -17,7 +17,7 @@ reminder/
 │   │   └── task-types/
 │   │       ├── daily.js
 │   │       └── monthly.js
-│   ├── presentation/
+│   ├── application/\n│   │   └── telegram-handlers.js\n│   ├── presentation/
 │   │   └── telegram-ui.js
 │   ├── infrastructure/
 │   │   ├── storage.js
@@ -33,7 +33,7 @@ reminder/
 
 ### Entry point - worker.js
 
-Содержит Cloudflare handlers (`fetch`, `scheduled`), обработку команд, сообщений и callback-сценариев, а также прикладную оркестрацию. Он передаёт UI-зависимости в presentation layer. Следующий этап - вынести сценарии в application-модули.
+Содержит только Cloudflare handlers (`fetch`, `scheduled`), загрузку/сохранение состояния и запуск прикладных модулей. Логика Telegram-команд, сообщений и callback-сценариев находится в `application/telegram-handlers.js`.
 
 ### Domain - domain/
 
@@ -51,7 +51,7 @@ reminder/
 
 Новый тип регистрируется через `registerRecurrenceType()`. Например, будущий `yearly.js` должен содержать только правила ежегодного цикла, а не Telegram-кнопки или SQL.
 
-### Presentation - presentation/
+### Application - application/\n\n- `telegram-handlers.js` - маршрутизация Telegram-команд и callback, сценарии создания/изменения/удаления задач и настроек\n- Получает Telegram-транспорт, сохранение состояния и UI-функции через зависимости\n\n### Presentation - presentation/
 
 - `telegram-ui.js` - тексты экранов, inline-клавиатуры, управление сообщениями экранов и представление задач
 - Модуль получает функции Telegram и сохранения состояния через объект зависимостей, а не импортирует инфраструктуру напрямую
