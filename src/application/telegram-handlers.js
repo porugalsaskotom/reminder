@@ -1,7 +1,7 @@
 import {
   taskRecurrence, taskState
 } from "../domain/recurrence.js";
-import { clock, dayKey as key } from "../utils/time.js";
+import { clock, dayKey as key, parseUtcOffset } from "../utils/time.js";
 import { getRecurrenceTypes } from "../domain/recurrence.js";
 import {
   createTask, renameTask, changeMonthlyTaskDay, changeYearlyTaskDate,
@@ -86,16 +86,18 @@ if(x.startsWith("monthday:")){let day=+x.slice(9);if(day<1||day>31)return;if(s.p
 if(s.pending_action==="recurrence_day"){s.pending_recurrence={...s.pending_recurrence,day};s.pending_action="recurrence_text";return prompt(env,s,d,"теперь напиши текст новой задачи","recurrence_text")}}
 if(x==="remove"){s.return_view="all";s.pending_action="remove";let rows=s.tasks.map(t=>[{text:t.text,callback_data:"del:"+t.id}]);rows.push([{text:"← настройки",callback_data:"settings"}]);await screen(env,s,"выбери задачу для удаления",{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
 if(x.startsWith("del:")){removeTask(s,+x.slice(4));s.pending_action=null;return showAll(env,s,d,{tg,deleteMsg,save})}
-if(x==="setinterval"){s.return_view="settings";return prompt(env,s,d,"напиши интервал в формате ЧЧ:ММ","setinterval")}
-if(x==="sethours"){s.return_view="settings";return prompt(env,s,d,"напиши время уведомлений в формате ЧЧ:ММ-ЧЧ:ММ","sethours")}
-if(x==="setreset"){s.return_view="settings";return prompt(env,s,d,"напиши время сброса дня в формате ЧЧ:ММ","setreset")}
+if(x==="setinterval"){s.return_view="settings";return prompt(env,s,d,"напиши интервал в формате чч:мм","setinterval")}
+if(x==="sethours"){s.return_view="settings";return prompt(env,s,d,"напиши время уведомлений в формате чч:мм-чч:мм","sethours")}
+if(x==="setreset"){s.return_view="settings";return prompt(env,s,d,"напиши время сброса дня в формате чч:мм","setreset")}
+if(x==="settimezone"){s.return_view="settings";return prompt(env,s,d,"напиши смещение utc в формате +чч:мм или -чч:мм","settimezone")}
 if(x==="pause")s.enabled=false;if(x==="resume")s.enabled=true;return showSettings(env,s,d,{tg,deleteMsg,save})}
 async function message(env,s,m,d){await deleteMsg(env,m.message_id);let text=(m.text||"").trim();if(!text)return;let command=text.split(/\s+/)[0].split("@")[0].toLowerCase();if(command==="/current_tasks")return showHome(env,s,d,{tg,deleteMsg,save});if(command==="/settings")return showSettings(env,s,d,{tg,deleteMsg,save});if(command==="/all_tasks")return showAll(env,s,d,{tg,deleteMsg,save});if(command==="/start"||command==="/home")return showHome(env,s,d,{tg,deleteMsg,save});
 if(s.pending_action==="editname"){if(text.length>180)return prompt(env,s,d,"название слишком длинное, попробуй короче","editname");let t=s.tasks.find(t=>t.id===s.editing_task_id);if(!t){s.pending_action=null;s.editing_task_id=null;return showAll(env,s,d,{tg,deleteMsg,save})}renameTask(s,s.editing_task_id,text);s.pending_action=null;s.editing_task_id=null;return showTaskDetail(env,s,t,d)}
 if(s.pending_action==="recurrence_text"){if(text.length>180)return prompt(env,s,d,"задача слишком длинная, попробуй короче","recurrence_text");createTask(s,{text,recurrence:s.pending_recurrence||{type:"daily"}});s.pending_recurrence=null;s.pending_action=null;return showAll(env,s,d,{tg,deleteMsg,save})}
-if(s.pending_action==="setinterval"){let v=intervalArg(text);if(!v)return prompt(env,s,d,"формат интервала: ЧЧ:ММ","setinterval");s.interval=v}
-else if(s.pending_action==="sethours"){let a=/^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(text);if(!a||clock(a[1])===null||clock(a[2])===null)return prompt(env,s,d,"формат времени: ЧЧ:ММ-ЧЧ:ММ","sethours");s.start=a[1];s.end=a[2]}
-else if(s.pending_action==="setreset"){if(clock(text)===null)return prompt(env,s,d,"формат времени: ЧЧ:ММ","setreset");s.reset_at=text;s.current_day=key(d,s.reset_at)}
+if(s.pending_action==="settimezone"){if(parseUtcOffset(text)===null)return prompt(env,s,d,"неверный формат. используй +чч:мм или -чч:мм (от -12:00 до +14:00)","settimezone");s.utc_offset=text}
+else if(s.pending_action==="setinterval"){let v=intervalArg(text);if(!v)return prompt(env,s,d,"формат интервала: чч:мм","setinterval");s.interval=v}
+else if(s.pending_action==="sethours"){let a=/^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(text);if(!a||clock(a[1])===null||clock(a[2])===null)return prompt(env,s,d,"формат времени: чч:мм-чч:мм","sethours");s.start=a[1];s.end=a[2]}
+else if(s.pending_action==="setreset"){if(clock(text)===null)return prompt(env,s,d,"формат времени: чч:мм","setreset");s.reset_at=text;s.current_day=key(d,s.reset_at,s.utc_offset)}
 s.pending_action=null;let back=s.return_view==="all"?showAll:showSettings;s.return_view=null;return back(env,s,d,{tg,deleteMsg,save})}
 
   return { callback, message };
