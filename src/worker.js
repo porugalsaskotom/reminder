@@ -1,8 +1,5 @@
-import {
-  taskRecurrence, taskState, pendingTasks as pending, isTaskDone as isDone,
-  sortMonthlyTasks as sortMonthly, groupTasks as allGroups, resetTaskForNewDay
-} from "./domain/recurrence.js";
-import { clock, dayKey as key, isWithinTimeWindow as active } from "./utils/time.js";
+import { pendingTasks as pending, resetTaskForNewDay } from "./domain/recurrence.js";
+import { dayKey as key, isWithinTimeWindow as active } from "./utils/time.js";
 import { loadState as state, saveState as save } from "./infrastructure/storage.js";
 import { telegramRequest as tg, deleteTelegramMessage as deleteMsg } from "./infrastructure/telegram.js";
 import * as telegramUI from "./presentation/telegram-ui.js";
