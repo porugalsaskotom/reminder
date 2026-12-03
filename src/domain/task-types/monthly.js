@@ -2,6 +2,15 @@ import { parts } from "../../utils/time.js";
 
 export const monthlyRecurrence = {
   type: "monthly",
+  ui: { sectionLabel: "ежемесячные", addLabel: "ежемесячную", creation: "day_then_text" },
+  sortTasks(tasks, date, state) {
+    const status = task => this.getState(task, state, date, task.recurrence || { day: task.schedule?.day || 1 });
+    return [...tasks].sort((a, b) =>
+      Number(status(a) === "waiting") - Number(status(b) === "waiting") ||
+      Number(a.recurrence?.day || a.schedule?.day || 1) - Number(b.recurrence?.day || b.schedule?.day || 1) ||
+      a.id - b.id
+    );
+  },
 
   getState(task, state, date, recurrence) {
     const p = parts(date);
