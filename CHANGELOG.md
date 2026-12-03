@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 - automated tests paused
+
+- Removed the temporary automated test files and Node.js test-runner configuration
+- Updated the documentation to state that automated tests are not currently being written or maintained
+- Future changes will be checked through focused review and available build/runtime verification
+- No production logic, D1 data, Cloudflare configuration, or deployment settings were changed
+
 ## 2026-12-04 - automated test foundation
 
 - Added a Node.js built-in test runner configuration and the `npm test` command
