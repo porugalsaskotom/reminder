@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 - agent onboarding and recurrence type guide
+
+- Made `AGENTS.md` the explicit entry point with task-specific reading paths
+- Added a dedicated guide for adding recurrence types, including current registry and UI integration limits
+- Linked the guide from the development documentation and README
+- No application logic, production data, or deployment configuration was changed
+
 ## 2026-12-04 - task status markers
 
 - Removed strikethrough formatting from completed tasks in the all-tasks view
