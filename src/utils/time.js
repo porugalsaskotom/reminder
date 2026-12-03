@@ -50,8 +50,11 @@ export function dayKey(date, resetAt = "00:00", utcOffset = "+04:00") {
     String(day.getUTCDate()).padStart(2, "0");
 }
 
-export function dayStart(dayKeyValue, utcOffset = "+04:00") {
-  return Date.parse(dayKeyValue + "T00:00:00Z") -
+export function dayStart(dayKeyValue, utcOffset = "+04:00", resetAt = "00:00") {
+  const minutes = clock(resetAt) ?? 0;
+  const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+  const minute = String(minutes % 60).padStart(2, "0");
+  return Date.parse(dayKeyValue + "T" + hour + ":" + minute + ":00Z") -
     offsetValue(utcOffset) * 60000;
 }
 
