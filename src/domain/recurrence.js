@@ -27,6 +27,10 @@ export function recurrenceDefinition(task) {
   return recurrenceTypes.get(taskRecurrence(task).type) || null;
 }
 
+export function getRecurrenceTypes() {
+  return [...recurrenceTypes.values()];
+}
+
 export function taskState(task, state, date = new Date()) {
   const recurrence = taskRecurrence(task);
   const definition = recurrenceTypes.get(recurrence.type);
@@ -63,11 +67,11 @@ export function sortMonthlyTasks(tasks, date, state) {
 }
 
 export function groupTasks(state, date) {
-  const daily = state.tasks.filter(task => taskRecurrence(task).type === "daily");
-  const monthly = sortMonthlyTasks(
-    state.tasks.filter(task => taskRecurrence(task).type === "monthly"),
-    date,
-    state
-  );
-  return { daily, monthly };
+  return getRecurrenceTypes().map(definition => {
+    const tasks = state.tasks.filter(task => taskRecurrence(task).type === definition.type);
+    const sorted = typeof definition.sortTasks === "function"
+      ? definition.sortTasks(tasks, date, state)
+      : [...tasks].sort((a, b) => a.id - b.id);
+    return { type: definition.type, definition, tasks: sorted };
+  });
 }
