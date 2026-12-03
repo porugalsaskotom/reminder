@@ -20,7 +20,8 @@ export const yearlyRecurrence = {
     const current = parts(date);
     const month = Number(recurrence.month);
     const requestedDay = Number(recurrence.day);
-    if (month < 1 || month > 12 || requestedDay < 1 || requestedDay > 31) {
+    if (!Number.isInteger(month) || !Number.isInteger(requestedDay) ||
+        month < 1 || month > 12 || requestedDay < 1 || requestedDay > 31) {
       return "unsupported";
     }
 
