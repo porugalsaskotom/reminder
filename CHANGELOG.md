@@ -1,47 +1,55 @@
 # Changelog
 
-## 2026-12-03 - фиксация исходного состояния
+## 2026-12-03 - initial project snapshot
 
-- Получен исходный код Worker из Cloudflare daily-reminder
-- Сохранён в src/worker.js без намеренного изменения логики
-- Зафиксирована инфраструктура: Workers, D1, Telegram webhook, Cron */15 * * * *
-- Добавлены README, архитектурная документация и правила разработки
-- Production Worker не изменялся
-- Автоматический деплой из GitHub ещё не подключён
+- Retrieved the original Worker source from Cloudflare daily-reminder
+- Saved it as `src/worker.js` without intentionally changing its logic
+- Recorded the infrastructure: Workers, D1, Telegram webhook, and Cron `*/15 * * * *`
+- Added the README, architecture documentation, and development guide
+- Production Worker was not modified
+- Automated deployment from GitHub had not yet been connected
 
-## 2026-12-03 - подготовка Git-интеграции
+## 2026-12-03 - Git integration setup
 
-- Добавлен `wrangler.toml` с текущими именем Worker, entry point, compatibility date, D1 binding и Cron
-- Код в GitHub сверён с production Worker: содержимое совпадает полностью
-- Production Worker не изменялся; подключение Workers Builds ожидает авторизации GitHub App в Cloudflare Dashboard
+- Added `wrangler.toml` with the current Worker name, entry point, compatibility date, D1 binding, and Cron schedule
+- Compared the GitHub code with the production Worker; the contents matched completely
+- Production Worker was not modified; connecting Workers Builds was waiting for GitHub App authorization in the Cloudflare Dashboard
 
+## 2026-12-04 - initial modular refactoring
 
-## 2026-12-04 - начальный модульный рефакторинг
+- Moved initial state values to `src/config/default-state.js`
+- Moved time and timezone utilities to `src/utils/time.js`
+- Created a recurrence type registry and separate daily and monthly task modules
+- Moved D1 operations to `src/infrastructure/storage.js`
+- Moved Telegram Bot API calls to `src/infrastructure/telegram.js`
+- Converted `src/worker.js` to ES modules
+- Preserved support for legacy D1 records using `period` and `schedule`
+- Daily reset and task details now use the shared recurrence type mechanism
+- Updated the README, architecture guide, and development guide
+- D1 data format, bindings, webhook, and Cron were not changed
+- UI and application handlers were still in `worker.js` and planned for later extraction
 
-- Вынесены значения начального состояния в `src/config/default-state.js`
-- Вынесены функции времени и часового пояса в `src/utils/time.js`
-- Создан реестр типов повторения и отдельные модули ежедневной и ежемесячной задач
-- Вынесены операции D1 в `src/infrastructure/storage.js`
-- Вынесены вызовы Telegram Bot API в `src/infrastructure/telegram.js`
-- `src/worker.js` переведён на ES-модули
-- Сохранена поддержка старых записей D1 с `period` и `schedule`
-- Ежедневный сброс и экран деталей используют общий механизм распознавания типа повторения
-- Обновлены README, архитектура и правила разработки
-- Формат данных D1, bindings, webhook и Cron не менялись
-- UI и application handlers пока остаются в worker.js и будут выделены следующими этапами
+## 2026-12-04 - Telegram presentation layer
 
+- Moved screen text, inline keyboards, and screen-message management to `src/presentation/telegram-ui.js`
+- Presentation receives Telegram and storage functions through a dependency object
+- Kept the Worker as the entry point; application handlers were still in the Worker at this stage
+- Updated the README, architecture guide, and development guide
+- D1 format, bindings, webhook, and Cron were not changed
 
-## 2026-12-04 - выделение Telegram presentation layer
+## 2026-12-04 - application handlers
 
-- Тексты экранов, inline-клавиатуры и управление сообщениями экранов вынесены в `src/presentation/telegram-ui.js`
-- Presentation получает Telegram и storage-функции через объект зависимостей
-- Worker оставлен точкой входа и пока содержит application handlers
-- Обновлены README, архитектура и правила разработки
-- Формат D1, bindings, webhook и Cron не менялись
-\n\n## 2026-12-04\n\n- Вынесены Telegram callback- и message-сценарии из `worker.js` в `src/application/telegram-handlers.js`\n- Обработчики получают Telegram, storage и presentation через внедряемые зависимости\n- `worker.js` оставлен точкой входа Cloudflare и оркестратором webhook/Cron\n
+- Moved Telegram callback and message flows from `worker.js` to `src/application/telegram-handlers.js`
+- Handlers receive Telegram, storage, and presentation dependencies through injection
+- Kept `worker.js` as the Cloudflare entry point and webhook/Cron orchestrator
 
 ## 2026-12-04 - task use cases
 
-- Добавлен `src/application/task-use-cases.js` с операциями создания, переименования, изменения дня ежемесячной задачи, переключения выполнения и удаления
-- Telegram handlers переведены на вызов use cases вместо прямого изменения задач
-\n\n## 2026-12-04 - registry-driven task UI\n\n- Списки задач и меню добавления строятся по зарегистрированным типам повторения\n- Метаданные UI добавлены в ежедневный и ежемесячный типы\n- Сценарий создания задачи выбирается по `ui.creation`; recurrence сохраняется целиком\n
+- Added `src/application/task-use-cases.js` with task creation, renaming, monthly day changes, completion toggling, and deletion
+- Updated Telegram handlers to call use cases instead of mutating tasks directly
+
+## 2026-12-04 - registry-driven task UI
+
+- Task lists and the add menu are now generated from registered recurrence types
+- Added UI metadata to the daily and monthly task types
+- The task creation flow is selected through `ui.creation`; recurrence objects are preserved in full
