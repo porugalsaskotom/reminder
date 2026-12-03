@@ -1,0 +1,11 @@
+name = "daily-reminder"
+main = "src/worker.js"
+compatibility_date = "2026-11-29"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "daily-reminder-db"
+database_id = "b559fc12-945c-464b-9935-40b86ec412a4"
+
+[triggers]
+crons = ["*/15 * * * *"]
