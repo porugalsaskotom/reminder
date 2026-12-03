@@ -27,7 +27,7 @@
 - Give modules clear responsibilities and explicit contracts
 - Keep external services and side effects at clear boundaries; inject dependencies where this improves isolation and testing
 - Use the recurrence registry for supported task-type extensions rather than scattering type-specific conditionals
-- Document the contract, registration point, UI metadata, creation flow, and tests required for a new recurrence type
+- Document the contract, registration point, UI metadata, and creation flow for a new recurrence type
 - Inspect all relevant readers and writers before changing persisted data
 - Preserve legacy D1 records and unknown recurrence properties
 - Do not change the `state_json` format without a migration and backward-compatibility plan
@@ -37,9 +37,9 @@
 ## Verification and delivery
 
 - Identify regression scenarios affected by each change
-- Test domain rules and use cases independently where practical
-- Check boundary dates, invalid input, and legacy data when relevant
-- Run available syntax checks, tests, and builds; state clearly what was not run
+- Automated tests are not currently being written or maintained
+- Check boundary dates, invalid input, and legacy data through focused review and safe runtime checks where relevant
+- Run available syntax checks and builds; state clearly what was not checked
 - Check Cloudflare build status and deployed Worker version before any production verification
 - Do not deploy, publish, or push changes unless requested or explicitly established for the task
 - At completion, summarize changed files, checks performed, and remaining limitations
