@@ -117,7 +117,8 @@ Automated tests are not currently being written or maintained. Use focused revie
 - [ ] Creation flow works from start to cancellation to successful save
 - [ ] Task details and parameter editing work, if applicable
 - [ ] Completion and undo-completion behave correctly
-- [ ] Daily reset behavior is correct, if applicable
+- [ ] Shared period-start behavior is correct for this recurrence type, including before/after-boundary transitions
+- [ ] Type-specific cleanup at the daily boundary is correct, if applicable
 - [ ] Reminder selection includes/excludes the type correctly
 - [ ] Existing daily/monthly tasks and legacy records remain compatible
 - [ ] Final diff, callers, and consumers have been reviewed
