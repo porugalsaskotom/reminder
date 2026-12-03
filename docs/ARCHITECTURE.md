@@ -1,10 +1,10 @@
-# Архитектура reminder
+# reminder architecture
 
-## Общая схема
+## Overview
 
-Telegram отправляет обновления в webhook Cloudflare Worker. Worker использует доменную модель, вызывает presentation-модули для формирования интерфейса, читает и сохраняет состояние в D1 и вызывает Telegram Bot API. Cron запускает проверку напоминаний.
+Telegram sends updates to the Cloudflare Worker webhook. The Worker uses the domain model, calls presentation modules to build the interface, reads and writes state in D1, and calls the Telegram Bot API. Cron triggers reminder processing.
 
-## Структура
+## Source structure
 
 ```text
 reminder/
@@ -32,84 +32,84 @@ reminder/
 └── README.md
 ```
 
-## Слои
+## Layers
 
 ### Entry point - worker.js
 
-Содержит только Cloudflare handlers (`fetch`, `scheduled`), загрузку/сохранение состояния и запуск прикладных модулей. Логика Telegram-команд, сообщений и callback-сценариев находится в `application/telegram-handlers.js`.
+Contains only Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, and application orchestration. Telegram command, message, and callback flows belong in `application/telegram-handlers.js`.
 
 ### Domain - domain/
 
-Доменная модель не должна зависеть от Telegram или D1.
+The domain model must not depend on Telegram or D1.
 
-- `recurrence.js` - реестр типов повторения, совместимость со старым форматом и общие операции над задачами
-- `task-types/daily.js` - правила ежедневной задачи
-- `task-types/monthly.js` - правила ежемесячной задачи
+- `recurrence.js` - recurrence type registry, legacy-format compatibility, and shared task operations
+- `task-types/daily.js` - daily task rules
+- `task-types/monthly.js` - monthly task rules
 
-Контракт типа повторения:
+Recurrence type contract:
 
-- обязательный `type`
-- обязательный `getState(task, state, date, recurrence)`, возвращающий `active`, `waiting`, `done` или `unsupported`
-- необязательный `resetForNewDay(task)`, если типу нужно особое поведение при смене дня
+- required `type`
+- required `getState(task, state, date, recurrence)`, returning `active`, `waiting`, `done`, or `unsupported`
+- optional `resetForNewDay(task)` for type-specific behavior when the day changes
 
-Новый тип регистрируется через `registerRecurrenceType()`. Для автоматического появления в интерфейсе определение типа также содержит `ui.sectionLabel`, `ui.addLabel` и `ui.creation` (`text` или `day_then_text`). При необходимости тип может определить `sortTasks(tasks, date, state)`. Например, будущий `yearly.js` должен содержать правила ежегодного цикла и метаданные интерфейса, а не Telegram-кнопки или SQL.
+Register new types with `registerRecurrenceType()`. For automatic UI integration, a type definition also provides `ui.sectionLabel`, `ui.addLabel`, and `ui.creation` (`text` or `day_then_text`). A type may define `sortTasks(tasks, date, state)` when custom sorting is needed. For example, a future `yearly.js` should contain yearly-cycle rules and UI metadata, not Telegram buttons or SQL.
 
 ### Application - application/
 
-- `telegram-handlers.js` - маршрутизация Telegram-команд и callback, сценарии взаимодействия и настроек
-- `task-use-cases.js` - операции создания, переименования, изменения дня, выполнения и удаления задач
-- Получает Telegram-транспорт, сохранение состояния и UI-функции через зависимости
+- `telegram-handlers.js` - Telegram command and callback routing, interaction flows, and settings scenarios
+- `task-use-cases.js` - task creation, renaming, day changes, completion, and deletion operations
+- Receives Telegram transport, state persistence, and UI functions through injected dependencies
 
 ### Presentation - presentation/
 
-- `telegram-ui.js` - тексты экранов, inline-клавиатуры, управление сообщениями экранов и представление задач
-- Модуль получает функции Telegram и сохранения состояния через объект зависимостей, а не импортирует инфраструктуру напрямую
+- `telegram-ui.js` - screen text, inline keyboards, screen-message management, and task presentation
+- Receives Telegram and storage functions through a dependency object instead of importing infrastructure directly
 
 ### Infrastructure - infrastructure/
 
-- `storage.js` - чтение и запись записи состояния в D1
-- `telegram.js` - транспортные вызовы Telegram Bot API и удаление сообщений
+- `storage.js` - reading and writing the state record in D1
+- `telegram.js` - Telegram Bot API transport calls and message deletion
 
 ### Utils - utils/
 
-- `time.js` - часовой пояс, разбор времени, ключ дня, временные окна и форматирование
+- `time.js` - timezone handling, time parsing, day keys, time windows, and formatting
 
 ### Config - config/
 
-- `default-state.js` - начальное состояние приложения
+- `default-state.js` - application initial state
 
-## Модель данных и обратная совместимость
+## Data model and backward compatibility
 
-Новая форма:
+New format:
 
-- ежедневная: `recurrence: { type: "daily" }`
-- ежемесячная: `recurrence: { type: "monthly", day: 1..31 }`
+- Daily: `recurrence: { type: "daily" }`
+- Monthly: `recurrence: { type: "monthly", day: 1..31 }`
 
-Завершение хранится в `last_completed_at`.
+Completion is stored in `last_completed_at`.
 
-Старые записи поддерживаются:
+Legacy records remain supported:
 
 - `period: "daily"`
-- `period: "monthly"` вместе с `schedule.day`
+- `period: "monthly"` together with `schedule.day`
 
-`taskRecurrence()` нормализует старые и новые записи. Миграция существующей D1 не выполнялась. Не менять формат `state_json` без отдельного плана миграции.
+`taskRecurrence()` normalizes legacy and current records. No D1 migration has been performed. Do not change the `state_json` format without a separate migration plan.
 
-## Инфраструктура production
+## Production infrastructure
 
 Bindings:
 
-- `BOT_TOKEN` - секрет Telegram
-- `CHAT_ID` - целевой чат
-- `WEBHOOK_SECRET` - секрет проверки webhook
+- `BOT_TOKEN` - Telegram bot secret
+- `CHAT_ID` - target chat
+- `WEBHOOK_SECRET` - webhook verification secret
 - `DB` - D1 database
 
-Часовой пояс: `Asia/Tbilisi`. Cron: `*/15 * * * *`.
+Timezone: `Asia/Tbilisi`. Cron: `*/15 * * * *`.
 
-Секреты не должны попадать в GitHub.
+Secrets must never be committed to GitHub.
 
-## Следующие этапы рефакторинга
+## Next refactoring steps
 
-1. Добавить тесты доменной логики и use cases, включая границы месяца и года
-2. Проверить сборку и Telegram-сценарии после каждого изменения
+1. Add tests for domain logic and use cases, including month and year boundaries
+2. Verify the build and Telegram flows after each change
 
-Список задач и меню добавления уже строятся по зарегистрированным типам повторения. Для нового типа достаточно зарегистрировать его доменное определение с метаданными UI и поддерживаемым сценарием создания.
+Task lists and the add menu are already generated from registered recurrence types. To add a type, register its domain definition with UI metadata and a supported creation flow.
