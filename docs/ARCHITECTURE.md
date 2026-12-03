@@ -109,7 +109,6 @@ Secrets must never be committed to GitHub.
 
 ## Next refactoring steps
 
-1. Add tests for domain logic and use cases, including month and year boundaries
-2. Verify the build and Telegram flows after each change
+1. Verify the current build and the main Telegram flows after each change
 
 Task lists and the add menu are already generated from registered recurrence types. To add a type, register its domain definition with UI metadata and a supported creation flow.
