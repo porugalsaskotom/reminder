@@ -28,7 +28,11 @@ async function showSections(env,s,d,all=false,deps){
       const status = taskState(t,s,d);
       const mark = status === "done" ? "✓ " : "";
       const recurrence = taskRecurrence(t);
-      const prefix = recurrence.type === "monthly" ? String(recurrence.day) + ": " : "";
+      const prefix = recurrence.type === "monthly"
+        ? String(recurrence.day) + ": "
+        : recurrence.type === "yearly"
+          ? String(recurrence.month) + "." + String(recurrence.day) + ": "
+          : "";
       const label = (all ? mark : "") + prefix + t.text;
       return [{ text: label, callback_data: all ? "task:"+t.id : "done:"+t.id }];
     });
