@@ -88,7 +88,7 @@ if(x==="remove"){s.return_view="all";s.pending_action="remove";let rows=s.tasks.
 if(x.startsWith("del:")){removeTask(s,+x.slice(4));s.pending_action=null;return showAll(env,s,d,{tg,deleteMsg,save})}
 if(x==="setinterval"){s.return_view="settings";return prompt(env,s,d,"напиши интервал в формате чч:мм","setinterval")}
 if(x==="sethours"){s.return_view="settings";return prompt(env,s,d,"напиши время уведомлений в формате чч:мм-чч:мм","sethours")}
-if(x==="setreset"){s.return_view="settings";return prompt(env,s,d,"напиши время сброса дня в формате чч:мм","setreset")}
+if(x==="setreset"){s.return_view="settings";return prompt(env,s,d,"напиши время начала периода в формате чч:мм","setreset")}
 if(x==="settimezone"){s.return_view="settings";return prompt(env,s,d,"напиши смещение utc в формате +чч:мм или -чч:мм","settimezone")}
 if(x==="pause")s.enabled=false;if(x==="resume")s.enabled=true;return showSettings(env,s,d,{tg,deleteMsg,save})}
 async function message(env,s,m,d){await deleteMsg(env,m.message_id);let text=(m.text||"").trim();if(!text)return;let command=text.split(/\s+/)[0].split("@")[0].toLowerCase();if(command==="/current_tasks")return showHome(env,s,d,{tg,deleteMsg,save});if(command==="/settings")return showSettings(env,s,d,{tg,deleteMsg,save});if(command==="/all_tasks")return showAll(env,s,d,{tg,deleteMsg,save});if(command==="/start"||command==="/home")return showHome(env,s,d,{tg,deleteMsg,save});
