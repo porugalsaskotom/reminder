@@ -4,16 +4,18 @@ A Telegram bot for recurring tasks and reminders.
 
 ## Purpose
 
-The bot displays tasks, lets users mark them as completed, manage recurrence, and configure the notification interval and active hours.
+The bot displays tasks, lets users mark them as completed, manage recurrence, and configure the notification interval, active hours, and UTC offset.
 
 ## Infrastructure
 
 - **Runtime:** Cloudflare Workers
 - **Storage:** Cloudflare D1, `bot_state` table, `state_json` field
 - **Integration:** Telegram Bot API via webhook
-- **Timezone:** `Asia/Tbilisi`
+- **Default UTC offset:** `+04:00`
 - **Cron:** `*/15 * * * *`
 - **Entry point:** `src/worker.js`
+
+The UTC offset is configured manually in the bot settings using `+чч:мм` or `-чч:мм`. It is a fixed offset and does not automatically adjust for daylight saving time.
 
 The `BOT_TOKEN`, `CHAT_ID`, and `WEBHOOK_SECRET` secrets are configured in Cloudflare and must not be stored in the repository.
 
