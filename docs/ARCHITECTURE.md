@@ -10,6 +10,7 @@ Telegram отправляет обновления в webhook Cloudflare Worker.
 reminder/
 ├── src/
 │   └── worker.js
+├── wrangler.toml
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   └── DEVELOPMENT.md
