@@ -1,4 +1,4 @@
-import { parts } from "../../utils/time.js";
+import { parts, parseUtcOffset } from "../../utils/time.js";
 
 export function isValidYearlyDate(month, day) {
   const numericMonth = Number(month);
@@ -29,7 +29,7 @@ export const yearlyRecurrence = {
   },
 
   getState(task, state, date, recurrence) {
-    const current = parts(date);
+    const current = parts(date, state.utc_offset);
     const month = Number(recurrence.month);
     const requestedDay = Number(recurrence.day);
     if (!isValidYearlyDate(month, requestedDay)) return "unsupported";
@@ -47,11 +47,12 @@ export const yearlyRecurrence = {
       return "waiting";
     }
 
+    const offset = parseUtcOffset(state.utc_offset) ?? 240;
     const dueAt = Date.UTC(
       Number(current.year),
       month - 1,
       dueDay
-    ) - 4 * 60 * 60 * 1000;
+    ) - offset * 60000;
     const completedAt = task.last_completed_at
       ? new Date(task.last_completed_at).getTime()
       : 0;
