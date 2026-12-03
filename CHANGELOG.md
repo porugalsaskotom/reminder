@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 - task status markers
+
+- Removed strikethrough formatting from completed tasks in the all-tasks view
+- Completed tasks are marked with a checkmark; unfinished and waiting tasks have no status symbol
+- No task data or recurrence behavior was changed
+
 ## 2026-12-04 - automated tests paused
 
 - Removed the temporary automated test files and Node.js test-runner configuration
