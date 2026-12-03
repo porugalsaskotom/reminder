@@ -14,3 +14,18 @@
 - Добавлен `wrangler.toml` с текущими именем Worker, entry point, compatibility date, D1 binding и Cron
 - Код в GitHub сверён с production Worker: содержимое совпадает полностью
 - Production Worker не изменялся; подключение Workers Builds ожидает авторизации GitHub App в Cloudflare Dashboard
+
+
+## 2026-12-04 - начальный модульный рефакторинг
+
+- Вынесены значения начального состояния в `src/config/default-state.js`
+- Вынесены функции времени и часового пояса в `src/utils/time.js`
+- Создан реестр типов повторения и отдельные модули ежедневной и ежемесячной задач
+- Вынесены операции D1 в `src/infrastructure/storage.js`
+- Вынесены вызовы Telegram Bot API в `src/infrastructure/telegram.js`
+- `src/worker.js` переведён на ES-модули
+- Сохранена поддержка старых записей D1 с `period` и `schedule`
+- Ежедневный сброс и экран деталей используют общий механизм распознавания типа повторения
+- Обновлены README, архитектура и правила разработки
+- Формат данных D1, bindings, webhook и Cron не менялись
+- UI и application handlers пока остаются в worker.js и будут выделены следующими этапами
