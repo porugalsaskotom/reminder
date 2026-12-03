@@ -71,3 +71,7 @@
 
 Push в `main` запускает Cloudflare Workers Builds. Проверять результат сборки и версию Worker до проверки бота. D1 и секреты остаются в Cloudflare.
 \n\n## Application handlers\n\nОбработчики Telegram обновлений находятся в `src/application/telegram-handlers.js`. Они создаются через `createTelegramHandlers()` и получают транспорт Telegram, сохранение состояния и UI-функции через объект зависимостей. `src/worker.js` отвечает за webhook/Cron и не должен содержать сценарии пользовательского взаимодействия.\n
+
+## Task use cases
+
+Операции над задачами находятся в `src/application/task-use-cases.js`. Обработчики не должны напрямую менять поля задач или массив `state.tasks`: создание, переименование, смена дня ежемесячной задачи, переключение выполнения и удаление выполняются через функции use cases. Валидация пользовательского ввода и выбор экранов остаются в Telegram handlers. Use cases не должны зависеть от Telegram API или UI.
