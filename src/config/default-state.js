@@ -5,6 +5,7 @@ export const DEFAULT_STATE = {
   start: "10:00",
   end: "02:00",
   reset_at: "06:00",
+  utc_offset: "+04:00",
   current_day: null,
   last_reminder_at: null,
   enabled: true,
