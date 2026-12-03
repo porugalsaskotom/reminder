@@ -1,0 +1,51 @@
+import { parts } from "../../utils/time.js";
+
+export const yearlyRecurrence = {
+  type: "yearly",
+  ui: {
+    sectionLabel: "ежегодные",
+    addLabel: "ежегодную",
+    creation: "month_day_then_text"
+  },
+
+  sortTasks(tasks) {
+    return [...tasks].sort((a, b) =>
+      Number(a.recurrence?.month || 1) - Number(b.recurrence?.month || 1) ||
+      Number(a.recurrence?.day || 1) - Number(b.recurrence?.day || 1) ||
+      a.id - b.id
+    );
+  },
+
+  getState(task, state, date, recurrence) {
+    const current = parts(date);
+    const month = Number(recurrence.month);
+    const requestedDay = Number(recurrence.day);
+    if (month < 1 || month > 12 || requestedDay < 1 || requestedDay > 31) {
+      return "unsupported";
+    }
+
+    const lastDay = new Date(Date.UTC(
+      Number(current.year),
+      month,
+      0
+    )).getUTCDate();
+    const dueDay = Math.min(requestedDay, lastDay);
+    const currentMonth = Number(current.month);
+    const currentDay = Number(current.day);
+
+    if (currentMonth < month || (currentMonth === month && currentDay < dueDay)) {
+      return "waiting";
+    }
+
+    const dueAt = Date.UTC(
+      Number(current.year),
+      month - 1,
+      dueDay
+    ) - 4 * 60 * 60 * 1000;
+    const completedAt = task.last_completed_at
+      ? new Date(task.last_completed_at).getTime()
+      : 0;
+
+    return completedAt >= dueAt ? "done" : "active";
+  }
+};
