@@ -52,7 +52,9 @@ Recurrence type contract:
 
 - required `type`
 - required `getState(task, state, date, recurrence)`, returning `active`, `waiting`, `done`, or `unsupported`
-- optional `resetForNewDay(task)` for type-specific behavior when the day changes
+- optional `resetForNewDay(task)` for type-specific cleanup when the shared period boundary advances
+
+All recurrence types use the shared period boundary configured by `reset_at` (default `06:00`). The effective calendar date changes at that local time, not at midnight. Daily tasks are cleared when that boundary advances; monthly and yearly tasks become due at the same configured time on their scheduled date. The boundary is interpreted using `utc_offset`.
 
 Register new types with `registerRecurrenceType()`. For automatic UI integration, a type definition also provides `ui.sectionLabel`, `ui.addLabel`, and `ui.creation` (`text`, `day_then_text`, or `month_day_then_text`). A type may define `sortTasks(tasks, date, state)` when custom sorting is needed. Yearly rules and their calendar-date validation live in `yearly.js`, not in Telegram buttons or SQL.
 
@@ -88,6 +90,7 @@ New format:
 - Monthly: `recurrence: { type: "monthly", day: 1..31 }`
 - Yearly: `recurrence: { type: "yearly", month: 1..12, day: 1..31 }`
 - Timezone: `utc_offset: "+04:00"` (or another valid fixed UTC offset)
+- Period start: `reset_at: "06:00"` (shared by daily, monthly, and yearly recurrence)
 - Period start: `reset_at: "06:00"` (shared by daily, monthly, and yearly recurrence)
 
 Yearly date validation allows February 29, but rejects dates that cannot exist in the selected month. In non-leap years, February 29 is observed on February 28.
