@@ -37,13 +37,7 @@ Automated tests are not currently being written or maintained. Verify changes th
 
 ## Adding a recurrence type
 
-1. Create a module in `src/domain/task-types/`, for example `yearly.js`.
-2. Implement the type contract: `type`, `getState(task, state, date, recurrence)`, and optionally `resetForNewDay(task)`.
-3. Register the type in `src/domain/recurrence.js`.
-4. Add creation and parameter-editing flows in the application layer.
-5. Add the type's presentation in the UI.
-6. Check period boundaries: leap years, the last day of a month, timezone behavior, and day changes.
-7. Preserve backward compatibility with existing D1 records.
+Follow the dedicated [Adding a recurrence type](ADDING_RECURRENCE_TYPES.md) guide before implementing a new type. It documents the domain contract, registry, creation flow, presentation integration, reminder behavior, data compatibility, and verification checklist.
 
 Registering a domain type does not automatically add a user-facing task creation flow.
 
