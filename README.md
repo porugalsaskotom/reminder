@@ -38,7 +38,7 @@ Currently supported:
 
 Types are registered in `src/domain/recurrence.js`. A new type must implement the `getState(task, state, date, recurrence)` contract. It may also implement `resetForNewDay(task)` when needed. Type-specific rules must not be placed in the shared webhook or Cron handlers.
 
-Task creation flows and some list screens are currently coupled to the daily and monthly types. Adding another type requires updating the domain registry, the relevant user flow, and presentation.
+Task sections and the add menu are generated from the recurrence registry. Each type still needs an application creation flow and any required detail or parameter-editing interactions. Yearly tasks use a month-then-day creation flow and display dates as `month.day:`.
 
 Existing D1 records using `period` and `schedule` remain supported. New records use `recurrence`. Existing data has not been migrated.
 
