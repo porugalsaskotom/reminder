@@ -57,9 +57,9 @@ Registering a domain type does not automatically add a user-facing task creation
 
 - Webhook: POST method, path, and secret header
 - D1 reads and writes
-- Daily reset using `reset_at`
-- Monthly tasks, including days 29-31
-- Yearly tasks, including year boundaries and February 29 in leap and non-leap years
+- Shared period boundary using `reset_at` for daily, monthly, and yearly tasks, including timestamps immediately before and after the boundary
+- Monthly tasks, including days 29-31 and shorter-month fallback, becoming due at the configured period start time
+- Yearly tasks, including year boundaries and February 29 in leap and non-leap years, becoming due at the configured period start time
 - Completing and undoing task completion
 - Creating, editing, and deleting tasks
 - Notification interval, active hours, period start time, UTC offset, pause, and resume
