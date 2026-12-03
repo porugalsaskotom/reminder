@@ -1,5 +1,6 @@
 import { dailyRecurrence } from "./task-types/daily.js";
 import { monthlyRecurrence } from "./task-types/monthly.js";
+import { yearlyRecurrence } from "./task-types/yearly.js";
 
 const recurrenceTypes = new Map();
 
@@ -12,6 +13,7 @@ export function registerRecurrenceType(definition) {
 
 registerRecurrenceType(dailyRecurrence);
 registerRecurrenceType(monthlyRecurrence);
+registerRecurrenceType(yearlyRecurrence);
 
 // Legacy records remain readable while new records use recurrence.
 export function taskRecurrence(task) {
