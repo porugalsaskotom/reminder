@@ -1,4 +1,4 @@
-import { parts } from "../../utils/time.js";
+import { parts, parseUtcOffset } from "../../utils/time.js";
 
 export const monthlyRecurrence = {
   type: "monthly",
@@ -13,7 +13,7 @@ export const monthlyRecurrence = {
   },
 
   getState(task, state, date, recurrence) {
-    const p = parts(date);
+    const p = parts(date, state.utc_offset);
     const requestedDay = Number(recurrence.day) || 1;
     const lastDay = new Date(Date.UTC(
       Number(p.year),
@@ -24,11 +24,12 @@ export const monthlyRecurrence = {
 
     if (Number(p.day) < dueDay) return "waiting";
 
+    const offset = parseUtcOffset(state.utc_offset) ?? 240;
     const dueAt = Date.UTC(
       Number(p.year),
       Number(p.month) - 1,
       dueDay
-    ) - 4 * 60 * 60 * 1000;
+    ) - offset * 60000;
     const completedAt = task.last_completed_at
       ? new Date(task.last_completed_at).getTime()
       : 0;
