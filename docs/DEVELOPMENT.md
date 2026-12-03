@@ -59,6 +59,7 @@ Registering a domain type does not automatically add a user-facing task creation
 - D1 reads and writes
 - Daily reset using `reset_at`
 - Monthly tasks, including days 29-31
+- Yearly tasks, including year boundaries and February 29 in leap and non-leap years
 - Completing and undoing task completion
 - Creating, editing, and deleting tasks
 - Notification interval, active hours, pause, and resume
@@ -79,4 +80,4 @@ Task operations live in `src/application/task-use-cases.js`. Handlers must not d
 
 ## Registry-driven recurrence UI
 
-For a recurrence type to appear automatically in task lists and the add menu, register it with `registerRecurrenceType()` and provide `ui.sectionLabel`, `ui.addLabel`, and `ui.creation`. Supported creation flows are `text` (request the task name immediately) and `day_then_text` (select the day of the month first, then request the name). A type may define `sortTasks(tasks, date, state)` for custom sorting. `createTask()` preserves the entire supplied recurrence object so type-specific properties are not lost.
+For a recurrence type to appear automatically in task lists and the add menu, register it with `registerRecurrenceType()` and provide `ui.sectionLabel`, `ui.addLabel`, and `ui.creation`. Supported creation flows are `text` (request the task name immediately) and `day_then_text` (select the day of the month first, then request the name), and `month_day_then_text` (select the month, then the day, then request the name). A type may define `sortTasks(tasks, date, state)` for custom sorting. `createTask()` preserves the entire supplied recurrence object so type-specific properties are not lost.
