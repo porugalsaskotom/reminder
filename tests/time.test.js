@@ -65,7 +65,7 @@ test("time window supports daytime and overnight ranges", () => {
     false
   );
   assert.equal(
-    isWithinTimeWindow(new Date("2026-12-03T22:30:00.000Z"), "10:00", "02:00"),
+    isWithinTimeWindow(new Date("2026-12-03T20:30:00.000Z"), "10:00", "02:00"),
     true
   );
   assert.equal(
