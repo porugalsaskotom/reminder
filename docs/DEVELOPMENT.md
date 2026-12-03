@@ -70,3 +70,4 @@
 ## Деплой
 
 Push в `main` запускает Cloudflare Workers Builds. Проверять результат сборки и версию Worker до проверки бота. D1 и секреты остаются в Cloudflare.
+\n\n## Application handlers\n\nОбработчики Telegram обновлений находятся в `src/application/telegram-handlers.js`. Они создаются через `createTelegramHandlers()` и получают транспорт Telegram, сохранение состояния и UI-функции через объект зависимостей. `src/worker.js` отвечает за webhook/Cron и не должен содержать сценарии пользовательского взаимодействия.\n
