@@ -8,8 +8,8 @@ export const dailyRecurrence = {
     const completedAt = task.last_completed_at
       ? new Date(task.last_completed_at).getTime()
       : 0;
-    const currentDay = state.current_day || dayKey(date, state.reset_at);
-    return completedAt >= dayStart(currentDay) ? "done" : "active";
+    const currentDay = state.current_day || dayKey(date, state.reset_at, state.utc_offset);
+    return completedAt >= dayStart(currentDay, state.utc_offset) ? "done" : "active";
   },
 
   resetForNewDay(task) {
