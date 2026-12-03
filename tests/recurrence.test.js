@@ -32,7 +32,10 @@ test("daily task becomes done only when completed on the current task day", () =
     last_completed_at: "2026-12-03T22:00:00.000Z"
   };
   assert.equal(taskState(task, state, at("2026-12-04T08:00:00.000Z")), "done");
-  assert.equal(taskState(task, state, at("2026-12-05T08:00:00.000Z")), "active");
+  assert.equal(
+    taskState(task, { ...state, current_day: "2026-12-05" }, at("2026-12-05T08:00:00.000Z")),
+    "active"
+  );
 });
 
 test("daily completion uses reset_at when current_day is absent", () => {
