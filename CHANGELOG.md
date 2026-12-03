@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-04 - automated test foundation
+
+- Added a Node.js built-in test runner configuration and the `npm test` command
+- Added deterministic tests for timezone handling, task-day boundaries, date rollover, and active time windows
+- Added recurrence tests for daily and monthly tasks, legacy records, leap years, short months, and unsupported types
+- Added task use-case tests for creation, editing, completion toggling, and deletion
+- Documented the test suite and local test command
+- No production logic, D1 data, Cloudflare configuration, or deployment settings were changed
+
 ## 2026-12-03 - initial project snapshot
 
 - Retrieved the original Worker source from Cloudflare daily-reminder
