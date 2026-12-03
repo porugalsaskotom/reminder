@@ -17,7 +17,7 @@ async function callback(env,s,c,d){try{await tg(env,"answerCallbackQuery",{callb
 if(x==="noop")return;
 if(x==="home")return showHome(env,s,d,{tg,deleteMsg,save});
 if(x==="settings")return showSettings(env,s,d,{tg,deleteMsg,save});
-if(x==="all")return showAll(env,s,d,{tg,deleteMsg,save});
+if(x==="all"){if(["recurrence_day","recurrence_text"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("homemonthtoggle:")){let t=s.tasks.find(t=>t.id===+x.slice(16));if(t&&taskRecurrence(t).type==="monthly"&&taskState(t,s,d)==="done")toggleTaskCompletion(s,t.id,d);return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("done:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("task:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(!t)return showAll(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d)}
