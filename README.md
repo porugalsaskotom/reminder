@@ -38,6 +38,8 @@ Currently supported:
 - `monthly` - Monthly recurrence on a specified day
 - `yearly` - Annual recurrence on a specified month and day (displayed as `month.day:`)
 
+The configured period start time (`reset_at`, default `06:00`) is the shared boundary for daily, monthly, and yearly tasks. A task becomes due at that time on its scheduled calendar date, interpreted using the configured fixed UTC offset. For example, a monthly task scheduled for the 31st starts at the period boundary on the last calendar day of shorter months.
+
 Types are registered in `src/domain/recurrence.js`. A new type must implement the `getState(task, state, date, recurrence)` contract. It may also implement `resetForNewDay(task)` when needed. Type-specific rules must not be placed in the shared webhook or Cron handlers.
 
 Task sections and the add menu are generated from the recurrence registry. Each type still needs an application creation flow and any required detail or parameter-editing interactions. Yearly tasks use a month-then-day creation flow and display dates as `month.day:`.
