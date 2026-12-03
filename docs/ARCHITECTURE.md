@@ -17,7 +17,9 @@ reminder/
 │   │   └── task-types/
 │   │       ├── daily.js
 │   │       └── monthly.js
-│   ├── application/\n│   │   └── telegram-handlers.js\n│   ├── presentation/
+│   ├── application/
+│   │   └── telegram-handlers.js
+│   ├── presentation/
 │   │   └── telegram-ui.js
 │   ├── infrastructure/
 │   │   ├── storage.js
@@ -51,7 +53,13 @@ reminder/
 
 Новый тип регистрируется через `registerRecurrenceType()`. Например, будущий `yearly.js` должен содержать только правила ежегодного цикла, а не Telegram-кнопки или SQL.
 
-### Application - application/\n\n- `telegram-handlers.js` - маршрутизация Telegram-команд и callback, сценарии создания/изменения/удаления задач и настроек\n- Получает Telegram-транспорт, сохранение состояния и UI-функции через зависимости\n\n### Presentation - presentation/
+### Application - application/
+
+- `telegram-handlers.js` - маршрутизация Telegram-команд и callback, сценарии взаимодействия и настроек
+- `task-use-cases.js` - операции создания, переименования, изменения дня, выполнения и удаления задач
+- Получает Telegram-транспорт, сохранение состояния и UI-функции через зависимости
+
+### Presentation - presentation/
 
 - `telegram-ui.js` - тексты экранов, inline-клавиатуры, управление сообщениями экранов и представление задач
 - Модуль получает функции Telegram и сохранения состояния через объект зависимостей, а не импортирует инфраструктуру напрямую
