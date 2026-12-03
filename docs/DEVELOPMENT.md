@@ -24,6 +24,16 @@ Preserve working behavior and make internal changes in small, verifiable steps. 
 - `config/` - configuration and default values
 - `worker.js` - entry points and time-based orchestration only; keep it small
 
+## Automated tests
+
+Run the complete suite with `npm test`. Tests use Node.js's built-in `node:test` runner and require no third-party test framework.
+
+- `tests/time.test.js` - timezone conversion, task-day boundaries, date rollover, and active time windows
+- `tests/recurrence.test.js` - daily/monthly state, legacy recurrence data, due-day clamping, and unsupported types
+- `tests/task-use-cases.test.js` - task creation, editing, completion toggling, and deletion
+
+When changing recurrence rules, add regression cases for the relevant boundaries before changing production logic. Prefer fixed timestamps over the current clock so tests remain deterministic.
+
 ## Interface development
 
 - Do not put screen text or inline keyboards in webhook handlers
@@ -49,7 +59,7 @@ Registering a domain type does not automatically add a user-facing task creation
 2. Identify affected flows and state fields.
 3. Prepare a small implementation plan.
 4. Make the change in the appropriate layer.
-5. Check syntax and run tests.
+5. Check syntax and run tests with `npm test`.
 6. Check compatibility with existing tasks.
 7. Update the README, architecture guide, and changelog.
 8. Check the Cloudflare build.
