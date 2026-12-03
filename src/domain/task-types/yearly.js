@@ -20,8 +20,9 @@ export const yearlyRecurrence = {
     const current = parts(date);
     const month = Number(recurrence.month);
     const requestedDay = Number(recurrence.day);
+    const maxValidDay = new Date(Date.UTC(2024, month, 0)).getUTCDate();
     if (!Number.isInteger(month) || !Number.isInteger(requestedDay) ||
-        month < 1 || month > 12 || requestedDay < 1 || requestedDay > 31) {
+        month < 1 || month > 12 || requestedDay < 1 || requestedDay > maxValidDay) {
       return "unsupported";
     }
 
