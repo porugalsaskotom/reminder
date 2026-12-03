@@ -9,7 +9,7 @@ export const dailyRecurrence = {
       ? new Date(task.last_completed_at).getTime()
       : 0;
     const currentDay = state.current_day || dayKey(date, state.reset_at, state.utc_offset);
-    return completedAt >= dayStart(currentDay, state.utc_offset) ? "done" : "active";
+    return completedAt >= dayStart(currentDay, state.utc_offset, state.reset_at) ? "done" : "active";
   },
 
   resetForNewDay(task) {
