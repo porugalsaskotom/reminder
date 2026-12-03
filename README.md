@@ -51,4 +51,5 @@ Worker configuration, the D1 binding, and Cron schedule are defined in `wrangler
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Development guide](docs/DEVELOPMENT.md)
+- [Adding a recurrence type](docs/ADDING_RECURRENCE_TYPES.md)
 - [Changelog](CHANGELOG.md)
