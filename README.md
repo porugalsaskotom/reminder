@@ -34,6 +34,7 @@ Currently supported:
 
 - `daily` - Daily recurrence
 - `monthly` - Monthly recurrence on a specified day
+- `yearly` - Annual recurrence on a specified month and day (displayed as `month.day:`)
 
 Types are registered in `src/domain/recurrence.js`. A new type must implement the `getState(task, state, date, recurrence)` contract. It may also implement `resetForNewDay(task)` when needed. Type-specific rules must not be placed in the shared webhook or Cron handlers.
 
