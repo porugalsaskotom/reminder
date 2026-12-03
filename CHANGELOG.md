@@ -38,3 +38,4 @@
 - Worker оставлен точкой входа и пока содержит application handlers
 - Обновлены README, архитектура и правила разработки
 - Формат D1, bindings, webhook и Cron не менялись
+\n\n## 2026-12-04\n\n- Вынесены Telegram callback- и message-сценарии из `worker.js` в `src/application/telegram-handlers.js`\n- Обработчики получают Telegram, storage и presentation через внедряемые зависимости\n- `worker.js` оставлен точкой входа Cloudflare и оркестратором webhook/Cron\n
