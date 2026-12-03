@@ -4,7 +4,7 @@ import {
 import { clock, dayKey as key } from "../utils/time.js";
 import { getRecurrenceTypes } from "../domain/recurrence.js";
 import {
-  createTask, renameTask, changeMonthlyTaskDay,
+  createTask, renameTask, changeMonthlyTaskDay, changeYearlyTaskDate,
   toggleTaskCompletion, removeTask
 } from "./task-use-cases.js";
 
@@ -12,17 +12,21 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   const { screen, showHome, showSettings, showAll } = ui;
 function intervalArg(x){let m=/^(\d{2}):(\d{2})$/.exec(x);if(!m)return null;let h=+m[1],n=+m[2],v=h*60+n;return h<=24&&n<60&&v>=1&&v<=1440&&(h<24||n===0)?v:null}
 async function prompt(env,s,d,text,action){s.pending_action=action;await screen(env,s,text,{inline_keyboard:[[{text:"← отмена",callback_data:action==="remove"?"settings":"settings"}]]},{tg,deleteMsg,save});await save(env,s)}
-async function showTaskDetail(env,s,t,d){let st=taskState(t,s,d);let status=st==="done"?"✓ выполнена":st==="waiting"?"◷ ещё не вышла":"○ не выполнена";let title=(taskRecurrence(t).type==="monthly"?String(taskRecurrence(t).day)+": ":"")+t.text;let rows=[[{text:st==="done"?"↶ отменить выполнение":"✓ отметить выполненной",callback_data:"tasktoggle:"+t.id}],[{text:"✏️ изменить название",callback_data:"taskeditname:"+t.id}]];if(taskRecurrence(t).type==="monthly")rows.push([{text:"📅 изменить день месяца",callback_data:"taskeditday:"+t.id}]);rows.push([{text:"🗑 удалить",callback_data:"taskdelete:"+t.id}],[{text:"← ко всем задачам",callback_data:"all"}]);await screen(env,s,title+"\n"+status,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+const monthNames=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+async function showYearMonths(env,s,d,title,taskId){const rows=[];for(let i=1;i<=12;i+=3)rows.push(monthNames.slice(i-1,i+2).map((name,index)=>({text:name,callback_data:"yearmonth:"+(i+index)})));rows.push([{text:"← отмена",callback_data:taskId?"task:"+taskId:"all"}]);await screen(env,s,title,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+async function showYearDays(env,s,d,title,taskId){const rows=[];for(let i=1;i<=31;i++){if(!rows.length||rows[rows.length-1].length===4)rows.push([]);rows[rows.length-1].push({text:String(i),callback_data:"yearday:"+i})}rows.push([{text:"← отмена",callback_data:taskId?"task:"+taskId:"all"}]);await screen(env,s,title,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+async function showTaskDetail(env,s,t,d){let st=taskState(t,s,d),r=taskRecurrence(t);let status=st==="done"?"✓ выполнена":st==="waiting"?"◷ ещё не вышла":"○ не выполнена";let title=(r.type==="monthly"?String(r.day)+": ":r.type==="yearly"?String(r.month)+"."+String(r.day)+": ":"")+t.text;let rows=[[{text:st==="done"?"↶ отменить выполнение":"✓ отметить выполненной",callback_data:"tasktoggle:"+t.id}],[{text:"✏️ изменить название",callback_data:"taskeditname:"+t.id}]];if(r.type==="monthly")rows.push([{text:"📅 изменить день месяца",callback_data:"taskeditday:"+t.id}]);if(r.type==="yearly")rows.push([{text:"📅 изменить дату",callback_data:"taskedityear:"+t.id}]);rows.push([{text:"🗑 удалить",callback_data:"taskdelete:"+t.id}],[{text:"← ко всем задачам",callback_data:"all"}]);await screen(env,s,title+"\n"+status,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
 async function callback(env,s,c,d){try{await tg(env,"answerCallbackQuery",{callback_query_id:c.id})}catch(e){}let x=c.data||"";
 if(x==="noop")return;
 if(x==="home")return showHome(env,s,d,{tg,deleteMsg,save});
-if(x==="settings"){if(["recurrence_day","recurrence_text"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;}return showSettings(env,s,d,{tg,deleteMsg,save});}
-if(x==="all"){if(["recurrence_day","recurrence_text"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
+if(x==="settings"){if(["recurrence_day","recurrence_text","recurrence_month","recurrence_year_day","edit_year_month","edit_year_day"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_year_month=null;s.editing_task_id=null;}return showSettings(env,s,d,{tg,deleteMsg,save});}
+if(x==="all"){if(["recurrence_day","recurrence_text"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_year_month=null;s.editing_task_id=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("homemonthtoggle:")){let t=s.tasks.find(t=>t.id===+x.slice(16));if(t&&taskRecurrence(t).type==="monthly"&&taskState(t,s,d)==="done")toggleTaskCompletion(s,t.id,d);return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("done:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("task:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(!t)return showAll(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d)}
 if(x.startsWith("taskeditname:")){let id=+x.slice(13),t=s.tasks.find(t=>t.id===id);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});s.editing_task_id=id;s.pending_action="editname";return prompt(env,s,d,"напиши новое название задачи","editname")}
 if(x.startsWith("taskeditday:")){let id=+x.slice(12),t=s.tasks.find(t=>t.id===id);if(!t||taskRecurrence(t).type!=="monthly")return showAll(env,s,d,{tg,deleteMsg,save});s.editing_task_id=id;s.pending_action="editday";let rows=[];for(let i=1;i<=31;i++){if(!rows.length||rows[rows.length-1].length===4)rows.push([]);rows[rows.length-1].push({text:String(i),callback_data:"monthday:"+i})}rows.push([{text:"← отмена",callback_data:"task:"+id}]);await screen(env,s,"выбери новый день месяца",{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+if(x.startsWith("taskedityear:")){let id=+x.slice(13),t=s.tasks.find(t=>t.id===id);if(!t||taskRecurrence(t).type!=="yearly")return showAll(env,s,d,{tg,deleteMsg,save});s.editing_task_id=id;s.pending_action="edit_year_month";return showYearMonths(env,s,d,"выбери новый месяц",id)}
 if(x.startsWith("tasktoggle:")){toggleTaskCompletion(s,+x.slice(11),d);return showAll(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("taskdelete:")){let id=+x.slice(11),t=s.tasks.find(t=>t.id===id);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});await screen(env,s,"удалить задачу «"+t.text+"»?",{inline_keyboard:[[{text:"да, удалить",callback_data:"taskdelconfirm:"+id}],[{text:"← отмена",callback_data:"task:"+id}]]},{tg,deleteMsg,save});return save(env,s)}
 if(x.startsWith("taskdelconfirm:")){let id=+x.slice(15);removeTask(s,id);return showAll(env,s,d,{tg,deleteMsg,save})}
@@ -32,6 +36,10 @@ if(x.startsWith("addtype:")){
   if(!definition?.ui?.creation)return showAll(env,s,d,{tg,deleteMsg,save});
   s.return_view="all";
   s.pending_recurrence={type};
+  if(definition.ui.creation==="month_day_then_text"){
+    s.pending_action="recurrence_month";
+    return showYearMonths(env,s,d,"выбери месяц");
+  }
   if(definition.ui.creation==="day_then_text"){
     s.pending_action="recurrence_day";
     const rows=[];
@@ -45,6 +53,35 @@ if(x.startsWith("addtype:")){
 }
 if(x==="add"){s.return_view="all";s.pending_recurrence={type:"daily"};return prompt(env,s,d,"напиши текст новой ежедневной задачи","recurrence_text")}
 if(x==="addmonthly"){s.return_view="all";s.pending_recurrence={type:"monthly"};s.pending_action="recurrence_day";let rows=[];for(let i=1;i<=31;i++){if(!rows.length||rows[rows.length-1].length===4)rows.push([]);rows[rows.length-1].push({text:String(i),callback_data:"monthday:"+i})}rows.push([{text:"← отмена",callback_data:"all"}]);await screen(env,s,"выбери день месяца",{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+if(x.startsWith("yearmonth:")){
+  const month=+x.slice(10);
+  if(month<1||month>12)return;
+  if(s.pending_action==="edit_year_month"){
+    s.pending_year_month=month;
+    s.pending_action="edit_year_day";
+    return showYearDays(env,s,d,"выбери новый день",s.editing_task_id);
+  }
+  if(s.pending_action==="recurrence_month"){
+    s.pending_recurrence={...s.pending_recurrence,month};
+    s.pending_action="recurrence_year_day";
+    return showYearDays(env,s,d,"выбери день");
+  }
+}
+if(x.startsWith("yearday:")){
+  const day=+x.slice(8),month=s.pending_year_month||s.pending_recurrence?.month;
+  if(day<1||day>31||!month)return;
+  if(s.pending_action==="edit_year_day"){
+    const t=changeYearlyTaskDate(s,s.editing_task_id,month,day);
+    s.pending_year_month=null;s.pending_action=null;s.editing_task_id=null;
+    if(!t)return showAll(env,s,d,{tg,deleteMsg,save});
+    return showTaskDetail(env,s,t,d);
+  }
+  if(s.pending_action==="recurrence_year_day"){
+    s.pending_recurrence={...s.pending_recurrence,day};
+    s.pending_action="recurrence_text";
+    return prompt(env,s,d,"теперь напиши текст новой задачи","recurrence_text");
+  }
+}
 if(x.startsWith("monthday:")){let day=+x.slice(9);if(day<1||day>31)return;if(s.pending_action==="editday"){let t=changeMonthlyTaskDay(s,s.editing_task_id,day);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});s.pending_action=null;s.editing_task_id=null;return showTaskDetail(env,s,t,d)}
 if(s.pending_action==="recurrence_day"){s.pending_recurrence={...s.pending_recurrence,day};s.pending_action="recurrence_text";return prompt(env,s,d,"теперь напиши текст новой задачи","recurrence_text")}}
 if(x==="remove"){s.return_view="all";s.pending_action="remove";let rows=s.tasks.map(t=>[{text:t.text,callback_data:"del:"+t.id}]);rows.push([{text:"← настройки",callback_data:"settings"}]);await screen(env,s,"выбери задачу для удаления",{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
