@@ -6,7 +6,7 @@ This guide describes how to add a task recurrence type to the current reminder a
 
 The recurrence registry in `src/domain/recurrence.js` provides shared type lookup and delegates task-state calculation. The presentation layer also uses registered type metadata to generate task sections and add-menu entries.
 
-Registration alone does **not** implement the complete user-facing feature. Creation prompts are currently handled by explicit branches in `src/application/telegram-handlers.js`; task details and some editing operations also contain monthly-specific behavior. Inspect these integration points whenever adding a type.
+Registration alone does **not** implement the complete user-facing feature. Creation prompts are currently handled by explicit branches in `src/application/telegram-handlers.js`; task details and some editing operations contain type-specific behavior for monthly and yearly tasks. Inspect these integration points whenever adding a type.
 
 ## 1. Define the domain strategy
 
@@ -38,7 +38,7 @@ The current list and add-menu presentation reads these optional fields from `def
 
 - `sectionLabel`: label shown above the type's task list
 - `addLabel`: label used in the add menu
-- `creation`: currently supported values are `text` and `day_then_text`
+- `creation`: currently supported values are `text`, `day_then_text`, and `month_day_then_text`
 
 The current creation handler interprets `text` as asking for the task text immediately, `day_then_text` as selecting a day (1-31) before asking for the text, and `month_day_then_text` as selecting a month and day before asking for the text. These are not yet a fully extensible prompt-strategy registry. If a new type needs different inputs, validation, or multiple parameters, explicitly design and implement the corresponding application flow rather than pretending metadata alone handles it.
 
