@@ -128,7 +128,7 @@ Automated tests are not currently being written or maintained. Use focused revie
 ## Current implementation references
 
 - Registry and shared operations: `src/domain/recurrence.js`
-- Existing examples: `src/domain/task-types/daily.js`, `src/domain/task-types/monthly.js`
+- Existing examples: `src/domain/task-types/daily.js`, `src/domain/task-types/monthly.js`, and `src/domain/task-types/yearly.js`
 - Creation and interaction flows: `src/application/telegram-handlers.js`
 - Task mutation use cases: `src/application/task-use-cases.js`
 - Lists and task presentation: `src/presentation/telegram-ui.js`
