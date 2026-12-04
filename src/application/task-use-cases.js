@@ -1,4 +1,4 @@
-import { taskState, taskRecurrence } from "../domain/recurrence.js";
+import { taskState } from "../domain/recurrence.js";
 import { isValidPeriodicRecurrence } from "../domain/recurrence-engine.js";
 
 export function createTask(state, { text, description, recurrence }) {
