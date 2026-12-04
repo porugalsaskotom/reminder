@@ -48,10 +48,6 @@ export function taskState(task, state, date = new Date()) {
   return definition.getState(task, state, date, recurrence);
 }
 
-export function resetTaskForNewDay(task) {
-  return task;
-}
-
 export function pendingTasks(state, date = new Date()) {
   return state.tasks.filter(task => taskState(task, state, date) === "active");
 }
