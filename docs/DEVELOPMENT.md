@@ -35,6 +35,35 @@ Automated tests are not currently being written or maintained. Verify changes th
 - Pass infrastructure functions through explicit dependencies
 - Preserve existing text, `callback_data`, and message order unless the interface itself is the target of the change
 
+## Task display rules
+
+Task status markers and recurrence date prefixes are separate parts of a task label.
+
+| Task state | Status marker |
+| --- | --- |
+| `active` | none |
+| `waiting` | `◷` |
+| `done` | `✓` |
+
+Recurrence prefixes are independent of status:
+
+- Daily: no prefix
+- Monthly: `day:` (for example, `20:`)
+- Yearly: `month.day:` (for example, `12.20:`)
+
+The list and detail screens must use the shared `formatTaskLabel()` formatter from `presentation/telegram-ui.js`. Do not rebuild status markers or recurrence prefixes separately in application handlers or screen code. Action buttons such as `✓ готово` and `↶ вернуть` are controls, not status labels.
+
+Any change to task presentation must check all three states (`active`, `waiting`, and `done`) in both list and detail views, as well as daily, monthly, and yearly recurrence prefixes. Do not change one state without checking the others.
+
+Focused manual regression checklist:
+
+- Active task: no status marker
+- Waiting task: `◷` marker
+- Done task: `✓` marker
+- Monthly and yearly date prefixes remain visible and unchanged
+- The same task has the same label in its list and detail screen
+- Ready/return action buttons still work
+
 ## Adding a recurrence type
 
 Follow the dedicated [Adding a recurrence type](ADDING_RECURRENCE_TYPES.md) guide before implementing a new type. It documents the domain contract, registry, creation flow, presentation integration, reminder behavior, data compatibility, and verification checklist.
