@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 - category-aware task start dates
+
+- Daily tasks now start on the current effective date without asking for a date
+- Monthly tasks ask for a day number and start at its nearest upcoming calendar occurrence
+- Yearly tasks ask for a day and month and start at the nearest upcoming annual occurrence
+- Flexible «ежекогдашние» tasks retain the full start-date, unit, and interval prompts
+- Preserve requested month/day anchors when the first occurrence is clamped for short months or non-leap years
+- Existing task start dates and stored task records are not rewritten
+
 ## 2026-12-05 - unified periodic recurrence foundation
 
 - Added a shared recurrence engine for day, week, month, and year intervals
