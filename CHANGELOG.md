@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 - hierarchical button-based date selection
+
+- Replaced date text prompts with Telegram button selectors across monthly, yearly, and flexible task creation
+- Monthly dates select a day; yearly dates select month then day; flexible dates select year, month, then a valid day
+- The flexible year selector offers 12 years beginning with the current effective year
+- Daily tasks continue to use the current effective date automatically
+- Existing task records and start dates are not rewritten
+
 ## 2026-12-05 - category-aware task start dates
 
 - Daily tasks now start on the current effective date without asking for a date
