@@ -44,6 +44,8 @@ Types are registered in `src/domain/recurrence.js`. A new type must implement th
 
 Task sections and the add menu are generated from the recurrence registry. Each type still needs an application creation flow and any required detail or parameter-editing interactions. Yearly tasks use a month-then-day creation flow and display dates as `month.day:`.
 
+Each task may also contain an optional `description`. A description is requested after the task name and can be skipped. Task descriptions are shown when opening a task; plain URLs in descriptions are displayed as Telegram links. Existing tasks without descriptions remain supported.
+
 Existing D1 records using `period` and `schedule` remain supported. New records use `recurrence`. Existing data has not been migrated.
 
 ## Deployment

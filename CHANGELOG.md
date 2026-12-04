@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-04 - task descriptions and ready/return actions
+
+- Added an optional description to every task type; users can skip it during creation
+- Added task detail screens from both current tasks and all tasks
+- Current-task details show the description and a "✓ готово" action; completing a task removes it from the current list
+- All-task details support "✓ готово" and "↶ вернуть", plus description editing and clearing
+- Plain URLs in descriptions are shown as Telegram links
+- Existing tasks without descriptions remain compatible; no D1 migration was required
+
+
 ## 2026-12-04 - shared period start time
 
 - Renamed the user-facing daily reset setting to "period start time"

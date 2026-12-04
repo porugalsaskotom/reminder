@@ -61,7 +61,7 @@ Register new types with `registerRecurrenceType()`. For automatic UI integration
 ### Application - application/
 
 - `telegram-handlers.js` - Telegram command and callback routing, interaction flows, and settings scenarios
-- `task-use-cases.js` - task creation, renaming, day/date changes, completion, and deletion operations
+- `task-use-cases.js` - task creation, renaming, description updates, day/date changes, completion, and deletion operations
 - Receives Telegram transport, state persistence, and UI functions through injected dependencies
 
 ### Presentation - presentation/
@@ -89,6 +89,7 @@ New format:
 - Daily: `recurrence: { type: "daily" }`
 - Monthly: `recurrence: { type: "monthly", day: 1..31 }`
 - Yearly: `recurrence: { type: "yearly", month: 1..12, day: 1..31 }`
+- Optional task description: `description: "..." ` (empty or absent for older tasks)
 - Timezone: `utc_offset: "+04:00"` (or another valid fixed UTC offset)
 - Period start: `reset_at: "06:00"` (shared by daily, monthly, and yearly recurrence)
 
@@ -96,7 +97,7 @@ Yearly date validation allows February 29, but rejects dates that cannot exist i
 
 The default offset for existing state records without `utc_offset` remains `+04:00`. Supported offsets range from `-12:00` to `+14:00` in `чч:мм` format. The offset is fixed and does not automatically change for daylight saving time.
 
-Completion is stored in `last_completed_at`.
+Completion is stored in `last_completed_at`. Task descriptions are optional plain text stored on the task object. Existing tasks without the field are treated as having no description. Telegram clients automatically recognize ordinary URLs in the description text.
 
 Legacy records remain supported:
 
