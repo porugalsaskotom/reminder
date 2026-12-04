@@ -47,7 +47,7 @@ Supported units are `day`, `week`, `month`, and `year`. Weeks are exact seven-da
 
 A task becomes due at the configured period-start time on its scheduled local calendar date. The date is interpreted using the configured fixed UTC offset. Monthly and yearly intervals of one preserve the previous behavior of waiting until the scheduled date in the current month or year. Dates such as the 31st clamp to the final day of shorter months; February 29 is observed on February 28 in non-leap years and returns to February 29 in leap years.
 
-Daily tasks start on the current effective date automatically. Monthly tasks use buttons to select a day (1-31). Yearly tasks use month buttons followed by valid day buttons. «Ежекогдашние» tasks use year, month, and day buttons in that order; the year selector offers 12 years beginning with the current effective year. Dates are never requested as formatted text when they can be selected. The bot calculates the nearest upcoming occurrence for monthly and yearly schedules. Monthly and yearly schedule anchors retain the requested day even when the first occurrence is clamped to a shorter month or a non-leap year. All categories use the same calendar engine. New task creation then asks for a task name and required description. The description cannot be skipped for new tasks. Existing tasks migrated without a description receive an empty description rather than invented text.
+Daily tasks start on the current effective date automatically. Monthly tasks use buttons to select a day (1-31). Yearly tasks use month buttons followed by valid day buttons. «Ежекогдашние» tasks use year, month, and day buttons in that order; the year selector offers 12 years beginning with the current effective year. Dates are never requested as formatted text when they can be selected. The bot calculates the nearest upcoming occurrence for monthly and yearly schedules. Monthly and yearly schedule anchors retain the requested day even when the first occurrence is clamped to a shorter month or a non-leap year. All categories use the same calendar engine. New task creation asks for a task name and then offers an optional description. The `🚫` button leaves the description empty. See [interface conventions](docs/INTERFACE_CONVENTIONS.md) for the shared meaning of this symbol. Existing tasks migrated without a description receive an empty description rather than invented text.
 
 ## Stored state migration
 
@@ -58,6 +58,8 @@ The state loader migrates existing daily, monthly, yearly, and legacy `period`/`
 Cloudflare Worker configuration, the D1 binding, and Cron schedule are defined in `wrangler.toml`. Secrets remain in Cloudflare and must never be committed to GitHub. Verify the Workers build and deployed Worker version before claiming production behavior.
 
 ## Documentation
+
+- [Interface conventions](docs/INTERFACE_CONVENTIONS.md)
 
 - [Unified recurrence model](docs/RECURRENCE_MODEL.md)
 - [Architecture](docs/ARCHITECTURE.md)

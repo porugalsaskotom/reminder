@@ -27,8 +27,17 @@ async function chooseDateUnit(env,s,d,kind){
   return dateChoices(env,s,d,"выбери год",Array.from({length:12},(_,i)=>({label:year+i,value:year+i})),"rdateyear:",3);
 }
 async function showTaskDetail(env,s,t,d,origin="all"){let st=taskState(t,s,d);let title=ui.formatTaskLabel(t,s,d);let body=title+(t.description?"\n\n"+t.description:"");let rows=[];if(origin==="all"){rows.push([{text:"✏️ название",callback_data:"taskeditname:"+t.id},{text:"✏️ описание",callback_data:"taskeditdescription:"+t.id}]);let actions=[];if(st!=="waiting")actions.push({text:st==="done"?"↶":"✓",callback_data:(origin==="home"?"tasktogglehome:":"tasktoggleall:")+t.id});actions.push({text:"🗑",callback_data:"taskdelete:"+t.id});rows.push(actions,[{text:"← ко всем задачам",callback_data:"all"}]);}else{if(st!=="waiting")rows.push([{text:st==="done"?"↶":"✓",callback_data:"tasktogglehome:"+t.id}]);rows.push([{text:"← к текущим задачам",callback_data:"home"}]);}await screen(env,s,body,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+async function finishNewTask(env,s,description,d){
+  createTask(s,{text:s.pending_task_text,description,recurrence:s.pending_recurrence});
+  s.pending_task_text=null;s.pending_recurrence=null;s.pending_action=null;
+  return showAll(env,s,d,{tg,deleteMsg,save});
+}
 async function callback(env,s,c,d){try{await tg(env,"answerCallbackQuery",{callback_query_id:c.id})}catch(e){}let x=c.data||"";
 if(x==="noop")return;
+if(x==="recurrence_description_empty"){
+  if(s.pending_action!=="recurrence_description")return;
+  return finishNewTask(env,s,"",d);
+}
 if(x==="home")return showHome(env,s,d,{tg,deleteMsg,save});
 if(x==="settings"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_date_year","recurrence_date_month","recurrence_date_day","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_year_month=null;s.pending_date_year=null;s.pending_date_month=null;s.editing_task_id=null;}return showSettings(env,s,d,{tg,deleteMsg,save});}
 if(x==="all"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_date_year=null;s.pending_date_month=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
@@ -140,16 +149,15 @@ if(s.pending_action==="recurrence_text"){
   if(text.length>180)return prompt(env,s,d,"название слишком длинное, попробуй короче","recurrence_text");
   s.pending_task_text=text;
   s.pending_action="recurrence_description";
-  return prompt(env,s,d,"напиши описание задачи. оно обязательно","recurrence_description");
+  await screen(env,s,"напиши описание задачи",{inline_keyboard:[
+    [{text:"🚫",callback_data:"recurrence_description_empty"}],
+    [{text:"← отмена",callback_data:"all"}]
+  ]},{tg,deleteMsg,save});
+  return save(env,s);
 }
 if(s.pending_action==="recurrence_description"){
-  if(!text||["—","-","пропустить"].includes(text.toLowerCase()))
-    return prompt(env,s,d,"описание обязательно. напиши описание задачи","recurrence_description");
   if(text.length>1000)return prompt(env,s,d,"описание слишком длинное, попробуй короче","recurrence_description");
-  const task=createTask(s,{text:s.pending_task_text,description:text,recurrence:s.pending_recurrence});
-  s.pending_task_text=null;s.pending_recurrence=null;s.pending_action=null;
-  if(!task)return showAll(env,s,d,{tg,deleteMsg,save});
-  return showAll(env,s,d,{tg,deleteMsg,save});
+  return finishNewTask(env,s,text,d);
 }
 if(s.pending_action==="settimezone"){if(parseUtcOffset(text)===null)return prompt(env,s,d,"неверный формат. используй +чч:мм или -чч:мм (от -12:00 до +14:00)","settimezone");s.utc_offset=text}
 else if(s.pending_action==="setinterval"){let v=intervalArg(text);if(!v)return prompt(env,s,d,"формат интервала: чч:мм","setinterval");s.interval=v}
