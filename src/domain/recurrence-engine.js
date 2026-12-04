@@ -134,7 +134,7 @@ export function periodicTaskState(task, state, date = new Date()) {
   const recurrence = task?.recurrence;
   if (!isValidPeriodicRecurrence(recurrence)) return "unsupported";
 
-  const effectiveDate = state.current_day || dayKey(date, state.reset_at, state.utc_offset);
+  const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
   if (compareDateKeys(effectiveDate, recurrence.start_date) < 0) return "waiting";
 
   const dueDate = dueDateForEffectivePeriod(recurrence, effectiveDate);
