@@ -33,7 +33,7 @@ Every task stores:
 - Months and years are calendar intervals, not approximations in days.
 - The recurrence anchor does not move when a task is completed late or early.
 
-The task description is required for newly created tasks. Existing migrated tasks with no description receive an empty string; migration must not invent content.
+The task description is optional. Newly created tasks may store an empty string when the user selects the `🚫` button; existing migrated tasks with no description also remain empty. Migration must not invent content.
 
 ## Calendar and time semantics
 
@@ -112,7 +112,7 @@ Dates are selected through Telegram buttons, not entered as formatted text. The 
 3. Monthly tasks show buttons for day numbers 1-31. The user selects the desired day; the first start date is the nearest upcoming occurrence of that day. The requested day remains the recurrence anchor even when a particular month is shorter.
 4. Yearly tasks first show the 12 month buttons. After the month is selected, show day buttons for that month. The first start date is the nearest upcoming occurrence of the selected month/day. Preserve the selected month/day as the yearly recurrence anchor, including February 29 when the first occurrence must be clamped in a non-leap year.
 5. «Ежекогдашние» tasks first show a year selector with 12 consecutive choices beginning with the current effective year (current year through current year + 11). After year selection, show the 12 months; after month selection, show only valid days in that specific month/year. The selected date becomes the start date. Then ask for a unit and positive integer interval.
-6. Enter the task name and required description.
+6. Enter the task name, then either provide a description or select `🚫` to leave it empty.
 
 Monthly and yearly tasks retain their requested calendar anchor separately from the first valid start date. This preserves days 29-31 and February 29 when the first upcoming occurrence must be clamped to a shorter month or a non-leap year. Existing task start dates are not recalculated.
 
@@ -125,7 +125,7 @@ Examples:
 
 The selected start date is the first scheduled occurrence and the permanent anchor. The first occurrence is waiting until its configured period-start boundary.
 
-The description is required for new tasks. A dash or empty message must not silently create a task without a description; the flow should prompt again.
+The description is optional for new tasks. Its prompt provides an icon-only `🚫` button; selecting it creates the task with an empty description. Do not require a special text token to skip the field.
 
 ## Architecture
 
