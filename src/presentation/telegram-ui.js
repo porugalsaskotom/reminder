@@ -3,6 +3,17 @@ import {
 } from "../domain/recurrence.js";
 import { isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 
+export function formatTaskLabel(task,state,date){
+  const status=taskState(task,state,date);
+  const mark=status==="done"?"✓ ":status==="waiting"?"◷ ":"";
+  const recurrence=taskRecurrence(task);
+  const prefix=recurrence.type==="monthly"
+    ?String(recurrence.day)+": "
+    :recurrence.type==="yearly"
+      ?String(recurrence.month)+"."+String(recurrence.day)+": "
+      :"";
+  return mark+prefix+task.text;
+}
 function estimate(s,d){if(!pending(s,d).length)return"нет";if(!s.enabled)return"пауза";let due=s.last_reminder_at?new Date(s.last_reminder_at).getTime()+s.interval*60000:d.getTime();due=Math.max(due,d.getTime());let x=new Date(Math.ceil(due/900000)*900000);for(let i=0;i<96;i++){if(active(x,s.start,s.end,s.utc_offset))return fmt(x,s.utc_offset);x=new Date(x.getTime()+900000)}return"не рассчитано"}
 function homeKb(s){let rows=pending(s).map(t=>[{text:t.text,callback_data:"currenttask:"+t.id}]);rows.push([{text:"⚙️ настройки",callback_data:"settings"}]);return{inline_keyboard:rows}}
 function settingsText(s,d){return"следующее уведомление: "+estimate(s,d)+"\nинтервал уведомлений: "+it(s.interval)+"\nвремя уведомлений: "+s.start+"-"+s.end+"\nвремя начала периода: "+s.reset_at+"\nчасовой пояс: "+(s.utc_offset||"+04:00")}
@@ -25,15 +36,7 @@ async function showSections(env,s,d,all=false,deps){
     const visible = all ? tasks : tasks.filter(t => taskState(t,s,d) === "active");
     if (!all && !visible.length) continue;
     const rows = visible.map(t => {
-      const status = taskState(t,s,d);
-      const mark = status === "done" ? "✓ " : status === "waiting" ? "◷ " : "";
-      const recurrence = taskRecurrence(t);
-      const prefix = recurrence.type === "monthly"
-        ? String(recurrence.day) + ": "
-        : recurrence.type === "yearly"
-          ? String(recurrence.month) + "." + String(recurrence.day) + ": "
-          : "";
-      const label = (all ? mark : "") + prefix + t.text;
+      const label = formatTaskLabel(t,s,d);
       return [{ text: label, callback_data: all ? "task:"+t.id : "currenttask:"+t.id }];
     });
     const message = await deps.tg(env,"sendMessage",{
@@ -64,6 +67,6 @@ async function showAll(env,s,d,deps){return showSections(env,s,d,true,deps)}
 
 
 export {
-  estimate, homeKb, settingsText, settingsKb,
+  estimate, homeKb, settingsText, settingsKb, formatTaskLabel,
   screen, cleanOldScreens, showSections, showHome, showSettings, showAll
 };
