@@ -4,7 +4,7 @@ import {
 import { isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 
 function estimate(s,d){if(!pending(s,d).length)return"нет";if(!s.enabled)return"пауза";let due=s.last_reminder_at?new Date(s.last_reminder_at).getTime()+s.interval*60000:d.getTime();due=Math.max(due,d.getTime());let x=new Date(Math.ceil(due/900000)*900000);for(let i=0;i<96;i++){if(active(x,s.start,s.end,s.utc_offset))return fmt(x,s.utc_offset);x=new Date(x.getTime()+900000)}return"не рассчитано"}
-function homeKb(s){let rows=pending(s).map(t=>[{text:t.text,callback_data:"done:"+t.id}]);rows.push([{text:"⚙️ настройки",callback_data:"settings"}]);return{inline_keyboard:rows}}
+function homeKb(s){let rows=pending(s).map(t=>[{text:t.text,callback_data:"currenttask:"+t.id}]);rows.push([{text:"⚙️ настройки",callback_data:"settings"}]);return{inline_keyboard:rows}}
 function settingsText(s,d){return"следующее уведомление: "+estimate(s,d)+"\nинтервал уведомлений: "+it(s.interval)+"\nвремя уведомлений: "+s.start+"-"+s.end+"\nвремя начала периода: "+s.reset_at+"\nчасовой пояс: "+(s.utc_offset||"+04:00")}
 function settingsKb(s){return{inline_keyboard:[[{text:"⏱ интервал",callback_data:"setinterval"},{text:"🕘 время",callback_data:"sethours"}],[{text:"начало периода",callback_data:"setreset"},{text:"🌐 часовой пояс",callback_data:"settimezone"}],[{text:s.enabled?"⏸ пауза":"▶ возобновить",callback_data:s.enabled?"pause":"resume"}],[{text:"← к задачам",callback_data:"home"}]]}}
 async function screen(env,s,text,k,deps){if(s.screen_message_id){try{await deps.tg(env,"editMessageText",{chat_id:env.CHAT_ID,message_id:s.screen_message_id,text,reply_markup:k});return}catch(e){if(String(e).includes("message is not modified"))return}}
