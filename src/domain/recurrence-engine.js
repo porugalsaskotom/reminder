@@ -130,6 +130,18 @@ export function currentOccurrence(recurrence, state, date = new Date()) {
   return index === null || index < 0 ? null : { index, date: dueDate };
 }
 
+export function periodicTaskDueAt(task, state, date = new Date()) {
+  const recurrence = task?.recurrence;
+  if (!isValidPeriodicRecurrence(recurrence)) return null;
+
+  const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
+  if (compareDateKeys(effectiveDate, recurrence.start_date) < 0) return null;
+
+  const dueDate = dueDateForEffectivePeriod(recurrence, effectiveDate);
+  if (!dueDate || compareDateKeys(effectiveDate, dueDate) < 0) return null;
+  return dayStart(dueDate, state.utc_offset, state.reset_at);
+}
+
 export function periodicTaskState(task, state, date = new Date()) {
   const recurrence = task?.recurrence;
   if (!isValidPeriodicRecurrence(recurrence)) return "unsupported";
