@@ -16,7 +16,8 @@ reminder/
 │   │   ├── recurrence.js
 │   │   └── task-types/
 │   │       ├── daily.js
-│   │       └── monthly.js
+│   │       ├── monthly.js
+│   │       └── yearly.js
 │   ├── application/
 │   │   ├── telegram-handlers.js
 │   │   └── task-use-cases.js
@@ -53,12 +54,12 @@ Recurrence type contract:
 - required `getState(task, state, date, recurrence)`, returning `active`, `waiting`, `done`, or `unsupported`
 - optional `resetForNewDay(task)` for type-specific behavior when the day changes
 
-Register new types with `registerRecurrenceType()`. For automatic UI integration, a type definition also provides `ui.sectionLabel`, `ui.addLabel`, and `ui.creation` (`text` or `day_then_text`). A type may define `sortTasks(tasks, date, state)` when custom sorting is needed. For example, a future `yearly.js` should contain yearly-cycle rules and UI metadata, not Telegram buttons or SQL.
+Register new types with `registerRecurrenceType()`. For automatic UI integration, a type definition also provides `ui.sectionLabel`, `ui.addLabel`, and `ui.creation` (`text`, `day_then_text`, or `month_day_then_text`). A type may define `sortTasks(tasks, date, state)` when custom sorting is needed. Yearly rules and their calendar-date validation live in `yearly.js`, not in Telegram buttons or SQL.
 
 ### Application - application/
 
 - `telegram-handlers.js` - Telegram command and callback routing, interaction flows, and settings scenarios
-- `task-use-cases.js` - task creation, renaming, day changes, completion, and deletion operations
+- `task-use-cases.js` - task creation, renaming, day/date changes, completion, and deletion operations
 - Receives Telegram transport, state persistence, and UI functions through injected dependencies
 
 ### Presentation - presentation/
@@ -87,6 +88,8 @@ New format:
 - Monthly: `recurrence: { type: "monthly", day: 1..31 }`
 - Yearly: `recurrence: { type: "yearly", month: 1..12, day: 1..31 }`
 
+Yearly date validation allows February 29, but rejects dates that cannot exist in the selected month. In non-leap years, February 29 is observed on February 28.
+
 Completion is stored in `last_completed_at`.
 
 Legacy records remain supported:
@@ -113,4 +116,4 @@ Secrets must never be committed to GitHub.
 
 1. Verify the current build and the main Telegram flows after each change
 
-Task lists and the add menu are generated from registered recurrence types. Daily, monthly, and yearly recurrence strategies are registered. Yearly dates are displayed as `month.day:`; February 29 is observed on February 28 in non-leap years.
+Task lists and the add menu are generated from registered recurrence types. Daily, monthly, and yearly recurrence strategies are registered. Yearly dates are displayed as `month.day:`.

@@ -1,6 +1,12 @@
 import { taskState, taskRecurrence } from "../domain/recurrence.js";
+import { isValidYearlyDate } from "../domain/task-types/yearly.js";
 
 export function createTask(state, { text, recurrence }) {
+  if (recurrence?.type === "yearly" &&
+      !isValidYearlyDate(recurrence.month, recurrence.day)) {
+    return null;
+  }
+
   const task = {
     id: state.next_task_id++,
     text,
@@ -29,15 +35,16 @@ export function changeMonthlyTaskDay(state, taskId, day) {
 
 export function changeYearlyTaskDate(state, taskId, month, day) {
   const task = state.tasks.find(item => item.id === taskId);
-  if (!task || taskRecurrence(task).type !== "yearly") return null;
-  task.recurrence = { ...taskRecurrence(task), month, day };
+  if (!task || taskRecurrence(task).type !== "yearly" ||
+      !isValidYearlyDate(month, day)) return null;
+  task.recurrence = { ...taskRecurrence(task), month: Number(month), day: Number(day) };
   delete task.period;
   delete task.schedule;
   return task;
 }
 
 export function toggleTaskCompletion(state, taskId, date) {
-  const task = state.tasks.find(item => item.id === taskId);
+  const task = state.tasks.find(task => task.id === taskId);
   if (!task) return null;
   const current = taskState(task, state, date);
   if (current === "active") task.last_completed_at = date.toISOString();
