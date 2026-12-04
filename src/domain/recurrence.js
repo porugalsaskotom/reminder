@@ -1,8 +1,24 @@
-import { dailyRecurrence } from "./task-types/daily.js";
-import { monthlyRecurrence } from "./task-types/monthly.js";
-import { yearlyRecurrence } from "./task-types/yearly.js";
+import { periodicTaskState, isValidPeriodicRecurrence } from "./recurrence-engine.js";
 
-const recurrenceTypes = new Map();
+const periodicRecurrence = {
+  type: "periodic",
+  ui: {
+    sectionLabel: "периодические",
+    addLabel: "периодическую",
+    creation: "periodic"
+  },
+  getState(task, state, date) {
+    return periodicTaskState(task, state, date);
+  },
+  sortTasks(tasks, date, state) {
+    return [...tasks].sort((a, b) =>
+      String(a.recurrence.start_date).localeCompare(String(b.recurrence.start_date)) ||
+      a.id - b.id
+    );
+  }
+};
+
+const recurrenceTypes = new Map([["periodic", periodicRecurrence]]);
 
 export function registerRecurrenceType(definition) {
   if (!definition?.type || typeof definition.getState !== "function") {
@@ -11,18 +27,10 @@ export function registerRecurrenceType(definition) {
   recurrenceTypes.set(definition.type, definition);
 }
 
-registerRecurrenceType(dailyRecurrence);
-registerRecurrenceType(monthlyRecurrence);
-registerRecurrenceType(yearlyRecurrence);
-
-// Legacy records remain readable while new records use recurrence.
 export function taskRecurrence(task) {
-  if (task?.recurrence?.type) return task.recurrence;
-  if (task?.period === "daily") return { type: "daily" };
-  if (task?.period === "monthly") {
-    return { type: "monthly", day: task.schedule?.day || 1 };
-  }
-  return { type: "unsupported" };
+  return task?.recurrence?.type === "periodic"
+    ? task.recurrence
+    : { type: "unsupported" };
 }
 
 export function recurrenceDefinition(task) {
@@ -36,15 +44,12 @@ export function getRecurrenceTypes() {
 export function taskState(task, state, date = new Date()) {
   const recurrence = taskRecurrence(task);
   const definition = recurrenceTypes.get(recurrence.type);
-  if (!definition) return "unsupported";
+  if (!definition || !isValidPeriodicRecurrence(recurrence)) return "unsupported";
   return definition.getState(task, state, date, recurrence);
 }
 
 export function resetTaskForNewDay(task) {
-  const definition = recurrenceDefinition(task);
-  return definition?.resetForNewDay
-    ? definition.resetForNewDay(task)
-    : task;
+  return task;
 }
 
 export function pendingTasks(state, date = new Date()) {
@@ -53,19 +58,6 @@ export function pendingTasks(state, date = new Date()) {
 
 export function isTaskDone(task, state, date = new Date()) {
   return taskState(task, state, date) === "done";
-}
-
-export function sortMonthlyTasks(tasks, date, state) {
-  return [...tasks].sort((a, b) => {
-    const stateA = taskState(a, state, date);
-    const stateB = taskState(b, state, date);
-    const waitingA = stateA === "waiting" ? 1 : 0;
-    const waitingB = stateB === "waiting" ? 1 : 0;
-    return waitingA - waitingB ||
-      (Number(taskRecurrence(a).day) || 0) -
-      (Number(taskRecurrence(b).day) || 0) ||
-      a.id - b.id;
-  });
 }
 
 export function groupTasks(state, date) {
