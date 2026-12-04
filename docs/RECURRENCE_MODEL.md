@@ -116,8 +116,7 @@ The description is required for new tasks. A dash or empty message must not sile
 ## Architecture
 
 - `domain/recurrence-engine.js`: pure calendar arithmetic and occurrence calculation.
-- `domain/recurrence.js`: registry/facade and shared task-state operations; no legacy-format normalization after migration is complete.
-- `domain/recurrence.js`: periodic task strategy and UI metadata.
+- `domain/recurrence.js`: the periodic strategy, registry/facade, UI metadata, and shared task-state operations; no legacy-format normalization after migration is complete.
 - `application/task-use-cases.js`: creation and recurrence updates through use cases.
 - `application/telegram-handlers.js`: date, unit, interval, name, and required-description prompts.
 - `presentation/telegram-ui.js`: recurrence labels and task grouping.
