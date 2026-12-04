@@ -26,7 +26,7 @@ The `BOT_TOKEN`, `CHAT_ID`, and `WEBHOOK_SECRET` secrets are configured in Cloud
 - `src/config/` - Initial state and configuration
 - `src/domain/` - Task model and recurrence rules
 - `src/domain/task-types/` - Recurrence implementations and their UI registration metadata
-- `src/presentation/` - Screen text, keyboards, and state presentation
+- `src/presentation/` - Screen text, keyboards, and state presentation; shared task labels are formatted by `formatTaskLabel()`
 - `src/infrastructure/` - D1 and Telegram API integrations
 - `src/utils/` - Shared time utilities
 
