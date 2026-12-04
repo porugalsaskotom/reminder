@@ -53,7 +53,7 @@ async function message(env,s,m,d){await deleteMsg(env,m.message_id);let text=(m.
 if(s.pending_action==="editname"){if(text.length>180)return prompt(env,s,d,"название слишком длинное, попробуй короче","editname");let t=s.tasks.find(t=>t.id===s.editing_task_id);if(!t){s.pending_action=null;s.editing_task_id=null;return showAll(env,s,d,{tg,deleteMsg,save})}renameTask(s,s.editing_task_id,text);s.pending_action=null;s.editing_task_id=null;return showTaskDetail(env,s,t,d)}
 if(s.pending_action==="editdescription"){let description=["—","-","пропустить"].includes(text.toLowerCase())?"":text;if(description.length>1000)return prompt(env,s,d,"описание слишком длинное, попробуй короче","editdescription");let t=updateTaskDescription(s,s.editing_task_id,description);s.pending_action=null;s.editing_task_id=null;if(!t)return showAll(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d,"all")}
 if(s.pending_action==="recurrence_start_date"){
-  const match=/^(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{4})$/.exec(text);
+  const match=/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/.exec(text);
   if(!match)return prompt(env,s,d,"неверная дата. используй формат дд.мм.гггг","recurrence_start_date");
   const day=Number(match[1]),month=Number(match[2]),year=Number(match[3]);
   const parsed=new Date(Date.UTC(year,month-1,day));
@@ -70,7 +70,7 @@ if(s.pending_action==="recurrence_start_date"){
 }
 if(s.pending_action==="recurrence_value"){
   const value=Number(text);
-  if(!/^\\d+$/.test(text)||!Number.isSafeInteger(value)||value<1||value>100000)
+  if(!/^\d+$/.test(text)||!Number.isSafeInteger(value)||value<1||value>100000)
     return prompt(env,s,d,"введи целое число от 1 до 100000","recurrence_value");
   s.pending_recurrence={...s.pending_recurrence,value};
   s.pending_action="recurrence_text";
