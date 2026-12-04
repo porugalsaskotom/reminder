@@ -1,7 +1,7 @@
 import { taskState, taskRecurrence } from "../domain/recurrence.js";
 import { isValidYearlyDate } from "../domain/task-types/yearly.js";
 
-export function createTask(state, { text, recurrence }) {
+export function createTask(state, { text, description = "", recurrence }) {
   if (recurrence?.type === "yearly" &&
       !isValidYearlyDate(recurrence.month, recurrence.day)) {
     return null;
@@ -10,6 +10,7 @@ export function createTask(state, { text, recurrence }) {
   const task = {
     id: state.next_task_id++,
     text,
+    description,
     recurrence: { ...recurrence },
     last_completed_at: null
   };
@@ -21,6 +22,13 @@ export function renameTask(state, taskId, text) {
   const task = state.tasks.find(task => task.id === taskId);
   if (!task) return null;
   task.text = text;
+  return task;
+}
+
+export function updateTaskDescription(state, taskId, description) {
+  const task = state.tasks.find(item => item.id === taskId);
+  if (!task) return null;
+  task.description = description;
   return task;
 }
 
