@@ -40,11 +40,12 @@ The recurrence engine is composed into the periodic strategy. The project does n
 
 ### Periodic recurrence model
 
-Every task stores:
+Every task stores a periodic recurrence and one of the four known categories:
 
 ```js
 recurrence: {
   type: "periodic",
+  category: "irregular",
   start_date: "2026-12-05",
   unit: "week",
   value: 3
