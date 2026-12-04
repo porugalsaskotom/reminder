@@ -1,0 +1,153 @@
+# Unified periodic recurrence model
+
+## Goal
+
+Replace the separate daily, monthly, and yearly recurrence data models with one periodic recurrence model. Every task is periodic; the selected unit and interval describe how often it becomes due. Recurrence calculation is shared domain logic, composed by the recurrence registry rather than implemented through class inheritance.
+
+This document defines the target model and migration rules before application code is changed.
+
+## Canonical task data
+
+Every task stores:
+
+```js
+{
+  id: 1,
+  text: "Water the plant",
+  description: "Use the small watering can",
+  recurrence: {
+    type: "periodic",
+    start_date: "2026-12-05",
+    unit: "week",
+    value: 3
+  },
+  last_completed_at: null
+}
+```
+
+- `type` is always `periodic`.
+- `start_date` is an ISO calendar date (`YYYY-MM-DD`) in the bot's configured fixed UTC offset. It is the immutable schedule anchor.
+- `unit` is one of `day`, `week`, `month`, or `year`.
+- `value` is a positive integer.
+- Weeks are an exact seven-day multiple. Three weeks means 21 calendar days.
+- Months and years are calendar intervals, not approximations in days.
+- The recurrence anchor does not move when a task is completed late or early.
+
+The task description is required for newly created tasks. Existing migrated tasks with no description receive an empty string; migration must not invent content.
+
+## Calendar and time semantics
+
+All date calculations use the existing fixed `utc_offset` and shared `reset_at` setting.
+
+A calendar date D becomes the effective task day at `reset_at` in the configured UTC offset. A task scheduled for D becomes due at that boundary, not at midnight. The same rule applies to day, week, month, and year intervals.
+
+The effective date is obtained through `dayKey(date, state.reset_at, state.utc_offset)`. The due instant for a calendar date is obtained through `dayStart(date, state.utc_offset, state.reset_at)`.
+
+The configured offset is fixed; daylight-saving transitions are not inferred.
+
+## Occurrence calculation
+
+The recurrence engine calculates occurrences from the immutable `start_date`, never from `last_completed_at` and never by repeatedly adding to a previously clamped occurrence.
+
+- Day: add `value` calendar days.
+- Week: add `value * 7` calendar days.
+- Month: add `value` calendar months while retaining the anchor day where possible. If that day does not exist in a target month, clamp that occurrence to the target month's final day. The original anchor day remains unchanged for later months.
+- Year: add `value` calendar years while retaining the anchor month/day where possible. February 29 is observed on February 28 in non-leap years and returns to February 29 in leap years.
+
+Examples for a monthly anchor on January 31:
+
+- January 31
+- February 28 (or 29 in a leap year)
+- March 31
+- April 30
+- May 31
+
+The calculation must avoid cumulative drift. For example, February's clamped 28th must not become the anchor for March.
+
+## Task states
+
+The shared engine determines the most recent scheduled occurrence relative to the effective task date:
+
+- `waiting`: the first occurrence has not started yet.
+- `active`: an occurrence is due and has not been completed for that occurrence.
+- `done`: `last_completed_at` is at or after the start boundary of the current occurrence.
+
+Completing a task records the completion timestamp. It does not change `start_date`, `unit`, or `value`. Returning a completed task clears the completion timestamp, as in the current behavior.
+
+For overdue tasks, the current occurrence is the latest scheduled occurrence whose effective date is not later than the current effective date. Completion in an older occurrence does not mark a newer occurrence done.
+
+## Migration from the existing model
+
+The migration runs in application code while loading the existing `state_json`. It does not drop or recreate the D1 table.
+
+Mappings:
+
+- Daily `{ type: "daily" }` or legacy `period: "daily"` -> periodic, `unit: "day", value: 1`.
+- Monthly `{ type: "monthly", day }` or legacy `period: "monthly", schedule.day` -> periodic, `unit: "month", value: 1`.
+- Yearly `{ type: "yearly", month, day }` -> periodic, `unit: "year", value: 1`.
+
+For migrated calendar-pattern tasks, the original recurrence pattern must be preserved. Because the old model did not record the task's creation date, migration uses a stable leap-year anchor (year 2000) to encode month/day patterns without changing their recurrence. Daily tasks use a stable daily anchor. The engine must calculate the next occurrence from this anchor and preserve the old task's current due/waiting/done behavior.
+
+Migration removes obsolete top-level `period` and `schedule` fields and writes a new `schema_version`. It must be idempotent: loading an already migrated state must not change task data again. The migration should be applied once and persisted before normal request processing continues.
+
+Before deployment, preserve a copy of the existing D1 state. Verify task count, IDs, names, descriptions, completion timestamps, and recurrence patterns before and after migration. No D1 table/schema change is required.
+
+## User creation flow
+
+The new periodic task flow is:
+
+1. Select the start date.
+2. Select a unit: day, week, month, or year.
+3. Enter a positive integer interval.
+4. Enter the task name.
+5. Enter a required description.
+
+Examples:
+
+- 5 days -> every 5 days
+- 3 weeks -> every 21 days
+- 2 months -> every 2 calendar months
+- 1 year -> every calendar year
+
+The selected start date is the first scheduled occurrence and the permanent anchor. The first occurrence is waiting until its configured period-start boundary.
+
+The description is required for new tasks. A dash or empty message must not silently create a task without a description; the flow should prompt again.
+
+## Architecture
+
+- `domain/recurrence-engine.js`: pure calendar arithmetic and occurrence calculation.
+- `domain/recurrence.js`: registry/facade and shared task-state operations; no legacy-format normalization after migration is complete.
+- `domain/task-types/periodic.js`: periodic task strategy and UI metadata.
+- `application/task-use-cases.js`: creation and recurrence updates through use cases.
+- `application/telegram-handlers.js`: date, unit, interval, name, and required-description prompts.
+- `presentation/telegram-ui.js`: recurrence labels and task grouping.
+- `infrastructure/storage.js`: state load plus idempotent state migration and persistence.
+- `worker.js`: unchanged orchestration role; no recurrence rules belong here.
+
+The shared engine is composed into the periodic strategy. Avoid duplicating date arithmetic in presentation or handlers.
+
+## Delivery sequence
+
+1. Implement pure recurrence-engine functions and focused verification cases.
+2. Convert existing recurrence strategies and registry to the unified periodic model.
+3. Implement and verify idempotent D1 state migration.
+4. Update task labels, sections, sorting, and task detail presentation.
+5. Implement the new task creation flow with required descriptions.
+6. Remove obsolete recurrence modules and legacy compatibility paths.
+7. Update README, architecture, development guide, and changelog.
+8. Check the Cloudflare build and inspect the deployed Worker version before claiming production behavior.
+
+## Required regression cases
+
+- Fixed UTC offsets, including positive and negative offsets.
+- Effective task-day boundary immediately before and after `reset_at`.
+- Start date in the future, today, and in the past.
+- Day and week intervals across month/year boundaries and leap days.
+- Monthly anchor days 28, 29, 30, and 31 across short months.
+- Yearly February 29 in leap and non-leap years.
+- No cumulative drift after clamped monthly/yearly occurrences.
+- Completion and undo-completion, including late completion.
+- Completion in a previous occurrence must not complete the current occurrence.
+- Existing daily, monthly, yearly, and legacy period/schedule tasks migrate correctly.
+- Migration is idempotent and preserves task IDs, text, descriptions, completion timestamps, and total task count.
+- Reminders include due periodic tasks and exclude waiting/done tasks.
