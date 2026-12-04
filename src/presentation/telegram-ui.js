@@ -1,5 +1,5 @@
 import {
-  taskRecurrence, taskState, pendingTasks as pending, getRecurrenceTypes
+  taskRecurrence, taskState, taskDueAt, pendingTasks as pending, getRecurrenceTypes
 } from "../domain/recurrence.js";
 import { isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 
@@ -143,6 +143,25 @@ async function showSections(env, s, d, all = false, deps) {
   await deps.save(env, s);
 }
 
+async function showCurrentTasks(env, s, d, deps) {
+  await cleanOldScreens(env, s, deps);
+  const tasks = pending(s, d).sort((a, b) =>
+    (taskDueAt(a, s, d) ?? 0) - (taskDueAt(b, s, d) ?? 0) || a.id - b.id
+  );
+  const rows = tasks.map(task => [{
+    text: task.text,
+    callback_data: "currenttask:" + task.id
+  }]);
+  const message = await deps.tg(env, "sendMessage", {
+    chat_id: env.CHAT_ID,
+    text: "задачи",
+    reply_markup: { inline_keyboard: rows }
+  });
+  s.section_message_ids = [message.message_id];
+  s.screen_message_id = null;
+  await deps.save(env, s);
+}
+
 async function showHome(env, s, d, deps) {
   await deps.tg(env, "setMyCommands", { commands: [
     { command: "current_tasks", description: "current tasks" },
@@ -150,7 +169,7 @@ async function showHome(env, s, d, deps) {
     { command: "settings", description: "settings" }
   ] });
   s.menu_configured = true;
-  return showSections(env, s, d, false, deps);
+  return showCurrentTasks(env, s, d, deps);
 }
 
 async function showSettings(env, s, d, deps) {
@@ -165,5 +184,5 @@ async function showAll(env, s, d, deps) {
 
 export {
   estimate, homeKb, settingsText, settingsKb,
-  screen, cleanOldScreens, showSections, showHome, showSettings, showAll
+  screen, cleanOldScreens, showSections, showCurrentTasks, showHome, showSettings, showAll
 };
