@@ -31,11 +31,12 @@ The UTC offset is a manually configured fixed offset and does not automatically 
 
 ## Periodic tasks
 
-All tasks use one recurrence structure:
+All tasks use one recurrence engine and one recurrence structure. The interface keeps four categories: daily, monthly, yearly, and flexible intervals ("ежекогдашние").
 
 ```js
 {
   type: "periodic",
+  category: "irregular",
   start_date: "2026-12-05",
   unit: "week",
   value: 3
@@ -46,11 +47,11 @@ Supported units are `day`, `week`, `month`, and `year`. Weeks are exact seven-da
 
 A task becomes due at the configured period-start time on its scheduled local calendar date. The date is interpreted using the configured fixed UTC offset. Monthly and yearly intervals of one preserve the previous behavior of waiting until the scheduled date in the current month or year. Dates such as the 31st clamp to the final day of shorter months; February 29 is observed on February 28 in non-leap years and returns to February 29 in leap years.
 
-New task creation asks for a start date, unit, interval amount, task name, and required description. The description cannot be skipped for new tasks. Existing tasks migrated without a description receive an empty description rather than invented text.
+Daily, monthly, and yearly tasks use their familiar fixed one-unit categories. The «ежекогдашние» category asks for a start date, unit, and interval amount. All categories use the same calendar engine. New task creation then asks for a task name and required description. The description cannot be skipped for new tasks. Existing tasks migrated without a description receive an empty description rather than invented text.
 
 ## Stored state migration
 
-The state loader migrates existing daily, monthly, yearly, and legacy `period`/`schedule` task records to the unified periodic structure and updates `schema_version`. The migration is idempotent and does not alter the D1 table schema. Preserve a backup of the existing `state_json` before deploying a version that performs the migration.
+The state loader migrates existing daily, monthly, yearly, and legacy `period`/`schedule` task records to the unified periodic structure and adds a presentation category to each task and updates `schema_version` to 6. The migration is idempotent and does not alter the D1 table schema. Preserve a backup of the existing `state_json` before deploying a version that performs the migration.
 
 ## Deployment
 
