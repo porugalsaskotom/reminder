@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 - compact task and settings controls
+
+- Replaced task completion and return button labels with their icons
+- Put task name and description editing side by side, with compact icon-only completion/return and delete actions below
+- Removed recurrence date-edit buttons from task details
+- Removed decorative icons from settings buttons
+
 ## 2026-12-04 - shared task label formatting
 
 - Centralized task status markers and recurrence prefixes in one formatter used by task lists and detail screens
