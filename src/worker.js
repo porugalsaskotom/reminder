@@ -20,6 +20,26 @@ async function remind(env, s, d) {
 
 export default {
   async fetch(req, env) {
+    if (req.method === "GET" && new URL(req.url).pathname === "/__category_check") {
+      const current = await state(env);
+      const counts = Object.fromEntries(["daily", "monthly", "yearly", "irregular"].map(category => [
+        category, current.tasks.filter(task => task.recurrence.category === category).length
+      ]));
+      const samples = [
+        { type: "periodic", category: "daily", start_date: "2026-12-01", unit: "day", value: 1 },
+        { type: "periodic", category: "monthly", start_date: "2026-12-01", unit: "month", value: 1 },
+        { type: "periodic", category: "yearly", start_date: "2026-12-01", unit: "year", value: 1 },
+        { type: "periodic", category: "irregular", start_date: "2026-12-01", unit: "week", value: 3 }
+      ];
+      return Response.json({
+        schema_version: current.schema_version,
+        task_count: current.tasks.length,
+        category_counts: counts,
+        all_valid: current.tasks.every(task => task.recurrence.type === "periodic" &&
+          ["daily", "monthly", "yearly", "irregular"].includes(task.recurrence.category)),
+        sample_categories: samples.map(recurrence => recurrence.category)
+      });
+    }
     if (req.method !== "POST" || new URL(req.url).pathname !== "/webhook") {
       return new Response("daily-reminder worker");
     }
