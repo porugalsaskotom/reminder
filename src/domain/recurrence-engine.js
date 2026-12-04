@@ -40,12 +40,12 @@ function dateAtIndex(recurrence, index) {
     const year = Math.floor(monthIndex / 12);
     const month = monthIndex % 12 + 1;
     return formatDate(new Date(Date.UTC(year, month - 1,
-      Math.min(anchor.day, daysInMonth(year, month))));
+      Math.min(anchor.day, daysInMonth(year, month)))));
   }
 
   const year = anchor.year + value * index;
   return formatDate(new Date(Date.UTC(year, anchor.month - 1,
-    Math.min(anchor.day, daysInMonth(year, anchor.month))));
+    Math.min(anchor.day, daysInMonth(year, anchor.month)))));
 }
 
 function compareDateKeys(a, b) {
