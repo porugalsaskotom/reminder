@@ -1,6 +1,5 @@
-import { taskState } from "../domain/recurrence.js";
+import { taskState, getRecurrenceTypes, nextMonthlyStartDate, nextYearlyStartDate } from "../domain/recurrence.js";
 import { clock, dayKey as key, parseUtcOffset } from "../utils/time.js";
-import { getRecurrenceTypes, nextMonthlyStartDate, nextYearlyStartDate } from "../domain/recurrence.js";
 import {
   createTask, renameTask, toggleTaskCompletion, removeTask, updateTaskDescription
 } from "./task-use-cases.js";
