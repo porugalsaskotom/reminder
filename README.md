@@ -23,8 +23,8 @@ The UTC offset is a manually configured fixed offset and does not automatically 
 - `src/application/` - Telegram command, callback, and user-flow handling
 - `src/config/` - Initial state and configuration
 - `src/domain/recurrence-engine.js` - Shared periodic calendar arithmetic and task-state calculation
-- `src/domain/recurrence-migration.js` - Idempotent conversion of stored tasks to the unified model
-- `src/domain/recurrence.js` - Recurrence registry and shared task operations
+- `src/domain/recurrence-migration.js` - Idempotent schema v5-to-v6 normalization for already-periodic task records
+- `src/domain/recurrence.js` - Fixed category presets and shared periodic task operations
 - `src/presentation/` - Screen text, keyboards, and task presentation
 - `src/infrastructure/` - D1 and Telegram API integrations
 - `src/utils/` - Shared time and timezone utilities
@@ -51,7 +51,7 @@ Daily tasks start on the current effective date automatically. Monthly tasks use
 
 ## Stored state migration
 
-The state loader migrates existing daily, monthly, yearly, and legacy `period`/`schedule` task records to the unified periodic structure and adds a presentation category to each task and updates `schema_version` to 6. The migration is idempotent and does not alter the D1 table schema. Preserve a backup of the existing `state_json` before deploying a version that performs the migration.
+The state loader keeps stored task records on schema version 6. It can normalize schema v5 periodic records by adding their category, filling missing descriptions with an empty string, and removing obsolete `period`/`schedule` properties. The old separate daily/monthly/yearly recurrence formats are no longer supported; an unexpected non-periodic record fails explicitly instead of being silently converted. The migration is idempotent and does not alter the D1 table schema. Preserve a backup of `state_json` before deploying a version that changes stored-state normalization.
 
 ## Deployment
 
