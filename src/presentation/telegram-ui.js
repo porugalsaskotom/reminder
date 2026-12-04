@@ -165,6 +165,6 @@ async function showAll(env, s, d, deps) {
 }
 
 export {
-  estimate, homeKb, settingsText, settingsKb, formatTaskLabel,
+  estimate, homeKb, settingsText, settingsKb,
   screen, cleanOldScreens, showSections, showHome, showSettings, showAll
 };
