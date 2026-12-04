@@ -4,7 +4,7 @@ A Telegram bot for recurring tasks and reminders.
 
 ## Purpose
 
-The bot displays tasks, lets users mark them as completed, manage recurrence, and configure the notification interval, active hours, period start time, and UTC offset.
+The bot displays periodic tasks, lets users mark them as completed, and configure notification intervals, active hours, period start time, and UTC offset.
 
 ## Infrastructure
 
@@ -15,47 +15,50 @@ The bot displays tasks, lets users mark them as completed, manage recurrence, an
 - **Cron:** `*/15 * * * *`
 - **Entry point:** `src/worker.js`
 
-The UTC offset is configured manually in the bot settings using `+чч:мм` or `-чч:мм`. It is a fixed offset and does not automatically adjust for daylight saving time.
-
-The `BOT_TOKEN`, `CHAT_ID`, and `WEBHOOK_SECRET` secrets are configured in Cloudflare and must not be stored in the repository.
+The UTC offset is a manually configured fixed offset and does not automatically adjust for daylight saving time. The configured period start (`reset_at`, default `06:00`) defines the effective calendar-day boundary for every task.
 
 ## Source structure
 
 - `src/worker.js` - Cloudflare entry points and application orchestration
 - `src/application/` - Telegram command, callback, and user-flow handling
 - `src/config/` - Initial state and configuration
-- `src/domain/` - Task model and recurrence rules
-- `src/domain/task-types/` - Recurrence implementations and their UI registration metadata
-- `src/presentation/` - Screen text, keyboards, and state presentation; shared task labels are formatted by `formatTaskLabel()`
+- `src/domain/recurrence-engine.js` - Shared periodic calendar arithmetic and task-state calculation
+- `src/domain/recurrence-migration.js` - Idempotent conversion of stored tasks to the unified model
+- `src/domain/recurrence.js` - Recurrence registry and shared task operations
+- `src/presentation/` - Screen text, keyboards, and task presentation
 - `src/infrastructure/` - D1 and Telegram API integrations
-- `src/utils/` - Shared time utilities
+- `src/utils/` - Shared time and timezone utilities
 
-## Recurrence types
+## Periodic tasks
 
-Currently supported:
+All tasks use one recurrence structure:
 
-- `daily` - Daily recurrence
-- `monthly` - Monthly recurrence on a specified day
-- `yearly` - Annual recurrence on a specified month and day (displayed as `month.day:`)
+```js
+{
+  type: "periodic",
+  start_date: "2026-12-05",
+  unit: "week",
+  value: 3
+}
+```
 
-The configured period start time (`reset_at`, default `06:00`) is the shared boundary for daily, monthly, and yearly tasks. A task becomes due at that time on its scheduled calendar date, interpreted using the configured fixed UTC offset. For example, a monthly task scheduled for the 31st starts at the period boundary on the last calendar day of shorter months.
+Supported units are `day`, `week`, `month`, and `year`. Weeks are exact seven-day multiples; months and years are calendar intervals. The immutable start date anchors all occurrences, preventing cumulative date drift when a month or year is shorter than the anchor date allows.
 
-Types are registered in `src/domain/recurrence.js`. A new type must implement the `getState(task, state, date, recurrence)` contract. It may also implement `resetForNewDay(task)` when needed. Type-specific rules must not be placed in the shared webhook or Cron handlers.
+A task becomes due at the configured period-start time on its scheduled local calendar date. The date is interpreted using the configured fixed UTC offset. Monthly and yearly intervals of one preserve the previous behavior of waiting until the scheduled date in the current month or year. Dates such as the 31st clamp to the final day of shorter months; February 29 is observed on February 28 in non-leap years and returns to February 29 in leap years.
 
-Task sections and the add menu are generated from the recurrence registry. Each type still needs an application creation flow and any required detail or parameter-editing interactions. Yearly tasks use a month-then-day creation flow and display dates as `month.day:`.
+New task creation asks for a start date, unit, interval amount, task name, and required description. The description cannot be skipped for new tasks. Existing tasks migrated without a description receive an empty description rather than invented text.
 
-Each task may also contain an optional `description`. A description is requested after the task name and can be skipped. Task descriptions are shown when opening a task; plain URLs in descriptions are displayed as Telegram links. Existing tasks without descriptions remain supported.
+## Stored state migration
 
-Existing D1 records using `period` and `schedule` remain supported. New records use `recurrence`. Existing data has not been migrated.
+The state loader migrates existing daily, monthly, yearly, and legacy `period`/`schedule` task records to the unified periodic structure and updates `schema_version`. The migration is idempotent and does not alter the D1 table schema. Preserve a backup of the existing `state_json` before deploying a version that performs the migration.
 
 ## Deployment
 
-Cloudflare Workers Builds is connected to GitHub and deploys the `main` branch. The deployment command is `npx wrangler deploy`. A push to `main` triggers an automated build and deployment.
-
-Worker configuration, the D1 binding, and Cron schedule are defined in `wrangler.toml`. Secrets remain in Cloudflare.
+Cloudflare Worker configuration, the D1 binding, and Cron schedule are defined in `wrangler.toml`. Secrets remain in Cloudflare and must never be committed to GitHub. Verify the Workers build and deployed Worker version before claiming production behavior.
 
 ## Documentation
 
+- [Unified recurrence model](docs/RECURRENCE_MODEL.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Development guide](docs/DEVELOPMENT.md)
 - [Adding a recurrence type](docs/ADDING_RECURRENCE_TYPES.md)

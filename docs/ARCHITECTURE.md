@@ -7,104 +7,90 @@ Telegram sends updates to the Cloudflare Worker webhook. The Worker uses the dom
 ## Source structure
 
 ```text
-reminder/
-├── src/
-│   ├── worker.js
-│   ├── config/
-│   │   └── default-state.js
-│   ├── domain/
-│   │   ├── recurrence.js
-│   │   └── task-types/
-│   │       ├── daily.js
-│   │       ├── monthly.js
-│   │       └── yearly.js
-│   ├── application/
-│   │   ├── telegram-handlers.js
-│   │   └── task-use-cases.js
-│   ├── presentation/
-│   │   └── telegram-ui.js
-│   ├── infrastructure/
-│   │   ├── storage.js
-│   │   └── telegram.js
-│   └── utils/
-│       └── time.js
-├── wrangler.toml
-├── docs/
-└── README.md
+src/
+├── worker.js
+├── config/default-state.js
+├── domain/
+│   ├── recurrence-engine.js
+│   ├── recurrence-migration.js
+│   └── recurrence.js
+├── application/
+│   ├── telegram-handlers.js
+│   └── task-use-cases.js
+├── presentation/telegram-ui.js
+├── infrastructure/
+│   ├── storage.js
+│   └── telegram.js
+└── utils/time.js
 ```
 
 ## Layers
 
 ### Entry point - worker.js
 
-Contains only Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, and application orchestration. Telegram command, message, and callback flows belong in `application/telegram-handlers.js`.
+Contains Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, and application orchestration. Telegram interaction flows belong in `application/telegram-handlers.js`. The Worker does not contain recurrence rules.
 
 ### Domain - domain/
 
-The domain model must not depend on Telegram or D1.
+- `recurrence-engine.js` - pure calendar arithmetic, occurrence calculation, and periodic task-state rules
+- `recurrence-migration.js` - idempotent conversion of old stored recurrence records
+- `recurrence.js` - the single periodic strategy registry and shared task operations
 
-- `recurrence.js` - recurrence type registry, legacy-format compatibility, and shared task operations
-- `task-types/daily.js` - daily task rules
-- `task-types/monthly.js` - monthly task rules
-- `task-types/yearly.js` - annual task rules
+The recurrence engine is composed into the periodic strategy. The project does not use class inheritance for recurrence types.
 
-Recurrence type contract:
+### Periodic recurrence model
 
-- required `type`
-- required `getState(task, state, date, recurrence)`, returning `active`, `waiting`, `done`, or `unsupported`
-- optional `resetForNewDay(task)` for type-specific cleanup when the shared period boundary advances
+Every task stores:
 
-All recurrence types use the shared period boundary configured by `reset_at` (default `06:00`). The effective calendar date changes at that local time, not at midnight. Daily tasks are cleared when that boundary advances; monthly and yearly tasks become due at the same configured time on their scheduled date. The boundary is interpreted using `utc_offset`.
+```js
+recurrence: {
+  type: "periodic",
+  start_date: "2026-12-05",
+  unit: "week",
+  value: 3
+}
+```
 
-Register new types with `registerRecurrenceType()`. For automatic UI integration, a type definition also provides `ui.sectionLabel`, `ui.addLabel`, and `ui.creation` (`text`, `day_then_text`, or `month_day_then_text`). A type may define `sortTasks(tasks, date, state)` when custom sorting is needed. Yearly rules and their calendar-date validation live in `yearly.js`, not in Telegram buttons or SQL.
+- `start_date` is the immutable schedule anchor in `YYYY-MM-DD` format.
+- `unit` is `day`, `week`, `month`, or `year`.
+- `value` is a positive integer.
+- Weeks are exact seven-day multiples.
+- Months and years use calendar arithmetic and clamp an occurrence to the last valid day when necessary. The original anchor is retained, so clamping never causes cumulative drift.
+
+All due dates use `dayKey(date, reset_at, utc_offset)` and `dayStart(date, utc_offset, reset_at)`. A scheduled date begins at the configured period-start time, not midnight. The UTC offset is fixed and does not infer daylight-saving transitions.
+
+For one-month and one-year recurrence, the engine preserves the old calendar behavior: a task waits until its due date within the current month/year, then becomes active or done. Monthly day 29-31 and yearly February 29 retain the established shorter-period fallback.
 
 ### Application - application/
 
-- `telegram-handlers.js` - Telegram command and callback routing, interaction flows, and settings scenarios
-- `task-use-cases.js` - task creation, renaming, description updates, day/date changes, completion, and deletion operations
-- Receives Telegram transport, state persistence, and UI functions through injected dependencies
+- `telegram-handlers.js` - Telegram callback routing and creation/editing flows
+- `task-use-cases.js` - task creation, renaming, description updates, recurrence updates, completion, and deletion
+
+New task creation order: start date, unit, interval amount, name, required description. New descriptions cannot be skipped. Migrated older tasks with missing descriptions receive an empty string.
 
 ### Presentation - presentation/
 
-- `telegram-ui.js` - screen text, inline keyboards, screen-message management, and task presentation; exports the shared `formatTaskLabel()` used by both task lists and detail screens
-- Receives Telegram and storage functions through a dependency object instead of importing infrastructure directly
+- `telegram-ui.js` - screen text, inline keyboards, message management, recurrence labels, and shared task formatting
 
 ### Infrastructure - infrastructure/
 
-- `storage.js` - reading and writing the state record in D1
-- `telegram.js` - Telegram Bot API transport calls and message deletion
+- `storage.js` - D1 state loading/saving; applies the idempotent state migration before returning loaded state
+- `telegram.js` - Telegram Bot API transport
 
 ### Utils - utils/
 
-- `time.js` - fixed UTC-offset parsing, local day keys, time windows, and formatting
+- `time.js` - fixed UTC-offset parsing, effective local day keys, time windows, and formatting
 
-### Config - config/
+## Data migration
 
-- `default-state.js` - application initial state, including the default UTC offset
+The state loader converts:
 
-## Data model and backward compatibility
+- Daily recurrence -> `{ type: "periodic", start_date: "2000-01-01", unit: "day", value: 1 }`
+- Monthly day N -> monthly interval 1 anchored on January N, 2000
+- Yearly month/day -> yearly interval 1 anchored on that month/day in leap year 2000
+- Legacy `period`/`schedule` fields -> the corresponding periodic recurrence
 
-New format:
-
-- Daily: `recurrence: { type: "daily" }`
-- Monthly: `recurrence: { type: "monthly", day: 1..31 }`
-- Yearly: `recurrence: { type: "yearly", month: 1..12, day: 1..31 }`
-- Optional task description: `description: "..." ` (empty or absent for older tasks)
-- Timezone: `utc_offset: "+04:00"` (or another valid fixed UTC offset)
-- Period start: `reset_at: "06:00"` (shared by daily, monthly, and yearly recurrence)
-
-Yearly date validation allows February 29, but rejects dates that cannot exist in the selected month. In non-leap years, February 29 is observed on February 28.
-
-The default offset for existing state records without `utc_offset` remains `+04:00`. Supported offsets range from `-12:00` to `+14:00` in `чч:мм` format. The offset is fixed and does not automatically change for daylight saving time.
-
-Completion is stored in `last_completed_at`. Task descriptions are optional plain text stored on the task object. Existing tasks without the field are treated as having no description. Telegram clients automatically recognize ordinary URLs in the description text.
-
-Legacy records remain supported:
-
-- `period: "daily"`
-- `period: "monthly"` together with `schedule.day`
-
-`taskRecurrence()` normalizes legacy and current records. No D1 migration has been performed. Do not change the `state_json` format without a separate migration plan.
+The stable leap-year anchor preserves month/day patterns, including February 29. Migration removes obsolete top-level `period` and `schedule` fields, adds an empty description when absent, and sets `schema_version: 5`. It is idempotent and does not change the D1 table schema. Back up `state_json` before deploying the migration.
 
 ## Production infrastructure
 
@@ -115,12 +101,4 @@ Bindings:
 - `WEBHOOK_SECRET` - webhook verification secret
 - `DB` - D1 database
 
-Default UTC offset: `+04:00`. Cron: `*/15 * * * *`.
-
-Secrets must never be committed to GitHub.
-
-## Next refactoring steps
-
-1. Verify the current build and the main Telegram flows after each change
-
-Task lists and the add menu are generated from registered recurrence types. Daily, monthly, and yearly recurrence strategies are registered. Yearly dates are displayed as `month.day:`.
+Default UTC offset: `+04:00`. Cron: `*/15 * * * *`. Secrets must never be committed to GitHub.
