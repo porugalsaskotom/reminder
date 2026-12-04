@@ -66,7 +66,7 @@ For one-month and one-year recurrence, the engine preserves the old calendar beh
 - `telegram-handlers.js` - Telegram callback routing and creation/editing flows
 - `task-use-cases.js` - task creation, renaming, description updates, recurrence updates, completion, and deletion
 
-New task creation order: start date, unit, interval amount, name, required description. New descriptions cannot be skipped. Migrated older tasks with missing descriptions receive an empty string.
+New task creation is category-specific: daily uses the current effective date automatically; monthly asks for a day number and computes the nearest upcoming occurrence; yearly asks for DD.MM and computes the nearest upcoming occurrence; «ежекогдашние» asks for a full start date, unit, and interval amount. Monthly/yearly recurrence records retain the requested anchor day (and month for yearly schedules) separately so clamped first occurrences do not cause schedule drift. The flow then asks for a name and required description. New descriptions cannot be skipped. Migrated older tasks with missing descriptions receive an empty string.
 
 ### Presentation - presentation/
 
