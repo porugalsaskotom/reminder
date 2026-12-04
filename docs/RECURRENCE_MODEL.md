@@ -4,7 +4,7 @@
 
 Replace the separate daily, monthly, and yearly recurrence data models with one periodic recurrence model. Every task is periodic; the selected unit and interval describe how often it becomes due. Recurrence calculation is shared domain logic, composed by the recurrence registry rather than implemented through class inheritance.
 
-This document defines the target model and migration rules before application code is changed.
+This document defines the canonical model and migration rules implemented by the current refactor.
 
 ## Canonical task data
 
@@ -66,15 +66,15 @@ The calculation must avoid cumulative drift. For example, February's clamped 28t
 
 ## Task states
 
-The shared engine determines the most recent scheduled occurrence relative to the effective task date:
+The engine evaluates the effective calendar date against the schedule:
 
-- `waiting`: the first occurrence has not started yet.
-- `active`: an occurrence is due and has not been completed for that occurrence.
-- `done`: `last_completed_at` is at or after the start boundary of the current occurrence.
+- `waiting`: the task's start date is in the future, or a monthly/yearly task has not yet reached its scheduled date in the current calendar month/year.
+- `active`: the relevant occurrence has reached its period-start boundary and has not been completed for that occurrence.
+- `done`: `last_completed_at` is at or after the start boundary of the relevant occurrence.
 
-Completing a task records the completion timestamp. It does not change `start_date`, `unit`, or `value`. Returning a completed task clears the completion timestamp, as in the current behavior.
+For day/week intervals, the relevant occurrence is the latest scheduled date not later than the effective date. It remains active or done until the next scheduled occurrence. For one-month and one-year intervals, preserve the previous calendar behavior: each month/year waits until its due day in that current month/year, then remains active/done until the next calendar month/year begins.
 
-For overdue tasks, the current occurrence is the latest scheduled occurrence whose effective date is not later than the current effective date. Completion in an older occurrence does not mark a newer occurrence done.
+Completing a task records the completion timestamp. It does not change `start_date`, `unit`, or `value`. Returning a completed task clears the completion timestamp, as in the current behavior. Completion in an older occurrence does not mark a newer occurrence done.
 
 ## Migration from the existing model
 
@@ -88,7 +88,7 @@ Mappings:
 
 For migrated calendar-pattern tasks, the original recurrence pattern must be preserved. Because the old model did not record the task's creation date, migration uses a stable leap-year anchor (year 2000) to encode month/day patterns without changing their recurrence. Daily tasks use a stable daily anchor. The engine must calculate the next occurrence from this anchor and preserve the old task's current due/waiting/done behavior.
 
-Migration removes obsolete top-level `period` and `schedule` fields and writes a new `schema_version`. It must be idempotent: loading an already migrated state must not change task data again. The migration should be applied once and persisted before normal request processing continues.
+Migration removes obsolete top-level `period` and `schedule` fields and writes a new `schema_version`. It must be idempotent: loading an already migrated state must not change task data again. The migration is applied by the state loader before normal request processing continues. It sets `schema_version: 5`.
 
 Before deployment, preserve a copy of the existing D1 state. Verify task count, IDs, names, descriptions, completion timestamps, and recurrence patterns before and after migration. No D1 table/schema change is required.
 
@@ -117,7 +117,7 @@ The description is required for new tasks. A dash or empty message must not sile
 
 - `domain/recurrence-engine.js`: pure calendar arithmetic and occurrence calculation.
 - `domain/recurrence.js`: registry/facade and shared task-state operations; no legacy-format normalization after migration is complete.
-- `domain/task-types/periodic.js`: periodic task strategy and UI metadata.
+- `domain/recurrence.js`: periodic task strategy and UI metadata.
 - `application/task-use-cases.js`: creation and recurrence updates through use cases.
 - `application/telegram-handlers.js`: date, unit, interval, name, and required-description prompts.
 - `presentation/telegram-ui.js`: recurrence labels and task grouping.
