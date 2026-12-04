@@ -96,13 +96,22 @@ Before deployment, preserve a copy of the existing D1 state. Verify task count, 
 
 The user-facing categories are `daily`, `monthly`, `yearly`, and `irregular` (shown as «ежекогдашние»). The first three set the unit and value to day/1, month/1, and year/1. The flexible category asks the user to choose any unit and positive interval. All four use the same periodic engine.
 
-The task creation flow is category-specific:
+### General date-selection rule
+
+Dates are selected through Telegram buttons, not entered as formatted text. The interface always asks for the largest calendar unit first and then narrows the choice to smaller units:
+
+- Year -> month -> day.
+- Month -> day.
+- Never ask the user to type a complete date when the value can be selected from buttons.
+- After each selection, offer only valid next-level choices for the selected context, while preserving recurrence anchors where the recurrence model requires them.
+
+### Category-specific flow
 
 1. Select a category.
-2. Daily tasks use the current effective date automatically.
-3. Monthly tasks ask for a day of the month (1-31). The first start date is the nearest upcoming occurrence of that day.
-4. Yearly tasks ask for a day and month (DD.MM). The first start date is the nearest upcoming occurrence in the calendar.
-5. «Ежекогдашние» tasks ask for a full start date, then a unit and positive integer interval.
+2. Daily tasks use the current effective date automatically; no date prompt is shown.
+3. Monthly tasks show buttons for day numbers 1-31. The user selects the desired day; the first start date is the nearest upcoming occurrence of that day. The requested day remains the recurrence anchor even when a particular month is shorter.
+4. Yearly tasks first show the 12 month buttons. After the month is selected, show day buttons for that month. The first start date is the nearest upcoming occurrence of the selected month/day. Preserve the selected month/day as the yearly recurrence anchor, including February 29 when the first occurrence must be clamped in a non-leap year.
+5. «Ежекогдашние» tasks first show a year selector with 12 consecutive choices beginning with the current effective year (current year through current year + 11). After year selection, show the 12 months; after month selection, show only valid days in that specific month/year. The selected date becomes the start date. Then ask for a unit and positive integer interval.
 6. Enter the task name and required description.
 
 Monthly and yearly tasks retain their requested calendar anchor separately from the first valid start date. This preserves days 29-31 and February 29 when the first upcoming occurrence must be clamped to a shorter month or a non-leap year. Existing task start dates are not recalculated.
