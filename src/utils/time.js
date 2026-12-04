@@ -1,17 +1,31 @@
-export const TZ = "Asia/Tbilisi";
+export function parseUtcOffset(value) {
+  const match = /^([+-])(\d{2}):(\d{2})$/.exec(value || "");
+  if (!match) return null;
 
-export function parts(date) {
-  return Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: TZ,
-      hour: "2-digit",
-      minute: "2-digit",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hourCycle: "h23"
-    }).formatToParts(date).map(part => [part.type, part.value])
-  );
+  const hours = Number(match[2]);
+  const minutes = Number(match[3]);
+  if (hours > (match[1] === "-" ? 12 : 14) || minutes > 59 ||
+      (hours === 14 && minutes !== 0) || (match[1] === "-" && hours === 12 && minutes !== 0)) {
+    return null;
+  }
+
+  const total = hours * 60 + minutes;
+  return match[1] === "-" ? -total : total;
+}
+
+function offsetValue(value) {
+  return parseUtcOffset(value) ?? 240;
+}
+
+export function parts(date, utcOffset = "+04:00") {
+  const local = new Date(date.getTime() + offsetValue(utcOffset) * 60000);
+  return {
+    year: String(local.getUTCFullYear()),
+    month: String(local.getUTCMonth() + 1).padStart(2, "0"),
+    day: String(local.getUTCDate()).padStart(2, "0"),
+    hour: String(local.getUTCHours()).padStart(2, "0"),
+    minute: String(local.getUTCMinutes()).padStart(2, "0")
+  };
 }
 
 export function clock(value) {
@@ -22,8 +36,8 @@ export function clock(value) {
   return hour < 24 && minute < 60 ? hour * 60 + minute : null;
 }
 
-export function dayKey(date, resetAt = "00:00") {
-  const p = parts(date);
+export function dayKey(date, resetAt = "00:00", utcOffset = "+04:00") {
+  const p = parts(date, utcOffset);
   const value = Number(p.hour) * 60 + Number(p.minute);
   const reset = clock(resetAt) || 0;
   const day = new Date(Date.UTC(
@@ -36,30 +50,30 @@ export function dayKey(date, resetAt = "00:00") {
     String(day.getUTCDate()).padStart(2, "0");
 }
 
-export function dayStart(dayKeyValue) {
-  return new Date(dayKeyValue + "T00:00:00+04:00").getTime();
+export function dayStart(dayKeyValue, utcOffset = "+04:00", resetAt = "00:00") {
+  const minutes = clock(resetAt) ?? 0;
+  const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+  const minute = String(minutes % 60).padStart(2, "0");
+  return Date.parse(dayKeyValue + "T" + hour + ":" + minute + ":00Z") -
+    offsetValue(utcOffset) * 60000;
 }
 
-export function minutesOfDay(date) {
-  const p = parts(date);
+export function minutesOfDay(date, utcOffset = "+04:00") {
+  const p = parts(date, utcOffset);
   return Number(p.hour) * 60 + Number(p.minute);
 }
 
-export function isWithinTimeWindow(date, start, end) {
+export function isWithinTimeWindow(date, start, end, utcOffset = "+04:00") {
   const from = clock(start);
   const to = clock(end);
-  const value = minutesOfDay(date);
+  const value = minutesOfDay(date, utcOffset);
   return from === null || to === null || from === to ||
     (from < to ? value >= from && value < to : value >= from || value < to);
 }
 
-export function formatTime(date) {
-  return new Intl.DateTimeFormat("ru-RU", {
-    timeZone: TZ,
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  }).format(date);
+export function formatTime(date, utcOffset = "+04:00") {
+  const p = parts(date, utcOffset);
+  return p.hour + ":" + p.minute;
 }
 
 export function formatDuration(minutes) {

@@ -19,7 +19,7 @@ Required contract:
 
 Optional contract:
 
-- `resetForNewDay(task)`: return the task representation to use when the application resets the day
+- `resetForNewDay(task)`: optional type-specific cleanup when the shared period boundary advances
 - `sortTasks(tasks, date, state)`: return a sorted copy or array for this type's section
 
 Keep recurrence rules in the domain module. Do not import Telegram, D1, application handlers, or presentation modules into it. Use shared date/time helpers from `src/utils/time.js` where appropriate.
@@ -89,11 +89,11 @@ Trace how the type participates in:
 
 - `taskState()`, `pendingTasks()`, and `isTaskDone()`
 - `groupTasks()` and section sorting
-- Daily reset through `resetTaskForNewDay()`
+- Shared period boundary through `state.reset_at`; optional type-specific cleanup through `resetTaskForNewDay()`
 - Reminder eligibility and scheduled processing in `src/worker.js`
 - Completion toggling in `src/application/task-use-cases.js`
 
-Check relevant boundaries for the recurrence rule, invalid or missing parameters, timezone behavior, and date transitions. For yearly dates, explicitly check year rollover and February 29 in leap and non-leap years. A task type that is visible in the all-tasks list but never becomes active for reminders is not complete.
+All recurrence types share the configured period boundary (`state.reset_at`, default `06:00`) and fixed UTC offset (`state.utc_offset`). Evaluate the effective calendar date using that boundary rather than assuming midnight. A task scheduled for a date becomes due at the period-start time on that date. Check relevant boundaries immediately before and after the boundary, invalid or missing parameters, timezone behavior, and date transitions. For monthly dates, check days 29-31 and shorter-month fallback. For yearly dates, explicitly check year rollover and February 29 in leap and non-leap years. A task type that is visible in the all-tasks list but never becomes active for reminders is not complete.
 
 ## 7. Preserve stored-data compatibility
 
@@ -117,7 +117,8 @@ Automated tests are not currently being written or maintained. Use focused revie
 - [ ] Creation flow works from start to cancellation to successful save
 - [ ] Task details and parameter editing work, if applicable
 - [ ] Completion and undo-completion behave correctly
-- [ ] Daily reset behavior is correct, if applicable
+- [ ] Shared period-start behavior is correct for this recurrence type, including before/after-boundary transitions
+- [ ] Type-specific cleanup at the daily boundary is correct, if applicable
 - [ ] Reminder selection includes/excludes the type correctly
 - [ ] Existing daily/monthly tasks and legacy records remain compatible
 - [ ] Final diff, callers, and consumers have been reviewed
@@ -127,7 +128,7 @@ Automated tests are not currently being written or maintained. Use focused revie
 ## Current implementation references
 
 - Registry and shared operations: `src/domain/recurrence.js`
-- Existing examples: `src/domain/task-types/daily.js`, `src/domain/task-types/monthly.js`
+- Existing examples: `src/domain/task-types/daily.js`, `src/domain/task-types/monthly.js`, and `src/domain/task-types/yearly.js`
 - Creation and interaction flows: `src/application/telegram-handlers.js`
 - Task mutation use cases: `src/application/task-use-cases.js`
 - Lists and task presentation: `src/presentation/telegram-ui.js`

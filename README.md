@@ -4,16 +4,18 @@ A Telegram bot for recurring tasks and reminders.
 
 ## Purpose
 
-The bot displays tasks, lets users mark them as completed, manage recurrence, and configure the notification interval and active hours.
+The bot displays tasks, lets users mark them as completed, manage recurrence, and configure the notification interval, active hours, period start time, and UTC offset.
 
 ## Infrastructure
 
 - **Runtime:** Cloudflare Workers
 - **Storage:** Cloudflare D1, `bot_state` table, `state_json` field
 - **Integration:** Telegram Bot API via webhook
-- **Timezone:** `Asia/Tbilisi`
+- **Default UTC offset:** `+04:00`
 - **Cron:** `*/15 * * * *`
 - **Entry point:** `src/worker.js`
+
+The UTC offset is configured manually in the bot settings using `+чч:мм` or `-чч:мм`. It is a fixed offset and does not automatically adjust for daylight saving time.
 
 The `BOT_TOKEN`, `CHAT_ID`, and `WEBHOOK_SECRET` secrets are configured in Cloudflare and must not be stored in the repository.
 
@@ -35,6 +37,8 @@ Currently supported:
 - `daily` - Daily recurrence
 - `monthly` - Monthly recurrence on a specified day
 - `yearly` - Annual recurrence on a specified month and day (displayed as `month.day:`)
+
+The configured period start time (`reset_at`, default `06:00`) is the shared boundary for daily, monthly, and yearly tasks. A task becomes due at that time on its scheduled calendar date, interpreted using the configured fixed UTC offset. For example, a monthly task scheduled for the 31st starts at the period boundary on the last calendar day of shorter months.
 
 Types are registered in `src/domain/recurrence.js`. A new type must implement the `getState(task, state, date, recurrence)` contract. It may also implement `resetForNewDay(task)` when needed. Type-specific rules must not be placed in the shared webhook or Cron handlers.
 

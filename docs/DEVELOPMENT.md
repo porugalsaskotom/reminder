@@ -57,13 +57,14 @@ Registering a domain type does not automatically add a user-facing task creation
 
 - Webhook: POST method, path, and secret header
 - D1 reads and writes
-- Daily reset using `reset_at`
-- Monthly tasks, including days 29-31
-- Yearly tasks, including year boundaries and February 29 in leap and non-leap years
+- Shared period boundary using `reset_at` for daily, monthly, and yearly tasks, including timestamps immediately before and after the boundary
+- Monthly tasks, including days 29-31 and shorter-month fallback, becoming due at the configured period start time
+- Yearly tasks, including year boundaries and February 29 in leap and non-leap years, becoming due at the configured period start time
 - Completing and undoing task completion
 - Creating, editing, and deleting tasks
-- Notification interval, active hours, pause, and resume
+- Notification interval, active hours, period start time, UTC offset, pause, and resume
 - No reminders when the task list is empty or outside the active window
+- UTC offset parsing, including positive, negative, fractional-hour, and invalid values
 - Telegram message updates and cleanup
 
 ## Deployment
@@ -76,7 +77,7 @@ Telegram update handlers live in `src/application/telegram-handlers.js`. They ar
 
 ## Task use cases
 
-Task operations live in `src/application/task-use-cases.js`. Handlers must not directly mutate task fields or the `state.tasks` array. Creation, renaming, changing a monthly task's day, toggling completion, and deletion must go through use-case functions. User-input validation and screen selection remain in Telegram handlers. Use cases must not depend on the Telegram API or UI.
+Task operations live in `src/application/task-use-cases.js`. Handlers must not directly mutate task fields or the `state.tasks` array. Creation, renaming, changing a monthly task's day or a yearly task's date, toggling completion, and deletion must go through use-case functions. User-input validation and screen selection remain in Telegram handlers. Use cases must not depend on the Telegram API or UI.
 
 ## Registry-driven recurrence UI
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-04 - shared period start time
+
+- Renamed the user-facing daily reset setting to "period start time"
+- Applied the configured period boundary to daily, monthly, and yearly recurrence
+- Monthly and yearly tasks now become due at the configured time on their scheduled calendar date, using the fixed UTC offset
+- Moved the next-reminder estimate to the first line of the settings screen and renamed the period-start button
+- No D1 migration, Cloudflare configuration, webhook, Cron schedule, or production deployment was performed
+
+## 2026-12-04 - configurable UTC offset
+
+- Added a manual UTC offset setting in `+чч:мм` or `-чч:мм` format
+- Applied the selected offset to daily resets, monthly and yearly recurrence dates, notification windows, and displayed reminder times
+- Kept `+04:00` as the default for existing state records
+- Clarified that the setting is a fixed offset and does not automatically adjust for daylight saving time
+- Standardized time-format prompts to lowercase `чч:мм`
+
 ## 2026-12-04 - yearly date validation
 
 - Added shared calendar validation for yearly month/day values
@@ -29,7 +45,7 @@
 
 - Removed strikethrough formatting from completed tasks in the all-tasks view
 - Completed tasks are marked with a checkmark; unfinished and waiting tasks have no status symbol
-- No task data or recurrence behavior was changed
+- No task data or production infrastructure was changed
 
 ## 2026-12-04 - automated tests paused
 
