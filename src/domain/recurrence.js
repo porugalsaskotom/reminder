@@ -1,4 +1,4 @@
-import { periodicTaskState, periodicTaskDueAt, isValidPeriodicRecurrence } from "./recurrence-engine.js";
+import { periodicTaskState, periodicTaskDueAt, isValidPeriodicRecurrence, nextMonthlyStartDate, nextYearlyStartDate } from "./recurrence-engine.js";
 
 const periodicStrategy = {
   getState(task, state, date) { return periodicTaskState(task, state, date); },
@@ -67,3 +67,5 @@ export function groupTasks(state, date) {
     return { type: definition.category, definition, tasks: periodicStrategy.sortTasks(tasks, date, state) };
   });
 }
+
+export { nextMonthlyStartDate, nextYearlyStartDate };
