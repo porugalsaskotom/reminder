@@ -1,4 +1,4 @@
-import { periodicTaskState, isValidPeriodicRecurrence } from "./recurrence-engine.js";
+import { periodicTaskState, periodicTaskDueAt, isValidPeriodicRecurrence } from "./recurrence-engine.js";
 
 const periodicStrategy = {
   getState(task, state, date) { return periodicTaskState(task, state, date); },
@@ -51,6 +51,10 @@ export function taskState(task, state, date = new Date()) {
 
 export function pendingTasks(state, date = new Date()) {
   return state.tasks.filter(task => taskState(task, state, date) === "active");
+}
+
+export function taskDueAt(task, state, date = new Date()) {
+  return periodicTaskDueAt(task, state, date);
 }
 
 export function isTaskDone(task, state, date = new Date()) {
