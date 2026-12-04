@@ -28,10 +28,10 @@ if(x.startsWith("taskdelete:")){let id=+x.slice(11),t=s.tasks.find(t=>t.id===id)
 if(x.startsWith("taskdelconfirm:")){let id=+x.slice(15);removeTask(s,id);return showAll(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("addtype:")){
   const type=x.slice(8);
-  const definition=getRecurrenceTypes().find(item=>item.type===type);
+  const definition=getRecurrenceTypes().find(item=>item.category===type);
   if(!definition?.ui?.creation)return showAll(env,s,d,{tg,deleteMsg,save});
   s.return_view="all";
-  s.pending_recurrence={type};
+  s.pending_recurrence={type:"periodic",category:type};
   s.pending_action="recurrence_start_date";
   return prompt(env,s,d,"выбери дату начала в формате дд.мм.гггг","recurrence_start_date");
 }
@@ -60,6 +60,12 @@ if(s.pending_action==="recurrence_start_date"){
   if(year<1970||year>9999||parsed.getUTCFullYear()!==year||parsed.getUTCMonth()!==month-1||parsed.getUTCDate()!==day)
     return prompt(env,s,d,"такой даты не существует. попробуй ещё раз","recurrence_start_date");
   s.pending_recurrence={...s.pending_recurrence,start_date:year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0")};
+  const category=getRecurrenceTypes().find(item=>item.category===s.pending_recurrence.category);
+  if(category?.ui?.creation==="fixed"){
+    s.pending_recurrence={...s.pending_recurrence,unit:category.ui.unit,value:category.ui.value};
+    s.pending_action="recurrence_text";
+    return prompt(env,s,d,"напиши название задачи","recurrence_text");
+  }
   s.pending_action="recurrence_unit";
   await screen(env,s,"как часто повторять задачу?",{inline_keyboard:[
     [{text:"дни",callback_data:"periodunit:day"},{text:"недели",callback_data:"periodunit:week"}],

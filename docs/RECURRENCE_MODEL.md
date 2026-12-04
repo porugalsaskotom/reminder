@@ -25,7 +25,7 @@ Every task stores:
 }
 ```
 
-- `type` is always `periodic`.
+- `type` is always `periodic`. `category` is a presentation/creation category: `daily`, `monthly`, `yearly`, or `irregular`; it does not select a different calculation algorithm.
 - `start_date` is an ISO calendar date (`YYYY-MM-DD`) in the bot's configured fixed UTC offset. It is the immutable schedule anchor.
 - `unit` is one of `day`, `week`, `month`, or `year`.
 - `value` is a positive integer.
@@ -88,17 +88,19 @@ Mappings:
 
 For migrated calendar-pattern tasks, the original recurrence pattern must be preserved. Because the old model did not record the task's creation date, migration uses a stable leap-year anchor (year 2000) to encode month/day patterns without changing their recurrence. Daily tasks use a stable daily anchor. The engine must calculate the next occurrence from this anchor and preserve the old task's current due/waiting/done behavior.
 
-Migration removes obsolete top-level `period` and `schedule` fields and writes a new `schema_version`. It must be idempotent: loading an already migrated state must not change task data again. The migration is applied by the state loader before normal request processing continues. It sets `schema_version: 5`.
+Migration removes obsolete top-level `period` and `schedule` fields and writes a new `schema_version`. It must be idempotent: loading an already migrated state must not change task data again. The migration is applied by the state loader before normal request processing continues. It infers and stores the presentation category and sets `schema_version: 6`.
 
 Before deployment, preserve a copy of the existing D1 state. Verify task count, IDs, names, descriptions, completion timestamps, and recurrence patterns before and after migration. No D1 table/schema change is required.
 
 ## User creation flow
 
-The new periodic task flow is:
+The user-facing categories are `daily`, `monthly`, `yearly`, and `irregular` (shown as «ежекогдашние»). The first three set the unit and value to day/1, month/1, and year/1. The flexible category asks the user to choose any unit and positive interval. All four use the same periodic engine.
 
-1. Select the start date.
-2. Select a unit: day, week, month, or year.
-3. Enter a positive integer interval.
+The task creation flow is:
+
+1. Select a category.
+2. Select the start date.
+3. For «ежекогдашние», select a unit and enter a positive integer interval. Other categories use their fixed one-unit interval.
 4. Enter the task name.
 5. Enter a required description.
 
