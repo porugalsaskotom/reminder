@@ -35,7 +35,7 @@ All tasks use `recurrence: { type: "periodic", start_date, unit, value }`.
 - Months and years use calendar arithmetic. Clamp invalid target dates to the final day of the target month, but always calculate from the original anchor to prevent cumulative drift.
 - Use `dayKey()` and `dayStart()` with the configured `reset_at` and `utc_offset`; never use UTC midnight as the task boundary.
 
-New task creation is category-specific: daily starts on the current effective date; monthly asks for a day number (1-31); yearly asks for DD.MM; «ежекогдашние» asks for a full start date, unit, and amount. Monthly/yearly schedules preserve their requested anchor day separately from a potentially clamped first start date. Every new task also requires a name and non-empty description; the description must not be skippable.
+New task creation is category-specific and date selection is button-based: daily starts on the current effective date; monthly selects a day (1-31); yearly selects month then day; «ежекогдашние» selects year (current effective year through +11), then month, then a valid day, followed by unit and interval. Never ask users to type a formatted date when the date can be selected from buttons. Monthly/yearly schedules preserve their requested anchor day separately from a potentially clamped first start date. Monthly/yearly schedules preserve their requested anchor day separately from a potentially clamped first start date. Every new task also requires a name and non-empty description; the description must not be skippable.
 
 ## Task display rules
 
