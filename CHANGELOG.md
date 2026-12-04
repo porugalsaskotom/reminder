@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 - shared task label formatting
+
+- Centralized task status markers and recurrence prefixes in one formatter used by task lists and detail screens
+- Documented the display contract for active, waiting, and done tasks, plus a focused regression checklist
+- Kept task actions, recurrence rules, task data, and production infrastructure unchanged
+
 ## 2026-12-04 - task descriptions and ready/return actions
 
 - Added an optional description to every task type; users can skip it during creation

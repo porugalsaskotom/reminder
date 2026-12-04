@@ -66,7 +66,7 @@ Register new types with `registerRecurrenceType()`. For automatic UI integration
 
 ### Presentation - presentation/
 
-- `telegram-ui.js` - screen text, inline keyboards, screen-message management, and task presentation
+- `telegram-ui.js` - screen text, inline keyboards, screen-message management, and task presentation; exports the shared `formatTaskLabel()` used by both task lists and detail screens
 - Receives Telegram and storage functions through a dependency object instead of importing infrastructure directly
 
 ### Infrastructure - infrastructure/
