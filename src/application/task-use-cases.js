@@ -1,9 +1,9 @@
 import { taskState } from "../domain/recurrence.js";
 import { isValidPeriodicRecurrence } from "../domain/recurrence-engine.js";
 
-export function createTask(state, { text, description, recurrence }) {
+export function createTask(state, { text, description = "", recurrence }) {
   if (!text?.trim() || typeof description !== "string" ||
-      !description.trim() || !isValidPeriodicRecurrence(recurrence)) return null;
+      !isValidPeriodicRecurrence(recurrence)) return null;
 
   const task = {
     id: state.next_task_id++,
