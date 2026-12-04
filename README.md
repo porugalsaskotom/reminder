@@ -47,7 +47,7 @@ Supported units are `day`, `week`, `month`, and `year`. Weeks are exact seven-da
 
 A task becomes due at the configured period-start time on its scheduled local calendar date. The date is interpreted using the configured fixed UTC offset. Monthly and yearly intervals of one preserve the previous behavior of waiting until the scheduled date in the current month or year. Dates such as the 31st clamp to the final day of shorter months; February 29 is observed on February 28 in non-leap years and returns to February 29 in leap years.
 
-Daily, monthly, and yearly tasks use their familiar fixed one-unit categories. The «ежекогдашние» category asks for a start date, unit, and interval amount. All categories use the same calendar engine. New task creation then asks for a task name and required description. The description cannot be skipped for new tasks. Existing tasks migrated without a description receive an empty description rather than invented text.
+Daily tasks start on the current effective date automatically. Monthly tasks ask for a day of the month (1-31), and yearly tasks ask for a day and month (DD.MM); the bot calculates the nearest upcoming occurrence. «Ежекогдашние» tasks ask for a full start date, unit, and interval amount. Monthly and yearly schedule anchors retain the requested day even when the first occurrence is clamped to a shorter month or a non-leap year. All categories use the same calendar engine. New task creation then asks for a task name and required description. The description cannot be skipped for new tasks. Existing tasks migrated without a description receive an empty description rather than invented text.
 
 ## Stored state migration
 
