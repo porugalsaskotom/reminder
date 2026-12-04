@@ -26,7 +26,7 @@ async function showSections(env,s,d,all=false,deps){
     if (!all && !visible.length) continue;
     const rows = visible.map(t => {
       const status = taskState(t,s,d);
-      const mark = status === "done" ? "✓ " : "";
+      const mark = status === "done" ? "✓ " : status === "waiting" ? "◷ " : "";
       const recurrence = taskRecurrence(t);
       const prefix = recurrence.type === "monthly"
         ? String(recurrence.day) + ": "
