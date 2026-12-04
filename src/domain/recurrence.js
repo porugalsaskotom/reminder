@@ -3,6 +3,15 @@ import {
   nextMonthlyStartDate, nextYearlyStartDate
 } from "./recurrence-engine.js";
 
+const periodicStrategy = {
+  getState(task, state, date) { return periodicTaskState(task, state, date); },
+  sortTasks(tasks) {
+    return [...tasks].sort((a, b) =>
+      String(a.recurrence.start_date).localeCompare(String(b.recurrence.start_date)) || a.id - b.id
+    );
+  }
+};
+
 const categories = [
   { category: "daily", ui: { sectionLabel: "ежедневные", addLabel: "ежедневную", creation: "fixed", unit: "day", value: 1 } },
   { category: "monthly", ui: { sectionLabel: "ежемесячные", addLabel: "ежемесячную", creation: "fixed", unit: "month", value: 1 } },
@@ -22,7 +31,12 @@ export function taskRecurrence(task) {
 }
 
 export function getRecurrenceTypes() {
-  return categories.map(item => ({ ...item, type: "periodic" }));
+  return categories.map(item => ({
+    ...item,
+    type: "periodic",
+    getState: periodicStrategy.getState,
+    sortTasks: periodicStrategy.sortTasks
+  }));
 }
 
 export function taskState(task, state, date = new Date()) {
