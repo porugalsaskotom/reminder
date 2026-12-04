@@ -20,14 +20,6 @@ async function remind(env, s, d) {
 
 export default {
   async fetch(req, env) {
-    if (req.method === "GET" && new URL(req.url).pathname === "/__migration_check") {
-      const currentState = await state(env);
-      return new Response(JSON.stringify({
-        schema_version: currentState.schema_version,
-        task_count: currentState.tasks.length,
-        tasks: currentState.tasks
-      }), { headers: { "content-type": "application/json; charset=utf-8" } });
-    }
     if (req.method !== "POST" || new URL(req.url).pathname !== "/webhook") {
       return new Response("daily-reminder worker");
     }
