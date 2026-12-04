@@ -1,6 +1,6 @@
 import { taskState } from "../domain/recurrence.js";
 import { clock, dayKey as key, parseUtcOffset } from "../utils/time.js";
-import { getRecurrenceTypes } from "../domain/recurrence.js";
+import { getRecurrenceTypes, nextMonthlyStartDate, nextYearlyStartDate } from "../domain/recurrence.js";
 import {
   createTask, renameTask, toggleTaskCompletion, removeTask, updateTaskDescription
 } from "./task-use-cases.js";
@@ -14,8 +14,8 @@ async function showTaskDetail(env,s,t,d,origin="all"){let st=taskState(t,s,d);le
 async function callback(env,s,c,d){try{await tg(env,"answerCallbackQuery",{callback_query_id:c.id})}catch(e){}let x=c.data||"";
 if(x==="noop")return;
 if(x==="home")return showHome(env,s,d,{tg,deleteMsg,save});
-if(x==="settings"){if(["recurrence_start_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_year_month=null;s.editing_task_id=null;}return showSettings(env,s,d,{tg,deleteMsg,save});}
-if(x==="all"){if(["recurrence_start_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
+if(x==="settings"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_year_month=null;s.editing_task_id=null;}return showSettings(env,s,d,{tg,deleteMsg,save});}
+if(x==="all"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("done:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("currenttask:")){let t=s.tasks.find(t=>t.id===+x.slice(12));if(!t)return showHome(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d,"home")}
 if(x.startsWith("tasktogglehome:")){let t=s.tasks.find(t=>t.id===+x.slice(15));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
@@ -32,6 +32,19 @@ if(x.startsWith("addtype:")){
   if(!definition?.ui?.creation)return showAll(env,s,d,{tg,deleteMsg,save});
   s.return_view="all";
   s.pending_recurrence={type:"periodic",category:type};
+  if(type==="daily"){
+    s.pending_recurrence={...s.pending_recurrence,start_date:key(d,s.reset_at,s.utc_offset),unit:"day",value:1};
+    s.pending_action="recurrence_text";
+    return prompt(env,s,d,"напиши название задачи","recurrence_text");
+  }
+  if(type==="monthly"){
+    s.pending_action="recurrence_month_day";
+    return prompt(env,s,d,"какого числа месяца должна повторяться задача? (1-31)","recurrence_month_day");
+  }
+  if(type==="yearly"){
+    s.pending_action="recurrence_year_date";
+    return prompt(env,s,d,"напиши дату в формате дд.мм (например, 20.11)","recurrence_year_date");
+  }
   s.pending_action="recurrence_start_date";
   return prompt(env,s,d,"выбери дату начала в формате дд.мм.гггг","recurrence_start_date");
 }
@@ -52,6 +65,25 @@ if(x==="pause")s.enabled=false;if(x==="resume")s.enabled=true;return showSetting
 async function message(env,s,m,d){await deleteMsg(env,m.message_id);let text=(m.text||"").trim();if(!text)return;let command=text.split(/\s+/)[0].split("@")[0].toLowerCase();if(command==="/current_tasks")return showHome(env,s,d,{tg,deleteMsg,save});if(command==="/settings")return showSettings(env,s,d,{tg,deleteMsg,save});if(command==="/all_tasks")return showAll(env,s,d,{tg,deleteMsg,save});if(command==="/start"||command==="/home")return showHome(env,s,d,{tg,deleteMsg,save});
 if(s.pending_action==="editname"){if(text.length>180)return prompt(env,s,d,"название слишком длинное, попробуй короче","editname");let t=s.tasks.find(t=>t.id===s.editing_task_id);if(!t){s.pending_action=null;s.editing_task_id=null;return showAll(env,s,d,{tg,deleteMsg,save})}renameTask(s,s.editing_task_id,text);s.pending_action=null;s.editing_task_id=null;return showTaskDetail(env,s,t,d)}
 if(s.pending_action==="editdescription"){let description=["—","-","пропустить"].includes(text.toLowerCase())?"":text;if(description.length>1000)return prompt(env,s,d,"описание слишком длинное, попробуй короче","editdescription");let t=updateTaskDescription(s,s.editing_task_id,description);s.pending_action=null;s.editing_task_id=null;if(!t)return showAll(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d,"all")}
+if(s.pending_action==="recurrence_month_day"){
+  if(!/^\d{1,2}$/.test(text)||Number(text)<1||Number(text)>31)
+    return prompt(env,s,d,"введи число от 1 до 31","recurrence_month_day");
+  const schedule=nextMonthlyStartDate(Number(text),key(d,s.reset_at,s.utc_offset));
+  if(!schedule)return prompt(env,s,d,"не удалось определить дату. попробуй ещё раз","recurrence_month_day");
+  s.pending_recurrence={...s.pending_recurrence,...schedule,unit:"month",value:1};
+  s.pending_action="recurrence_text";
+  return prompt(env,s,d,"напиши название задачи","recurrence_text");
+}
+if(s.pending_action==="recurrence_year_date"){
+  const match=/^(\d{1,2})[.\/-](\d{1,2})$/.exec(text);
+  if(!match||Number(match[1])<1||Number(match[1])>31||Number(match[2])<1||Number(match[2])>12)
+    return prompt(env,s,d,"неверная дата. используй формат дд.мм, например 20.11","recurrence_year_date");
+  const schedule=nextYearlyStartDate(Number(match[2]),Number(match[1]),key(d,s.reset_at,s.utc_offset));
+  if(!schedule)return prompt(env,s,d,"не удалось определить дату. попробуй ещё раз","recurrence_year_date");
+  s.pending_recurrence={...s.pending_recurrence,...schedule,unit:"year",value:1};
+  s.pending_action="recurrence_text";
+  return prompt(env,s,d,"напиши название задачи","recurrence_text");
+}
 if(s.pending_action==="recurrence_start_date"){
   const match=/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/.exec(text);
   if(!match)return prompt(env,s,d,"неверная дата. используй формат дд.мм.гггг","recurrence_start_date");
