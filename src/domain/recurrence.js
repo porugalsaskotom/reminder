@@ -1,51 +1,52 @@
 import { periodicTaskState, isValidPeriodicRecurrence } from "./recurrence-engine.js";
 
-const periodicRecurrence = {
-  type: "periodic",
-  ui: {
-    sectionLabel: "периодические",
-    addLabel: "периодическую",
-    creation: "periodic"
-  },
-  getState(task, state, date) {
-    return periodicTaskState(task, state, date);
-  },
-  sortTasks(tasks, date, state) {
+const periodicStrategy = {
+  getState(task, state, date) { return periodicTaskState(task, state, date); },
+  sortTasks(tasks) {
     return [...tasks].sort((a, b) =>
-      String(a.recurrence.start_date).localeCompare(String(b.recurrence.start_date)) ||
-      a.id - b.id
+      String(a.recurrence.start_date).localeCompare(String(b.recurrence.start_date)) || a.id - b.id
     );
   }
 };
 
-const recurrenceTypes = new Map([["periodic", periodicRecurrence]]);
+const categories = [
+  { category: "daily", ui: { sectionLabel: "ежедневные", addLabel: "ежедневную", creation: "fixed", unit: "day", value: 1 } },
+  { category: "monthly", ui: { sectionLabel: "ежемесячные", addLabel: "ежемесячную", creation: "fixed", unit: "month", value: 1 } },
+  { category: "yearly", ui: { sectionLabel: "ежегодные", addLabel: "ежегодную", creation: "fixed", unit: "year", value: 1 } },
+  { category: "irregular", ui: { sectionLabel: "ежекогдашние", addLabel: "ежекогдашнюю", creation: "flexible" } }
+];
+
+export function taskCategory(recurrence) {
+  if (categories.some(item => item.category === recurrence?.category)) return recurrence.category;
+  if (recurrence?.unit === "day" && recurrence?.value === 1) return "daily";
+  if (recurrence?.unit === "month" && recurrence?.value === 1) return "monthly";
+  if (recurrence?.unit === "year" && recurrence?.value === 1) return "yearly";
+  return "irregular";
+}
 
 export function registerRecurrenceType(definition) {
-  if (!definition?.type || typeof definition.getState !== "function") {
-    throw new TypeError("A recurrence type needs a type and getState()");
-  }
-  recurrenceTypes.set(definition.type, definition);
+  if (!definition?.category || !definition?.ui) throw new TypeError("A recurrence category needs category and ui metadata");
+  categories.push(definition);
 }
 
 export function taskRecurrence(task) {
   return task?.recurrence?.type === "periodic"
-    ? task.recurrence
-    : { type: "unsupported" };
+    ? { ...task.recurrence, category: taskCategory(task.recurrence) }
+    : { type: "unsupported", category: "unsupported" };
 }
 
 export function recurrenceDefinition(task) {
-  return recurrenceTypes.get(taskRecurrence(task).type) || null;
+  return categories.find(item => item.category === taskCategory(task?.recurrence)) || null;
 }
 
 export function getRecurrenceTypes() {
-  return [...recurrenceTypes.values()];
+  return categories.map(item => ({ ...item, type: "periodic", getState: periodicStrategy.getState, sortTasks: periodicStrategy.sortTasks }));
 }
 
 export function taskState(task, state, date = new Date()) {
   const recurrence = taskRecurrence(task);
-  const definition = recurrenceTypes.get(recurrence.type);
-  if (!definition || !isValidPeriodicRecurrence(recurrence)) return "unsupported";
-  return definition.getState(task, state, date, recurrence);
+  if (recurrence.type !== "periodic" || !isValidPeriodicRecurrence(recurrence)) return "unsupported";
+  return periodicStrategy.getState(task, state, date);
 }
 
 export function pendingTasks(state, date = new Date()) {
@@ -58,10 +59,7 @@ export function isTaskDone(task, state, date = new Date()) {
 
 export function groupTasks(state, date) {
   return getRecurrenceTypes().map(definition => {
-    const tasks = state.tasks.filter(task => taskRecurrence(task).type === definition.type);
-    const sorted = typeof definition.sortTasks === "function"
-      ? definition.sortTasks(tasks, date, state)
-      : [...tasks].sort((a, b) => a.id - b.id);
-    return { type: definition.type, definition, tasks: sorted };
+    const tasks = state.tasks.filter(task => taskCategory(task.recurrence) === definition.category);
+    return { type: definition.category, definition, tasks: periodicStrategy.sortTasks(tasks, date, state) };
   });
 }
