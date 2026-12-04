@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 - canonical recurrence cleanup
+
+- Removed runtime conversion of the retired separate daily/monthly/yearly recurrence formats and legacy `period`/`schedule` task shapes
+- Kept the schema v5-to-v6 normalizer for periodic records so older backups from the unified-model rollout remain recoverable
+- Removed unused recurrence registry and occurrence helper APIs, and stopped silently inferring missing task categories during normal operation
+- Fixed task creation so the `🚫` button can actually create a task with an empty description
+
 ## 2026-12-05 - optional descriptions and empty-value control
 
 - Made task descriptions optional for every recurrence category

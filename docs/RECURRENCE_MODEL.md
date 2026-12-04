@@ -17,6 +17,7 @@ Every task stores:
   description: "Use the small watering can",
   recurrence: {
     type: "periodic",
+    category: "irregular",
     start_date: "2026-12-05",
     unit: "week",
     value: 3
@@ -78,7 +79,7 @@ Completing a task records the completion timestamp. It does not change `start_da
 
 ## Migration from the existing model
 
-The migration runs in application code while loading the existing `state_json`. It does not drop or recreate the D1 table.
+The original migration ran in application code while loading `state_json`. It did not drop or recreate the D1 table. That conversion from separate legacy recurrence types has already been completed in production and is no longer supported by the runtime migration code.
 
 Mappings:
 
@@ -88,7 +89,7 @@ Mappings:
 
 For migrated calendar-pattern tasks, the original recurrence pattern must be preserved. Because the old model did not record the task's creation date, migration uses a stable leap-year anchor (year 2000) to encode month/day patterns without changing their recurrence. Daily tasks use a stable daily anchor. The engine must calculate the next occurrence from this anchor and preserve the old task's current due/waiting/done behavior.
 
-Migration removes obsolete top-level `period` and `schedule` fields and writes a new `schema_version`. It must be idempotent: loading an already migrated state must not change task data again. The migration is applied by the state loader before normal request processing continues. It infers and stores the presentation category and sets `schema_version: 6`.
+The remaining runtime normalizer handles schema v5 records that already use `type: "periodic"`: it infers a missing presentation category, fills missing descriptions with an empty string, removes obsolete top-level `period` and `schedule` properties, and sets `schema_version: 6`. It is idempotent and runs before normal request processing. Non-periodic legacy records are rejected explicitly rather than silently converted. The original mappings above are historical documentation, not supported runtime inputs.
 
 Before deployment, preserve a copy of the existing D1 state. Verify task count, IDs, names, descriptions, completion timestamps, and recurrence patterns before and after migration. No D1 table/schema change is required.
 
@@ -130,9 +131,9 @@ The description is optional for new tasks. Its prompt provides an icon-only `ðŸš
 ## Architecture
 
 - `domain/recurrence-engine.js`: pure calendar arithmetic and occurrence calculation.
-- `domain/recurrence.js`: the periodic strategy, registry/facade, UI metadata, and shared task-state operations; no legacy-format normalization after migration is complete.
+- `domain/recurrence.js`: fixed category presets and shared task-state operations; there is no dynamic strategy registry or legacy-format fallback.
 - `application/task-use-cases.js`: creation and recurrence updates through use cases.
-- `application/telegram-handlers.js`: date, unit, interval, name, and required-description prompts.
+- `application/telegram-handlers.js`: date, unit, interval, name, and optional-description prompts.
 - `presentation/telegram-ui.js`: recurrence labels and task grouping.
 - `infrastructure/storage.js`: state load plus idempotent state migration and persistence.
 - `worker.js`: unchanged orchestration role; no recurrence rules belong here.
@@ -145,8 +146,8 @@ The shared engine is composed into the periodic strategy. Avoid duplicating date
 2. Convert existing recurrence strategies and registry to the unified periodic model.
 3. Implement and verify idempotent D1 state migration.
 4. Update task labels, sections, sorting, and task detail presentation.
-5. Implement the new task creation flow with required descriptions.
-6. Remove obsolete recurrence modules and legacy compatibility paths.
+5. Implement the new task creation flow with optional descriptions.
+6. Remove obsolete recurrence modules and legacy compatibility paths once stored data is verified.
 7. Update README, architecture, development guide, and changelog.
 8. Check the Cloudflare build and inspect the deployed Worker version before claiming production behavior.
 
@@ -161,7 +162,7 @@ The shared engine is composed into the periodic strategy. Avoid duplicating date
 - No cumulative drift after clamped monthly/yearly occurrences.
 - Completion and undo-completion, including late completion.
 - Completion in a previous occurrence must not complete the current occurrence.
-- Existing daily, monthly, yearly, and legacy period/schedule tasks migrate correctly.
+- Existing schema v5 periodic records gain a category and normalize idempotently; unsupported pre-periodic records fail explicitly.
 - Migration is idempotent and preserves task IDs, text, descriptions, completion timestamps, and total task count.
 - Date-selection UI never asks for a formatted date when buttons can represent the choice.
 - Monthly creation offers day buttons 1-31 and stores the chosen anchor day.

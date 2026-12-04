@@ -33,18 +33,19 @@ Contains Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, a
 ### Domain - domain/
 
 - `recurrence-engine.js` - pure calendar arithmetic, occurrence calculation, and periodic task-state rules
-- `recurrence-migration.js` - idempotent conversion of old stored recurrence records
-- `recurrence.js` - the single periodic strategy registry and shared task operations
+- `recurrence-migration.js` - idempotent schema v5-to-v6 normalization of periodic records
+- `recurrence.js` - fixed category presets and shared periodic task operations
 
 The recurrence engine is composed into the periodic strategy. The project does not use class inheritance for recurrence types.
 
 ### Periodic recurrence model
 
-Every task stores:
+Every task stores a periodic recurrence and one of the four known categories:
 
 ```js
 recurrence: {
   type: "periodic",
+  category: "irregular",
   start_date: "2026-12-05",
   unit: "week",
   value: 3
@@ -83,14 +84,9 @@ New task creation is category-specific and all date choices use Telegram buttons
 
 ## Data migration
 
-The state loader converts:
+The original migration converted separate daily/monthly/yearly recurrence records and legacy `period`/`schedule` fields into the unified periodic model. That conversion is complete in production and is no longer part of the runtime compatibility path.
 
-- Daily recurrence -> `{ type: "periodic", start_date: "2000-01-01", unit: "day", value: 1 }`
-- Monthly day N -> monthly interval 1 anchored on January N, 2000
-- Yearly month/day -> yearly interval 1 anchored on that month/day in leap year 2000
-- Legacy `period`/`schedule` fields -> the corresponding periodic recurrence
-
-The stable leap-year anchor preserves month/day patterns, including February 29. Migration removes obsolete top-level `period` and `schedule` fields, adds an empty description when absent, and sets `schema_version: 5`. It is idempotent and does not change the D1 table schema. Back up `state_json` before deploying the migration.
+The current state normalizer handles schema v5 periodic records: it infers a missing category, fills a missing description with an empty string, removes obsolete top-level `period`/`schedule` properties, and sets `schema_version: 6`. It is idempotent and does not change the D1 table schema. A non-periodic task record now fails explicitly; restore a schema v6 backup or perform a deliberate one-off migration rather than silently interpreting an obsolete format.
 
 ## Production infrastructure
 

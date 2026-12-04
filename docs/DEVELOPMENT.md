@@ -7,7 +7,7 @@ Preserve working behavior and make internal changes in small, verifiable steps. 
 ## Critical constraints
 
 1. Do not delete or recreate the D1 database, the `bot_state` table, or the record with `id = 1`.
-2. Back up the existing `state_json` before deploying a state migration.
+2. Back up the existing `state_json` before deploying any state-normalization change.
 3. Do not rename the `BOT_TOKEN`, `CHAT_ID`, `WEBHOOK_SECRET`, or `DB` bindings.
 4. Never commit tokens or secrets to GitHub.
 5. Do not change the `*/15 * * * *` Cron schedule or webhook URL without a concrete need.
@@ -17,8 +17,8 @@ Preserve working behavior and make internal changes in small, verifiable steps. 
 ## Module boundaries
 
 - `domain/recurrence-engine.js` - pure periodic date arithmetic and task-state rules
-- `domain/recurrence-migration.js` - idempotent stored-state conversion
-- `domain/recurrence.js` - periodic strategy registry and shared operations
+- `domain/recurrence-migration.js` - idempotent schema v5-to-v6 normalization of periodic records
+- `domain/recurrence.js` - fixed category presets and shared periodic operations
 - `application/` - user flows and task use cases
 - `presentation/` - Telegram screens and formatting
 - `infrastructure/` - D1 and Telegram API
@@ -55,10 +55,10 @@ Automated tests are not currently maintained. Use focused review, syntax/build c
 
 ## Migration safety
 
-- Back up the existing D1 `state_json` before deploying schema version 5.
+- Back up the existing D1 `state_json` before deploying any state-normalization change.
 - Confirm task count and IDs are unchanged.
 - Confirm names, descriptions, and `last_completed_at` values are preserved.
-- Confirm daily, monthly, yearly, legacy `period`/`schedule`, short-month, and leap-day patterns.
+- Confirm all four categories, short-month and leap-day anchors, and schema v5-to-v6 normalization.
 - Confirm migration is idempotent.
 - Do not manually rewrite production D1 data outside the migration code.
 
@@ -74,4 +74,4 @@ Automated tests are not currently maintained. Use focused review, syntax/build c
 
 ## Current recurrence modules
 
-The registry exposes one periodic strategy. To add a new unit or recurrence behavior, extend the shared engine and its validation, then update the recurrence specification and regression checklist. Do not add a second task strategy merely to represent another interval amount.
+The application has one periodic calculation engine and a fixed set of four category presets. To add a unit or calculation behavior, extend the shared engine and validation, then update the recurrence specification and regression checklist. Do not reintroduce separate daily/monthly/yearly strategies or a dynamic strategy registry.

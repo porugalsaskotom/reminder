@@ -44,18 +44,17 @@ Examples: "How do reminders work?", "Where is the interval stored?", "What happe
 - Check whether the feature affects persisted state, Telegram callbacks/messages, scheduled processing, or existing user flows
 - Plan the affected files before editing; preserve existing behavior and legacy data unless a change is explicitly intended
 
-### D. Add or change a recurrence/task type
+### D. Add or change a recurrence unit or task category
 
-This is a specialized change. Before planning or editing:
+The runtime has one periodic calculation engine and four fixed category presets. Before changing recurrence behavior:
 
-1. Read `docs/ADDING_RECURRENCE_TYPES.md` completely
-2. Read `docs/ARCHITECTURE.md` sections "Domain", "Application", "Presentation", and "Data model and backward compatibility"
-3. Inspect `src/domain/recurrence.js`, both existing type modules in `src/domain/task-types/`, `src/application/telegram-handlers.js`, `src/application/task-use-cases.js`, and `src/presentation/telegram-ui.js`
-4. Search for all type-specific checks and all consumers of recurrence metadata
-5. Distinguish what the registry makes automatic from what still requires explicit application or presentation work
-6. Preserve legacy records and unknown recurrence properties
+1. Read `docs/ADDING_RECURRENCE_TYPES.md` and `docs/RECURRENCE_MODEL.md`
+2. Inspect `src/domain/recurrence-engine.js`, `src/domain/recurrence.js`, `src/application/telegram-handlers.js`, `src/application/task-use-cases.js`, and `src/presentation/telegram-ui.js`
+3. Trace every consumer of recurrence units, category metadata, and task state
+4. Keep calendar arithmetic in the engine and user-flow logic in the application layer
+5. Update the recurrence specification and regression checklist
 
-Do not assume that registering a type alone completes its user-facing creation, editing, detail, completion, reset, sorting, or reminder behavior.
+Do not reintroduce separate daily/monthly/yearly calculation strategies or a dynamic strategy registry.
 
 ### E. Change persisted data, D1, or state shape
 
@@ -89,7 +88,7 @@ This repository contains a Telegram bot for recurring tasks and reminders, deplo
 - Communicate with the user in Russian by default
 - Keep repository documentation, agent instructions, developer-facing explanations, and code comments in English
 - Keep user-facing Telegram text in Russian and follow `WRITING_RULES.md`
-- Preserve existing behavior and persisted-data compatibility unless the user explicitly requests a change
+- Preserve existing behavior and persisted-data compatibility unless the user explicitly requests a change. The retired pre-periodic task formats are intentionally unsupported; current schema v6 records and schema v5 periodic backups remain supported.
 - Never delete or recreate production D1 resources or records without explicit authorization and a verified recovery plan
 - Never expose or commit secrets
 - Do not deploy or make externally visible production changes unless explicitly requested
