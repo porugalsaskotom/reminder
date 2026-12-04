@@ -31,12 +31,12 @@ async function callback(env,s,c,d){try{await tg(env,"answerCallbackQuery",{callb
 if(x==="noop")return;
 if(x==="home")return showHome(env,s,d,{tg,deleteMsg,save});
 if(x==="settings"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_date_year","recurrence_date_month","recurrence_date_day","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_year_month=null;s.pending_date_year=null;s.pending_date_month=null;s.editing_task_id=null;}return showSettings(env,s,d,{tg,deleteMsg,save});}
-if(x==="all"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
+if(x==="all"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_date_year=null;s.pending_date_month=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("done:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("currenttask:")){let t=s.tasks.find(t=>t.id===+x.slice(12));if(!t)return showHome(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d,"home")}
 if(x.startsWith("tasktogglehome:")){let t=s.tasks.find(t=>t.id===+x.slice(15));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("tasktoggleall:")){let t=s.tasks.find(t=>t.id===+x.slice(14));if(!t)return showAll(env,s,d,{tg,deleteMsg,save});toggleTaskCompletion(s,t.id,d);return showTaskDetail(env,s,t,d,"all")}
-if(x.startsWith("task:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(!t)return showAll(env,s,d,{tg,deleteMsg,save});if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description","editdescription"].includes(s.pending_action)){s.pending_action=null;s.pending_year_month=null;s.editing_task_id=null;}return showTaskDetail(env,s,t,d)}
+if(x.startsWith("task:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(!t)return showAll(env,s,d,{tg,deleteMsg,save});if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description","editdescription"].includes(s.pending_action)){s.pending_action=null;s.pending_year_month=null;s.pending_date_year=null;s.pending_date_month=null;s.editing_task_id=null;}return showTaskDetail(env,s,t,d)}
 if(x.startsWith("taskeditdescription:")){let id=+x.slice(20),t=s.tasks.find(t=>t.id===id);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});s.editing_task_id=id;s.pending_action="editdescription";return prompt(env,s,d,"напиши новое описание или отправь — чтобы удалить его","editdescription")}
 if(x.startsWith("taskeditname:")){let id=+x.slice(13),t=s.tasks.find(t=>t.id===id);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});s.editing_task_id=id;s.pending_action="editname";return prompt(env,s,d,"напиши новое название задачи","editname")}
 if(x.startsWith("tasktoggle:")){toggleTaskCompletion(s,+x.slice(11),d);return showAll(env,s,d,{tg,deleteMsg,save})}
@@ -53,16 +53,9 @@ if(x.startsWith("addtype:")){
     s.pending_action="recurrence_text";
     return prompt(env,s,d,"напиши название задачи","recurrence_text");
   }
-  if(type==="monthly"){
-    s.pending_action="recurrence_month_day";
-    return prompt(env,s,d,"какого числа месяца должна повторяться задача? (1-31)","recurrence_month_day");
-  }
-  if(type==="yearly"){
-    s.pending_action="recurrence_year_date";
-    return prompt(env,s,d,"напиши дату в формате дд.мм (например, 20.11)","recurrence_year_date");
-  }
-  s.pending_action="recurrence_start_date";
-  return prompt(env,s,d,"выбери дату начала в формате дд.мм.гггг","recurrence_start_date");
+  if(type==="monthly") return chooseDateUnit(env,s,d,"monthly");
+  if(type==="yearly") return chooseDateUnit(env,s,d,"yearly");
+  return chooseDateUnit(env,s,d,"irregular");
 }
 if(x.startsWith("rmonthday:")){
   if(s.pending_action!=="recurrence_month_day")return;
