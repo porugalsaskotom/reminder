@@ -1,6 +1,4 @@
-import {
-  taskRecurrence, taskState
-} from "../domain/recurrence.js";
+import { taskState } from "../domain/recurrence.js";
 import { clock, dayKey as key, parseUtcOffset } from "../utils/time.js";
 import { getRecurrenceTypes } from "../domain/recurrence.js";
 import {
