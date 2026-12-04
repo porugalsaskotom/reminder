@@ -34,7 +34,7 @@ async function showSections(env,s,d,all=false,deps){
           ? String(recurrence.month) + "." + String(recurrence.day) + ": "
           : "";
       const label = (all ? mark : "") + prefix + t.text;
-      return [{ text: label, callback_data: all ? "task:"+t.id : "done:"+t.id }];
+      return [{ text: label, callback_data: all ? "task:"+t.id : "currenttask:"+t.id }];
     });
     const message = await deps.tg(env,"sendMessage",{
       chat_id:env.CHAT_ID,
