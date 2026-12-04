@@ -4,8 +4,19 @@ import {
 import { isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 
 function recurrenceLabel(recurrence) {
-  const units = { day: "дн.", week: "нед.", month: "мес.", year: "лет" };
-  return "каждые " + recurrence.value + " " + units[recurrence.unit];
+  const value = recurrence.value;
+  const forms = {
+    day: value % 10 === 1 && value % 100 !== 11 ? "день" :
+      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "дня" : "дней",
+    week: value % 10 === 1 && value % 100 !== 11 ? "неделю" :
+      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "недели" : "недель",
+    month: value % 10 === 1 && value % 100 !== 11 ? "месяц" :
+      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "месяца" : "месяцев",
+    year: value % 10 === 1 && value % 100 !== 11 ? "год" :
+      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "года" : "лет"
+  };
+  const prefix = recurrence.unit === "week" && value === 1 ? "каждую " : "каждые ";
+  return prefix + value + " " + forms[recurrence.unit];
 }
 
 export function formatTaskLabel(task, state, date) {
