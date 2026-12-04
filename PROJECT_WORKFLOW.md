@@ -26,10 +26,10 @@
 
 - Give modules clear responsibilities and explicit contracts
 - Keep external services and side effects at clear boundaries; inject dependencies where this improves isolation and testing
-- Use the recurrence registry for supported task-type extensions rather than scattering type-specific conditionals
-- Document the contract, registration point, UI metadata, and creation flow for a new recurrence type
+- Keep the periodic calculation engine independent from the four fixed category presets
+- Document any new recurrence unit or category preset and its creation flow
 - Inspect all relevant readers and writers before changing persisted data
-- Preserve legacy D1 records and unknown recurrence properties
+- Preserve current schema v6 task records and schema v5 periodic backups. Do not silently reinterpret retired pre-periodic records; use an explicit one-off migration if such a backup must be restored.
 - Do not change the `state_json` format without a migration and backward-compatibility plan
 - Never delete or recreate the D1 database, `bot_state` table, or `id = 1` record without explicit authorization and a verified recovery plan
 - Never commit secrets or credentials
