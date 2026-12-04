@@ -163,4 +163,12 @@ The shared engine is composed into the periodic strategy. Avoid duplicating date
 - Completion in a previous occurrence must not complete the current occurrence.
 - Existing daily, monthly, yearly, and legacy period/schedule tasks migrate correctly.
 - Migration is idempotent and preserves task IDs, text, descriptions, completion timestamps, and total task count.
+- Date-selection UI never asks for a formatted date when buttons can represent the choice.
+- Monthly creation offers day buttons 1-31 and stores the chosen anchor day.
+- Yearly creation offers 12 month buttons followed by valid day buttons; February includes day 29 so leap-day recurrence can be selected.
+- Flexible creation offers exactly 12 consecutive years from the current effective year, then 12 months, then only valid days for the selected year/month.
+- Selecting a date through the buttons stores the exact selected calendar date for flexible tasks.
+- Typing a date while a button-selection step is active must not create or alter a task.
+- Canceling from each date-selection step returns to all tasks and clears the pending date-selection state.
+- Existing task dates and recurrence anchors remain unchanged when deploying the new creation flow.
 - Reminders include due periodic tasks and exclude waiting/done tasks.
