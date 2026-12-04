@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 - optional descriptions and empty-value control
+
+- Made task descriptions optional for every recurrence category
+- Added an icon-only `🚫` inline button to leave the new task description empty
+- Documented `🚫` as the universal control for leaving an optional field empty
+
+
 ## 2026-12-05 - hierarchical button-based date selection
 
 - Replaced date text prompts with Telegram button selectors across monthly, yearly, and flexible task creation
