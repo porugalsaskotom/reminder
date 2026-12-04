@@ -15,8 +15,15 @@ function recurrenceLabel(recurrence) {
     year: value % 10 === 1 && value % 100 !== 11 ? "год" :
       value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "года" : "лет"
   };
-  const prefix = recurrence.unit === "week" && value === 1 ? "каждую " : "каждые ";
-  return prefix + value + " " + forms[recurrence.unit];
+  if (value === 1) {
+    return {
+      day: "каждый день",
+      week: "каждую неделю",
+      month: "каждый месяц",
+      year: "каждый год"
+    }[recurrence.unit];
+  }
+  return "каждые " + value + " " + forms[recurrence.unit];
 }
 
 export function formatTaskLabel(task, state, date) {
