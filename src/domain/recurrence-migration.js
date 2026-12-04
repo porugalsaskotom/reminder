@@ -36,8 +36,8 @@ function migrateTask(task) {
       }
       nextRecurrence = periodic("month", 1, datePart(2000, 1, day));
     } else if (type === "yearly") {
-      const month = Number(recurrence.month);
-      const day = Number(recurrence.day);
+      const month = Number(recurrence?.month ?? task.schedule?.month);
+      const day = Number(recurrence?.day ?? task.schedule?.day);
       const maxDay = month >= 1 && month <= 12
         ? new Date(Date.UTC(2000, month, 0)).getUTCDate()
         : 0;
