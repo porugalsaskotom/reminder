@@ -123,7 +123,7 @@ export function periodicOccurrenceDate(recurrence, index) {
 
 export function currentOccurrence(recurrence, state, date = new Date()) {
   if (!isValidPeriodicRecurrence(recurrence)) return null;
-  const effectiveDate = state.current_day || dayKey(date, state.reset_at, state.utc_offset);
+  const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
   const dueDate = dueDateForEffectivePeriod(recurrence, effectiveDate);
   if (!dueDate || compareDateKeys(dueDate, effectiveDate) > 0) return null;
   const index = occurrenceIndex(recurrence, dueDate);
