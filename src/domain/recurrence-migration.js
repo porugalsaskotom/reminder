@@ -1,3 +1,5 @@
+import { isValidPeriodicRecurrence } from "./recurrence-engine.js";
+
 const TARGET_SCHEMA_VERSION = 5;
 const DAILY_ANCHOR = "2000-01-01";
 
@@ -47,6 +49,10 @@ function migrateTask(task) {
     } else {
       throw new Error("Cannot migrate task with unknown recurrence: " + task.id);
     }
+  }
+
+  if (!isValidPeriodicRecurrence(nextRecurrence)) {
+    throw new Error("Cannot migrate task with invalid periodic recurrence: " + task.id);
   }
 
   const nextTask = {
