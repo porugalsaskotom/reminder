@@ -17,6 +17,7 @@ Every task stores:
   description: "Use the small watering can",
   recurrence: {
     type: "periodic",
+    category: "irregular",
     start_date: "2026-12-05",
     unit: "week",
     value: 3
