@@ -96,13 +96,16 @@ Before deployment, preserve a copy of the existing D1 state. Verify task count, 
 
 The user-facing categories are `daily`, `monthly`, `yearly`, and `irregular` (shown as «ежекогдашние»). The first three set the unit and value to day/1, month/1, and year/1. The flexible category asks the user to choose any unit and positive interval. All four use the same periodic engine.
 
-The task creation flow is:
+The task creation flow is category-specific:
 
 1. Select a category.
-2. Select the start date.
-3. For «ежекогдашние», select a unit and enter a positive integer interval. Other categories use their fixed one-unit interval.
-4. Enter the task name.
-5. Enter a required description.
+2. Daily tasks use the current effective date automatically.
+3. Monthly tasks ask for a day of the month (1-31). The first start date is the nearest upcoming occurrence of that day.
+4. Yearly tasks ask for a day and month (DD.MM). The first start date is the nearest upcoming occurrence in the calendar.
+5. «Ежекогдашние» tasks ask for a full start date, then a unit and positive integer interval.
+6. Enter the task name and required description.
+
+Monthly and yearly tasks retain their requested calendar anchor separately from the first valid start date. This preserves days 29-31 and February 29 when the first upcoming occurrence must be clamped to a shorter month or a non-leap year. Existing task start dates are not recalculated.
 
 Examples:
 
