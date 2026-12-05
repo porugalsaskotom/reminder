@@ -17,7 +17,6 @@ Preserve working behavior and make internal changes in small, verifiable steps. 
 ## Module boundaries
 
 - `domain/recurrence-engine.js` - pure periodic date arithmetic and task-state rules
-- `domain/recurrence-migration.js` - idempotent schema v5-to-v6 normalization of periodic records
 - `domain/recurrence.js` - fixed category presets and shared periodic operations
 - `application/` - user flows and task use cases
 - `presentation/` - Telegram screens and formatting
@@ -53,14 +52,12 @@ The same `formatTaskLabel()` function must be used in task lists and detail scre
 
 Automated tests are not currently maintained. Use focused review, syntax/build checks, and deterministic local checks where practical. Do not claim a test or deployment succeeded unless it was actually run and observed.
 
-## Migration safety
+## Stored-data safety
 
-- Back up the existing D1 `state_json` before deploying any state-normalization change.
-- Confirm task count and IDs are unchanged.
-- Confirm names, descriptions, and `last_completed_at` values are preserved.
-- Confirm all four categories, short-month and leap-day anchors, and schema v5-to-v6 normalization.
-- Confirm migration is idempotent.
-- Do not manually rewrite production D1 data outside the migration code.
+- Keep production tasks in the canonical periodic format.
+- Back up D1 `state_json` before any intentional change to persisted task data.
+- Never rewrite or reset production records as part of an ordinary code deployment.
+- If an old backup must be restored, convert and verify it as a separate, deliberate operation before replacing production state.
 
 ## Change workflow
 
