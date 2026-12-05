@@ -1,3 +1,9 @@
+## 2026-12-05 - minimal recurrence labels
+
+- Monthly tasks show only the day number (for example, `15:`) without an ordinal suffix
+- Flexible intervals use `раз в ...` wording, for example `раз в 2 дня`, `раз в 12 недель`, and `раз в 4 года`
+- Kept yearly labels as `MM.DD` and daily labels without a recurrence prefix
+
 ## 2026-12-05 - compact recurrence labels and back navigation
 
 - Made the back arrow icon-only throughout navigation and prompts without changing callback destinations
