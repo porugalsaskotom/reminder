@@ -88,7 +88,7 @@ This repository contains a Telegram bot for recurring tasks and reminders, deplo
 - Communicate with the user in Russian by default
 - Keep repository documentation, agent instructions, developer-facing explanations, and code comments in English
 - Keep user-facing Telegram text in Russian and follow `WRITING_RULES.md`
-- Preserve existing behavior and persisted-data compatibility unless the user explicitly requests a change. The retired pre-periodic task formats are intentionally unsupported; current schema v6 records and schema v5 periodic backups remain supported.
+- Preserve existing behavior and the canonical periodic task data. Retired recurrence formats and runtime migration paths are intentionally unsupported.
 - Never delete or recreate production D1 resources or records without explicit authorization and a verified recovery plan
 - Never expose or commit secrets
 - Do not deploy or make externally visible production changes unless explicitly requested

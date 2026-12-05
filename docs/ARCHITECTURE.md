@@ -12,7 +12,6 @@ src/
 ├── config/default-state.js
 ├── domain/
 │   ├── recurrence-engine.js
-│   ├── recurrence-migration.js
 │   └── recurrence.js
 ├── application/
 │   ├── telegram-handlers.js
@@ -33,7 +32,6 @@ Contains Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, a
 ### Domain - domain/
 
 - `recurrence-engine.js` - pure calendar arithmetic, occurrence calculation, and periodic task-state rules
-- `recurrence-migration.js` - idempotent schema v5-to-v6 normalization of periodic records
 - `recurrence.js` - fixed category presets and shared periodic task operations
 
 The recurrence engine is composed into the periodic strategy. The project does not use class inheritance for recurrence types.
@@ -67,7 +65,7 @@ For one-month and one-year recurrence, the engine preserves the old calendar beh
 - `telegram-handlers.js` - Telegram callback routing and creation/editing flows
 - `task-use-cases.js` - task creation, renaming, description updates, recurrence updates, completion, and deletion
 
-New task creation is category-specific and all date choices use Telegram buttons: daily uses the current effective date automatically; monthly selects a day number; yearly selects month then day; «ежекогдашние» selects year (current effective year through +11), then month, then a valid day, followed by unit and interval amount. Do not ask users to type a formatted date when it can be selected. Monthly/yearly recurrence records retain the requested anchor day (and month for yearly schedules) separately so clamped first occurrences do not cause schedule drift. The flow then asks for a name and optional description. The description prompt offers the icon-only `🚫` button to leave the value empty. Migrated older tasks with missing descriptions receive an empty string. The symbol is a shared interface convention documented in [INTERFACE_CONVENTIONS.md](INTERFACE_CONVENTIONS.md).
+New task creation is category-specific and all date choices use Telegram buttons: daily uses the current effective date automatically; monthly selects a day number; yearly selects month then day; «ежекогдашние» selects year (current effective year through +11), then month, then a valid day, followed by unit and interval amount. Do not ask users to type a formatted date when it can be selected. Monthly/yearly recurrence records retain the requested anchor day (and month for yearly schedules) separately so clamped first occurrences do not cause schedule drift. The flow then asks for a name and optional description. The description prompt offers the icon-only `🚫` button to leave the value empty. Tasks without a description use an empty string. The symbol is a shared interface convention documented in [INTERFACE_CONVENTIONS.md](INTERFACE_CONVENTIONS.md).
 
 ### Presentation - presentation/
 
@@ -75,18 +73,16 @@ New task creation is category-specific and all date choices use Telegram buttons
 
 ### Infrastructure - infrastructure/
 
-- `storage.js` - D1 state loading/saving; applies the idempotent state migration before returning loaded state
+- `storage.js` - D1 state loading/saving; merges configuration defaults without transforming task records
 - `telegram.js` - Telegram Bot API transport
 
 ### Utils - utils/
 
 - `time.js` - fixed UTC-offset parsing, effective local day keys, time windows, and formatting
 
-## Data migration
+## Stored data
 
-The original migration converted separate daily/monthly/yearly recurrence records and legacy `period`/`schedule` fields into the unified periodic model. That conversion is complete in production and is no longer part of the runtime compatibility path.
-
-The current state normalizer handles schema v5 periodic records: it infers a missing category, fills a missing description with an empty string, removes obsolete top-level `period`/`schedule` properties, and sets `schema_version: 6`. It is idempotent and does not change the D1 table schema. A non-periodic task record now fails explicitly; restore a schema v6 backup or perform a deliberate one-off migration rather than silently interpreting an obsolete format.
+Production `state_json` already uses the canonical periodic task structure. Runtime code does not support legacy recurrence formats and does not run schema migrations. If an old backup ever needs to be restored, convert it deliberately outside the normal request path and verify it before replacing production state.
 
 ## Production infrastructure
 

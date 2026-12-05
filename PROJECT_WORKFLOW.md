@@ -29,8 +29,8 @@
 - Keep the periodic calculation engine independent from the four fixed category presets
 - Document any new recurrence unit or category preset and its creation flow
 - Inspect all relevant readers and writers before changing persisted data
-- Preserve current schema v6 task records and schema v5 periodic backups. Do not silently reinterpret retired pre-periodic records; use an explicit one-off migration if such a backup must be restored.
-- Do not change the `state_json` format without a migration and backward-compatibility plan
+- Keep production task records in the canonical periodic format. Retired task formats are not supported by runtime code; any legacy backup conversion must be a separate, deliberate operation.
+- Do not change the `state_json` format without an explicit data-conversion and recovery plan
 - Never delete or recreate the D1 database, `bot_state` table, or `id = 1` record without explicit authorization and a verified recovery plan
 - Never commit secrets or credentials
 

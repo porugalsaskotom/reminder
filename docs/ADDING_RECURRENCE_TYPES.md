@@ -20,5 +20,5 @@ Do not add recurrence rules to Telegram handlers, presentation, storage, or `wor
 - Use the configured fixed UTC offset and `reset_at` boundary.
 - Avoid cumulative drift when clamping month-end or leap-day dates.
 - Validate interval values and dates before saving.
-- If a new stored field is introduced, update the schema normalizer and preserve the current v5-periodic-to-v6 upgrade path. Do not add compatibility for retired pre-periodic formats without an explicit migration requirement.
+- Keep persisted task records in the canonical periodic format. Do not add runtime compatibility or migration paths for retired formats.
 - Update the model specification and regression checklist.
