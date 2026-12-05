@@ -64,10 +64,12 @@ Automated tests are not currently maintained. Use focused review, syntax/build c
 1. Read the current code and documentation.
 2. Identify affected consumers and stored fields.
 3. Make a small change in the appropriate layer.
-4. Review the complete diff and callers.
-5. Run available syntax/build and focused regression checks.
-6. Update documentation and changelog.
-7. Check Cloudflare build and deployed version before production claims.
+4. Inspect the complete diff against the current `main` version before committing. Check every changed line for scope, correctness, and accidental edits.
+5. Correct any issue found in the diff; do not commit until the review is clean.
+6. Run available syntax/build and focused regression checks.
+7. Update documentation and changelog when behavior or project rules change.
+8. Commit directly to `main`; do not create a feature branch or pull request for ordinary work.
+9. Check Cloudflare build and deployed version after the commit. Report deployment only when confirmed.
 
 ## Current recurrence modules
 
