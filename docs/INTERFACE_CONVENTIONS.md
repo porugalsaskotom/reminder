@@ -12,3 +12,12 @@ The icon-only symbol `🚫` means **leave this optional field empty**.
 - Do not require users to type a word or punctuation mark to skip an optional field.
 
 For new task creation, the description prompt accepts typed text or the `🚫` button. Selecting the button creates the task with an empty description.
+
+## Back navigation
+
+The icon-only symbol `←` means **return to the previous screen**.
+
+- Use the arrow alone, without labels such as “к задачам”, “к текущим задачам”, “отмена”, or “назад”.
+- From a nested screen, return to the screen from which the user entered it.
+- From a top-level screen, preserve the existing fallback destination (currently the current-task list).
+- Keep the existing callback/navigation behavior; this convention changes the button label, not the destination.

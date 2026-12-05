@@ -7,12 +7,11 @@ import {
 export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   const { screen, showHome, showSettings, showAll } = ui;
 function intervalArg(x){let m=/^(\d{2}):(\d{2})$/.exec(x);if(!m)return null;let h=+m[1],n=+m[2],v=h*60+n;return h<=24&&n<60&&v>=1&&v<=1440&&(h<24||n===0)?v:null}
-async function prompt(env,s,d,text,action){s.pending_action=action;let cancel=action==="editdescription"&&s.editing_task_id?"task:"+s.editing_task_id:action.startsWith("recurrence_")?"all":"settings";await screen(env,s,text,{inline_keyboard:[[{text:"← отмена",callback_data:cancel}]]},{tg,deleteMsg,save});await save(env,s)}
-
+async function prompt(env,s,d,text,action){s.pending_action=action;let cancel=action==="editdescription"&&s.editing_task_id?"task:"+s.editing_task_id:action.startsWith("recurrence_")?"all":"settings";await screen(env,s,text,{inline_keyboard:[[{text:"←",callback_data:cancel}]]},{tg,deleteMsg,save});await save(env,s)}
 async function dateChoices(env,s,d,title,values,prefix,columns=3){
   const rows=[];
   for(let i=0;i<values.length;i+=columns) rows.push(values.slice(i,i+columns).map(item=>({text:String(item.label),callback_data:prefix+item.value})));
-  rows.push([{text:"← отмена",callback_data:"all"}]);
+  rows.push([{text:"←",callback_data:"all"}]);
   s.pending_action=prefix.startsWith("rmonth")?"recurrence_month_day":prefix.startsWith("ryear")?"recurrence_year_date":"recurrence_start_date";
   await screen(env,s,title,{inline_keyboard:rows},{tg,deleteMsg,save});
   return save(env,s);
@@ -26,7 +25,7 @@ async function chooseDateUnit(env,s,d,kind){
   if(kind==="yearly") return dateChoices(env,s,d,"выбери месяц",MONTHS.map((label,i)=>({label,value:i+1})),"ryearmonth:",3);
   return dateChoices(env,s,d,"выбери год",Array.from({length:12},(_,i)=>({label:year+i,value:year+i})),"rdateyear:",3);
 }
-async function showTaskDetail(env,s,t,d,origin="all"){let st=taskState(t,s,d);let title=ui.formatTaskLabel(t,s,d);let body=title+(t.description?"\n\n"+t.description:"");let rows=[];if(origin==="all"){rows.push([{text:"✏️ название",callback_data:"taskeditname:"+t.id},{text:"✏️ описание",callback_data:"taskeditdescription:"+t.id}]);let actions=[];if(st!=="waiting")actions.push({text:st==="done"?"↶":"✓",callback_data:(origin==="home"?"tasktogglehome:":"tasktoggleall:")+t.id});actions.push({text:"🗑",callback_data:"taskdelete:"+t.id});rows.push(actions,[{text:"← ко всем задачам",callback_data:"all"}]);}else{if(st!=="waiting")rows.push([{text:st==="done"?"↶":"✓",callback_data:"tasktogglehome:"+t.id}]);rows.push([{text:"← к текущим задачам",callback_data:"home"}]);}await screen(env,s,body,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+async function showTaskDetail(env,s,t,d,origin="all"){let st=taskState(t,s,d);let title=ui.formatTaskLabel(t,s,d);let body=title+(t.description?"\n\n"+t.description:"");let rows=[];if(origin==="all"){rows.push([{text:"✏️ название",callback_data:"taskeditname:"+t.id},{text:"✏️ описание",callback_data:"taskeditdescription:"+t.id}]);let actions=[];if(st!=="waiting")actions.push({text:st==="done"?"↶":"✓",callback_data:(origin==="home"?"tasktogglehome:":"tasktoggleall:")+t.id});actions.push({text:"🗑",callback_data:"taskdelete:"+t.id});rows.push(actions,[{text:"←",callback_data:"all"}]);}else{if(st!=="waiting")rows.push([{text:st==="done"?"↶":"✓",callback_data:"tasktogglehome:"+t.id}]);rows.push([{text:"←",callback_data:"home"}]);}await screen(env,s,body,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
 async function finishNewTask(env,s,description,d){
   createTask(s,{text:s.pending_task_text,description,recurrence:s.pending_recurrence});
   s.pending_task_text=null;s.pending_recurrence=null;s.pending_action=null;
@@ -49,7 +48,7 @@ if(x.startsWith("task:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(!t)return
 if(x.startsWith("taskeditdescription:")){let id=+x.slice(20),t=s.tasks.find(t=>t.id===id);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});s.editing_task_id=id;s.pending_action="editdescription";return prompt(env,s,d,"напиши новое описание или отправь — чтобы удалить его","editdescription")}
 if(x.startsWith("taskeditname:")){let id=+x.slice(13),t=s.tasks.find(t=>t.id===id);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});s.editing_task_id=id;s.pending_action="editname";return prompt(env,s,d,"напиши новое название задачи","editname")}
 if(x.startsWith("tasktoggle:")){toggleTaskCompletion(s,+x.slice(11),d);return showAll(env,s,d,{tg,deleteMsg,save})}
-if(x.startsWith("taskdelete:")){let id=+x.slice(11),t=s.tasks.find(t=>t.id===id);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});await screen(env,s,"удалить задачу «"+t.text+"»?",{inline_keyboard:[[{text:"да, удалить",callback_data:"taskdelconfirm:"+id}],[{text:"← отмена",callback_data:"task:"+id}]]},{tg,deleteMsg,save});return save(env,s)}
+if(x.startsWith("taskdelete:")){let id=+x.slice(11),t=s.tasks.find(t=>t.id===id);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});await screen(env,s,"удалить задачу «"+t.text+"»?",{inline_keyboard:[[{text:"да, удалить",callback_data:"taskdelconfirm:"+id}],[{text:"←",callback_data:"task:"+id}]]},{tg,deleteMsg,save});return save(env,s)}
 if(x.startsWith("taskdelconfirm:")){let id=+x.slice(15);removeTask(s,id);return showAll(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("addtype:")){
   const type=x.slice(8);
@@ -115,7 +114,7 @@ if(x.startsWith("rdateday:")){
   await screen(env,s,"как часто повторять задачу?",{inline_keyboard:[
     [{text:"дни",callback_data:"periodunit:day"},{text:"недели",callback_data:"periodunit:week"}],
     [{text:"месяцы",callback_data:"periodunit:month"},{text:"годы",callback_data:"periodunit:year"}],
-    [{text:"← отмена",callback_data:"all"}]
+    [{text:"←",callback_data:"all"}]
   ]},{tg,deleteMsg,save});
   return save(env,s);
 }
@@ -126,7 +125,7 @@ if(x.startsWith("periodunit:")){
   s.pending_action="recurrence_value";
   return prompt(env,s,d,"сколько "+({day:"дней",week:"недель",month:"месяцев",year:"лет"}[unit])+"? напиши целое число","recurrence_value");
 }
-if(x==="remove"){s.return_view="all";s.pending_action="remove";let rows=s.tasks.map(t=>[{text:t.text,callback_data:"del:"+t.id}]);rows.push([{text:"← настройки",callback_data:"settings"}]);await screen(env,s,"выбери задачу для удаления",{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+if(x==="remove"){s.return_view="all";s.pending_action="remove";let rows=s.tasks.map(t=>[{text:t.text,callback_data:"del:"+t.id}]);rows.push([{text:"←",callback_data:"settings"}]);await screen(env,s,"выбери задачу для удаления",{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
 if(x.startsWith("del:")){removeTask(s,+x.slice(4));s.pending_action=null;return showAll(env,s,d,{tg,deleteMsg,save})}
 if(x==="setinterval"){s.return_view="settings";return prompt(env,s,d,"напиши интервал в формате чч:мм","setinterval")}
 if(x==="sethours"){s.return_view="settings";return prompt(env,s,d,"напиши время уведомлений в формате чч:мм-чч:мм","sethours")}
@@ -151,7 +150,7 @@ if(s.pending_action==="recurrence_text"){
   s.pending_action="recurrence_description";
   await screen(env,s,"напиши описание задачи",{inline_keyboard:[
     [{text:"🚫",callback_data:"recurrence_description_empty"}],
-    [{text:"← отмена",callback_data:"all"}]
+    [{text:"←",callback_data:"all"}]
   ]},{tg,deleteMsg,save});
   return save(env,s);
 }

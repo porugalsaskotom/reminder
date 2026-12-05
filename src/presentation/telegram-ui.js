@@ -26,14 +26,26 @@ function recurrenceLabel(recurrence) {
   return "каждые " + value + " " + forms[recurrence.unit];
 }
 
+function taskScheduleLabel(recurrence) {
+  if (recurrence.type !== "periodic") return "";
+  const [year, month, day] = recurrence.start_date.split("-").map(Number);
+  if (recurrence.category === "daily") return "";
+  if (recurrence.category === "monthly") {
+    return (recurrence.anchor_day ?? day) + "-е: ";
+  }
+  if (recurrence.category === "yearly") {
+    const anchorMonth = recurrence.anchor_month ?? month;
+    const anchorDay = recurrence.anchor_day ?? day;
+    return String(anchorMonth).padStart(2, "0") + "." +
+      String(anchorDay).padStart(2, "0") + ": ";
+  }
+  return recurrenceLabel(recurrence) + ": ";
+}
+
 export function formatTaskLabel(task, state, date) {
   const status = taskState(task, state, date);
   const mark = status === "done" ? "✓ " : status === "waiting" ? "◷ " : "";
-  const recurrence = taskRecurrence(task);
-  const prefix = recurrence.type === "periodic"
-    ? recurrenceLabel(recurrence) + ": "
-    : "";
-  return mark + prefix + task.text;
+  return mark + taskScheduleLabel(taskRecurrence(task)) + task.text;
 }
 
 function estimate(s, d) {
@@ -70,7 +82,7 @@ function settingsKb(s) {
     [{ text: "интервал", callback_data: "setinterval" }, { text: "время", callback_data: "sethours" }],
     [{ text: "начало периода", callback_data: "setreset" }, { text: "часовой пояс", callback_data: "settimezone" }],
     [{ text: s.enabled ? "пауза" : "возобновить", callback_data: s.enabled ? "pause" : "resume" }],
-    [{ text: "← к задачам", callback_data: "home" }]
+    [{ text: "←", callback_data: "home" }]
   ] };
 }
 
@@ -132,7 +144,7 @@ async function showSections(env, s, d, all = false, deps) {
     const addRows = getRecurrenceTypes()
       .filter(item => item.ui?.addLabel && item.ui?.creation)
       .map(item => [{ text: "➕ " + item.ui.addLabel, callback_data: "addtype:" + item.category }]);
-    addRows.push([{ text: "← к задачам", callback_data: "home" }]);
+    addRows.push([{ text: "←", callback_data: "home" }]);
     const message = await deps.tg(env, "sendMessage", {
       chat_id: env.CHAT_ID, text: "добавить", reply_markup: { inline_keyboard: addRows }
     });

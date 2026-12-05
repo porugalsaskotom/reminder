@@ -1,3 +1,9 @@
+## 2026-12-05 - compact recurrence labels and back navigation
+
+- Made the back arrow icon-only throughout navigation and prompts without changing callback destinations
+- Removed redundant recurrence wording from task labels inside category sections
+- Daily tasks show no recurrence prefix; monthly tasks show the day number; yearly tasks show month.day; flexible tasks retain interval wording
+
 # Changelog
 
 ## 2026-12-05 - remove runtime state migration

@@ -30,7 +30,7 @@ The UTC offset is a manually configured fixed offset and does not automatically 
 
 ## Periodic tasks
 
-All tasks use one recurrence engine and one recurrence structure. The interface keeps four categories: daily, monthly, yearly, and flexible intervals ("ежекогдашние").
+All tasks use one recurrence engine and one recurrence structure. The interface keeps four categories: daily, monthly, yearly, and flexible intervals ("ежекогдашние"). In category lists, daily tasks have no recurrence prefix, monthly tasks show their day number, yearly tasks show month and day as `MM.DD`, and flexible tasks retain interval wording.
 
 ```js
 {
