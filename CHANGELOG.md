@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 - remove runtime state migration
+
+- Deleted the schema v5-to-v6 normalizer and its module
+- Simplified state loading to read canonical records and merge configuration defaults only
+- Removed the unused schema version marker from the default state
+- Updated architecture and development documentation to state that runtime migration is not supported
+
 ## 2026-12-05 - canonical recurrence cleanup
 
 - Removed runtime conversion of the retired separate daily/monthly/yearly recurrence formats and legacy `period`/`schedule` task shapes
