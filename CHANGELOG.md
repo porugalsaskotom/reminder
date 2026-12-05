@@ -1,3 +1,10 @@
+## 2026-12-05 - direct-to-main development workflow
+
+- Standardized ordinary changes to be committed directly to `main`, without feature branches or pull requests
+- Required a complete diff review against the current `main` before writing changes to GitHub
+- Kept focused commits as history and rollback points; force-pushing and history rewrites are prohibited
+- Required verification of the Cloudflare build and deployed Worker after each commit
+
 ## 2026-12-05 - minimal recurrence labels
 
 - Monthly tasks show only the day number (for example, `15:`) without an ordinal suffix
