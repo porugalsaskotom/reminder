@@ -6,24 +6,20 @@ import { isWithinTimeWindow as active, formatTime as fmt, formatDuration as it }
 function recurrenceLabel(recurrence) {
   const value = recurrence.value;
   const forms = {
-    day: value % 10 === 1 && value % 100 !== 11 ? "день" :
-      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "дня" : "дней",
-    week: value % 10 === 1 && value % 100 !== 11 ? "неделю" :
-      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "недели" : "недель",
-    month: value % 10 === 1 && value % 100 !== 11 ? "месяц" :
-      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "месяца" : "месяцев",
-    year: value % 10 === 1 && value % 100 !== 11 ? "год" :
-      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "года" : "лет"
+    day: value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "дня" : "дней",
+    week: value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "недели" : "недель",
+    month: value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "месяца" : "месяцев",
+    year: value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "года" : "лет"
   };
   if (value === 1) {
     return {
-      day: "каждый день",
-      week: "каждую неделю",
-      month: "каждый месяц",
-      year: "каждый год"
+      day: "раз в день",
+      week: "раз в неделю",
+      month: "раз в месяц",
+      year: "раз в год"
     }[recurrence.unit];
   }
-  return "каждые " + value + " " + forms[recurrence.unit];
+  return "раз в " + value + " " + forms[recurrence.unit];
 }
 
 function taskScheduleLabel(recurrence) {
@@ -31,7 +27,7 @@ function taskScheduleLabel(recurrence) {
   const [year, month, day] = recurrence.start_date.split("-").map(Number);
   if (recurrence.category === "daily") return "";
   if (recurrence.category === "monthly") {
-    return (recurrence.anchor_day ?? day) + "-е: ";
+    return (recurrence.anchor_day ?? day) + ": ";
   }
   if (recurrence.category === "yearly") {
     const anchorMonth = recurrence.anchor_month ?? month;
