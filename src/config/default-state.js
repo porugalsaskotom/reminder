@@ -13,6 +13,5 @@ export const DEFAULT_STATE = {
   screen_message_id: null,
   list_message_ids: {},
   settings_message_id: null,
-  all_tasks_message_id: null,
-  schema_version: 6
+  all_tasks_message_id: null
 };
