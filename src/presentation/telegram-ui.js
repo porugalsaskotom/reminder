@@ -17,13 +17,13 @@ function recurrenceLabel(recurrence) {
   };
   if (value === 1) {
     return {
-      day: "каждый день",
-      week: "каждую неделю",
-      month: "каждый месяц",
-      year: "каждый год"
+      day: "раз в день",
+      week: "раз в неделю",
+      month: "раз в месяц",
+      year: "раз в год"
     }[recurrence.unit];
   }
-  return "каждые " + value + " " + forms[recurrence.unit];
+  return "раз в " + value + " " + forms[recurrence.unit];
 }
 
 function taskScheduleLabel(recurrence) {
@@ -31,7 +31,7 @@ function taskScheduleLabel(recurrence) {
   const [year, month, day] = recurrence.start_date.split("-").map(Number);
   if (recurrence.category === "daily") return "";
   if (recurrence.category === "monthly") {
-    return (recurrence.anchor_day ?? day) + "-е: ";
+    return (recurrence.anchor_day ?? day) + ": ";
   }
   if (recurrence.category === "yearly") {
     const anchorMonth = recurrence.anchor_month ?? month;
