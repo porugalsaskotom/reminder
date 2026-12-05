@@ -76,7 +76,7 @@ Do not reintroduce separate daily/monthly/yearly calculation strategies or a dyn
 
 - Read the production-infrastructure section of `docs/ARCHITECTURE.md` and deployment/verification rules in `docs/DEVELOPMENT.md`
 - Inspect `wrangler.toml`, `src/worker.js`, and the relevant integration module
-- Do not expose secrets, alter production resources, or deploy unless explicitly requested
+- Do not expose secrets or alter production resources without explicit authorization
 - Verify build/deployment status before making claims about production behavior
 
 ## Project context
@@ -91,7 +91,10 @@ This repository contains a Telegram bot for recurring tasks and reminders, deplo
 - Preserve existing behavior and the canonical periodic task data. Retired recurrence formats and runtime migration paths are intentionally unsupported.
 - Never delete or recreate production D1 resources or records without explicit authorization and a verified recovery plan
 - Never expose or commit secrets
-- Do not deploy or make externally visible production changes unless explicitly requested
+- Work directly on `main` for ordinary changes: do not create feature branches or pull requests
+- Review the complete proposed diff against the current `main` before writing changes to GitHub; fix unintended changes before committing
+- Commit reviewed changes directly to `main` with a clear, focused message; never force-push or rewrite history
+- Run available checks and verify the Cloudflare build and deployed Worker after each commit
 - Report only checks and deployments that were actually performed and observed
 
 ## Completion
@@ -99,4 +102,4 @@ This repository contains a Telegram bot for recurring tasks and reminders, deplo
 - Review the final diff and relevant callers/consumers
 - Run available syntax/build checks where practical; automated tests are currently not being written or maintained
 - Update the relevant documentation and `CHANGELOG.md`
-- Report changed files, checks actually performed, and remaining limitations
+- Report changed files, commit, checks actually performed, deployment status, and remaining limitations
