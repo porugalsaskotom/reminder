@@ -31,7 +31,7 @@ function taskScheduleLabel(recurrence) {
   const [year, month, day] = recurrence.start_date.split("-").map(Number);
   if (recurrence.category === "daily") return "";
   if (recurrence.category === "monthly") {
-    return (recurrence.anchor_day ?? day) + ": ";
+    return String(recurrence.anchor_day ?? day).padStart(2, "0") + ": ";
   }
   if (recurrence.category === "yearly") {
     const anchorMonth = recurrence.anchor_month ?? month;

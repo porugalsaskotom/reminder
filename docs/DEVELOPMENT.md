@@ -46,7 +46,7 @@ Task status markers and recurrence labels are separate:
 | `waiting` | `◷` |
 | `done` | `✓` |
 
-The same `formatTaskLabel()` function must be used in task lists and detail screens. In category lists, daily tasks have no recurrence prefix, monthly tasks show only the day number, yearly tasks show `MM.DD`, and flexible intervals use `раз в N ...` wording (for example, `раз в 2 дня`, `раз в 12 недель`, `раз в 4 года`). Check all three states after changes.
+The same `formatTaskLabel()` function must be used in task lists and detail screens. In category lists, daily tasks have no recurrence prefix, monthly tasks show the zero-padded day as `DD`, yearly tasks show zero-padded month and day as `MM.DD`, and flexible intervals use `раз в N ...` wording (for example, `раз в 2 дня`, `раз в 12 недель`, `раз в 4 года`). Check all three states after changes.
 
 ## Verification policy
 

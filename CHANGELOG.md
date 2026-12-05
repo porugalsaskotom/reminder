@@ -1,3 +1,9 @@
+## 2026-12-05 - zero-padded monthly and yearly task labels
+
+- Monthly task labels now show the day with two digits, for example `02:` and `08:`
+- Yearly task labels show both month and day with two digits, for example `05.08:`
+- Changed presentation and documentation only; recurrence schedules and stored task data remain unchanged
+
 ## 2026-12-05 - direct-to-main development workflow
 
 - Standardized ordinary changes to be committed directly to `main`, without feature branches or pull requests
