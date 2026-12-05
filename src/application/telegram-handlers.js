@@ -6,7 +6,7 @@ import {
 
 export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   const { screen, showHome, showSettings, showAll } = ui;
-function intervalArg(x){let m=/^(\\d{2}):(\\d{2})$/.exec(x);if(!m)return null;let h=+m[1],n=+m[2],v=h*60+n;return h<=24&&n<60&&v>=1&&v<=1440&&(h<24||n===0)?v:null}
+function intervalArg(x){let m=/^(\d{2}):(\d{2})$/.exec(x);if(!m)return null;let h=+m[1],n=+m[2],v=h*60+n;return h<=24&&n<60&&v>=1&&v<=1440&&(h<24||n===0)?v:null}
 async function prompt(env,s,d,text,action){s.pending_action=action;let cancel=action==="editdescription"&&s.editing_task_id?"task:"+s.editing_task_id:action.startsWith("recurrence_")?"all":"settings";await screen(env,s,text,{inline_keyboard:[[{text:"←",callback_data:cancel}]]},{tg,deleteMsg,save});await save(env,s)}
 async function dateChoices(env,s,d,title,values,prefix,columns=3){
   const rows=[];
@@ -25,7 +25,7 @@ async function chooseDateUnit(env,s,d,kind){
   if(kind==="yearly") return dateChoices(env,s,d,"выбери месяц",MONTHS.map((label,i)=>({label,value:i+1})),"ryearmonth:",3);
   return dateChoices(env,s,d,"выбери год",Array.from({length:12},(_,i)=>({label:year+i,value:year+i})),"rdateyear:",3);
 }
-async function showTaskDetail(env,s,t,d,origin="all"){let st=taskState(t,s,d);let title=ui.formatTaskLabel(t,s,d);let body=title+(t.description?"\\n\\n"+t.description:"");let rows=[];if(origin==="all"){rows.push([{text:"✏️ название",callback_data:"taskeditname:"+t.id},{text:"✏️ описание",callback_data:"taskeditdescription:"+t.id}]);let actions=[];if(st!=="waiting")actions.push({text:st==="done"?"↶":"✓",callback_data:(origin==="home"?"tasktogglehome:":"tasktoggleall:")+t.id});actions.push({text:"🗑",callback_data:"taskdelete:"+t.id});rows.push(actions,[{text:"←",callback_data:"all"}]);}else{if(st!=="waiting")rows.push([{text:st==="done"?"↶":"✓",callback_data:"tasktogglehome:"+t.id}]);rows.push([{text:"←",callback_data:"home"}]);}await screen(env,s,body,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+async function showTaskDetail(env,s,t,d,origin="all"){let st=taskState(t,s,d);let title=ui.formatTaskLabel(t,s,d);let body=title+(t.description?"\n\n"+t.description:"");let rows=[];if(origin==="all"){rows.push([{text:"✏️ название",callback_data:"taskeditname:"+t.id},{text:"✏️ описание",callback_data:"taskeditdescription:"+t.id}]);let actions=[];if(st!=="waiting")actions.push({text:st==="done"?"↶":"✓",callback_data:(origin==="home"?"tasktogglehome:":"tasktoggleall:")+t.id});actions.push({text:"🗑",callback_data:"taskdelete:"+t.id});rows.push(actions,[{text:"←",callback_data:"all"}]);}else{if(st!=="waiting")rows.push([{text:st==="done"?"↶":"✓",callback_data:"tasktogglehome:"+t.id}]);rows.push([{text:"←",callback_data:"home"}]);}await screen(env,s,body,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
 async function finishNewTask(env,s,description,d){
   createTask(s,{text:s.pending_task_text,description,recurrence:s.pending_recurrence});
   s.pending_task_text=null;s.pending_recurrence=null;s.pending_action=null;
@@ -132,13 +132,13 @@ if(x==="sethours"){s.return_view="settings";return prompt(env,s,d,"напиши 
 if(x==="setreset"){s.return_view="settings";return prompt(env,s,d,"напиши время начала периода в формате чч:мм","setreset")}
 if(x==="settimezone"){s.return_view="settings";return prompt(env,s,d,"напиши смещение utc в формате +чч:мм или -чч:мм","settimezone")}
 if(x==="pause")s.enabled=false;if(x==="resume")s.enabled=true;return showSettings(env,s,d,{tg,deleteMsg,save})}
-async function message(env,s,m,d){await deleteMsg(env,m.message_id);let text=(m.text||"").trim();if(!text)return;let command=text.split(/\\s+/)[0].split("@")[0].toLowerCase();if(command==="/current_tasks")return showHome(env,s,d,{tg,deleteMsg,save});if(command==="/settings")return showSettings(env,s,d,{tg,deleteMsg,save});if(command==="/all_tasks")return showAll(env,s,d,{tg,deleteMsg,save});if(command==="/start"||command==="/home")return showHome(env,s,d,{tg,deleteMsg,save});
+async function message(env,s,m,d){await deleteMsg(env,m.message_id);let text=(m.text||"").trim();if(!text)return;let command=text.split(/\s+/)[0].split("@")[0].toLowerCase();if(command==="/current_tasks")return showHome(env,s,d,{tg,deleteMsg,save});if(command==="/settings")return showSettings(env,s,d,{tg,deleteMsg,save});if(command==="/all_tasks")return showAll(env,s,d,{tg,deleteMsg,save});if(command==="/start"||command==="/home")return showHome(env,s,d,{tg,deleteMsg,save});
 if(s.pending_action==="editname"){if(text.length>180)return prompt(env,s,d,"название слишком длинное, попробуй короче","editname");let t=s.tasks.find(t=>t.id===s.editing_task_id);if(!t){s.pending_action=null;s.editing_task_id=null;return showAll(env,s,d,{tg,deleteMsg,save})}renameTask(s,s.editing_task_id,text);s.pending_action=null;s.editing_task_id=null;return showTaskDetail(env,s,t,d)}
 if(s.pending_action==="editdescription"){let description=["—","-","пропустить"].includes(text.toLowerCase())?"":text;if(description.length>1000)return prompt(env,s,d,"описание слишком длинное, попробуй короче","editdescription");let t=updateTaskDescription(s,s.editing_task_id,description);s.pending_action=null;s.editing_task_id=null;if(!t)return showAll(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d,"all")}
 if(["recurrence_start_date","recurrence_month_day","recurrence_year_date"].includes(s.pending_action))return save(env,s);
 if(s.pending_action==="recurrence_value"){
   const value=Number(text);
-  if(!/^\\d+$/.test(text)||!Number.isSafeInteger(value)||value<1||value>100000)
+  if(!/^\d+$/.test(text)||!Number.isSafeInteger(value)||value<1||value>100000)
     return prompt(env,s,d,"введи целое число от 1 до 100000","recurrence_value");
   s.pending_recurrence={...s.pending_recurrence,value};
   s.pending_action="recurrence_text";
@@ -160,7 +160,7 @@ if(s.pending_action==="recurrence_description"){
 }
 if(s.pending_action==="settimezone"){if(parseUtcOffset(text)===null)return prompt(env,s,d,"неверный формат. используй +чч:мм или -чч:мм (от -12:00 до +14:00)","settimezone");s.utc_offset=text}
 else if(s.pending_action==="setinterval"){let v=intervalArg(text);if(!v)return prompt(env,s,d,"формат интервала: чч:мм","setinterval");s.interval=v}
-else if(s.pending_action==="sethours"){let a=/^(\\d{2}:\\d{2})-(\\d{2}:\\d{2})$/.exec(text);if(!a||clock(a[1])===null||clock(a[2])===null)return prompt(env,s,d,"формат времени: чч:мм-чч:мм","sethours");s.start=a[1];s.end=a[2]}
+else if(s.pending_action==="sethours"){let a=/^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(text);if(!a||clock(a[1])===null||clock(a[2])===null)return prompt(env,s,d,"формат времени: чч:мм-чч:мм","sethours");s.start=a[1];s.end=a[2]}
 else if(s.pending_action==="setreset"){if(clock(text)===null)return prompt(env,s,d,"неверный формат. используй чч:мм","setreset");s.reset_at=text;s.current_day=key(d,s.reset_at,s.utc_offset)}
 s.pending_action=null;let back=s.return_view==="all"?showAll:showSettings;s.return_view=null;return back(env,s,d,{tg,deleteMsg,save})}
 
