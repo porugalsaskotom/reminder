@@ -7,7 +7,7 @@
 - Preserve decisions already made and avoid reopening settled questions without a concrete reason
 - Distinguish confirmed facts from assumptions
 - Ask only when essential information is missing or a decision materially affects the result
-- Obtain confirmation before destructive, costly, or externally visible actions unless already explicitly authorized
+- Obtain confirmation before destructive or costly actions unless already explicitly authorized
 
 ## Development workflow
 
@@ -20,7 +20,20 @@
 7. Keep presentation responsible for UI and input/output, not domain rules
 8. Keep application workflows in use cases and handlers, not in the Worker entry point
 9. Update documentation when setup, structure, configuration, behavior, or workflow changes
-10. Inspect the final diff and run relevant checks where practical
+10. Inspect the complete diff before committing any change to GitHub
+
+## Direct-to-main workflow
+
+- Work directly on the repository's `main` branch
+- Do not create feature branches or pull requests for ordinary project changes
+- Do not use PR-based review or merge as an intermediate step
+- Before writing changes to GitHub, inspect the complete proposed diff against the current `main` version
+- Review the diff for correctness, scope, accidental changes, and consistency with project conventions
+- If the diff contains an unintended change, correct it before committing
+- Commit reviewed changes directly to `main` with a clear, focused commit message
+- Keep commits as the change history and rollback points; direct-to-main does not mean skipping commits
+- If `main` has advanced since it was inspected, refresh the affected files and re-review the diff before writing
+- Do not force-push or rewrite published history
 
 ## Architecture and data safety
 
@@ -40,9 +53,10 @@
 - Automated tests are not currently being written or maintained
 - Check boundary dates, invalid input, and legacy data through focused review and safe runtime checks where relevant
 - Run available syntax checks and builds; state clearly what was not checked
-- Check Cloudflare build status and deployed Worker version before any production verification
-- Do not deploy, publish, or push changes unless requested or explicitly established for the task
-- At completion, summarize changed files, checks performed, and remaining limitations
+- After a direct commit to `main`, check the Cloudflare Workers build and deployed Worker version
+- Treat Cloudflare deployment as automatic through the connected GitHub integration; do not claim it succeeded until the build and deployment are observed
+- Do not make additional production changes beyond the reviewed commit unless requested
+- At completion, summarize changed files, commit, checks performed, deployment status, and remaining limitations
 
 ## Project-specific references
 
