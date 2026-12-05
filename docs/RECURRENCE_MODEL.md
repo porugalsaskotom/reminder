@@ -34,7 +34,7 @@ Every task stores:
 - Months and years are calendar intervals, not approximations in days.
 - The recurrence anchor does not move when a task is completed late or early.
 
-The task description is optional. Newly created tasks may store an empty string when the user selects the `🚫` button; existing migrated tasks with no description also remain empty. Migration must not invent content.
+The task description is optional. Newly created tasks may store an empty string when the user selects the `🚫` button; tasks without a description use an empty string.
 
 ## Calendar and time semantics
 
@@ -77,21 +77,9 @@ For day/week intervals, the relevant occurrence is the latest scheduled date not
 
 Completing a task records the completion timestamp. It does not change `start_date`, `unit`, or `value`. Returning a completed task clears the completion timestamp, as in the current behavior. Completion in an older occurrence does not mark a newer occurrence done.
 
-## Migration from the existing model
+## Stored data
 
-The original migration ran in application code while loading `state_json`. It did not drop or recreate the D1 table. That conversion from separate legacy recurrence types has already been completed in production and is no longer supported by the runtime migration code.
-
-Mappings:
-
-- Daily `{ type: "daily" }` or legacy `period: "daily"` -> periodic, `unit: "day", value: 1`.
-- Monthly `{ type: "monthly", day }` or legacy `period: "monthly", schedule.day` -> periodic, `unit: "month", value: 1`.
-- Yearly `{ type: "yearly", month, day }` -> periodic, `unit: "year", value: 1`.
-
-For migrated calendar-pattern tasks, the original recurrence pattern must be preserved. Because the old model did not record the task's creation date, migration uses a stable leap-year anchor (year 2000) to encode month/day patterns without changing their recurrence. Daily tasks use a stable daily anchor. The engine must calculate the next occurrence from this anchor and preserve the old task's current due/waiting/done behavior.
-
-The remaining runtime normalizer handles schema v5 records that already use `type: "periodic"`: it infers a missing presentation category, fills missing descriptions with an empty string, removes obsolete top-level `period` and `schedule` properties, and sets `schema_version: 6`. It is idempotent and runs before normal request processing. Non-periodic legacy records are rejected explicitly rather than silently converted. The original mappings above are historical documentation, not supported runtime inputs.
-
-Before deployment, preserve a copy of the existing D1 state. Verify task count, IDs, names, descriptions, completion timestamps, and recurrence patterns before and after migration. No D1 table/schema change is required.
+Production records already use the canonical periodic structure. Runtime code does not support legacy recurrence formats and does not perform migrations.
 
 ## User creation flow
 
