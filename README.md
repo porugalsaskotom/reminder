@@ -23,7 +23,6 @@ The UTC offset is a manually configured fixed offset and does not automatically 
 - `src/application/` - Telegram command, callback, and user-flow handling
 - `src/config/` - Initial state and configuration
 - `src/domain/recurrence-engine.js` - Shared periodic calendar arithmetic and task-state calculation
-- `src/domain/recurrence-migration.js` - Idempotent schema v5-to-v6 normalization for already-periodic task records
 - `src/domain/recurrence.js` - Fixed category presets and shared periodic task operations
 - `src/presentation/` - Screen text, keyboards, and task presentation
 - `src/infrastructure/` - D1 and Telegram API integrations
@@ -47,11 +46,11 @@ Supported units are `day`, `week`, `month`, and `year`. Weeks are exact seven-da
 
 A task becomes due at the configured period-start time on its scheduled local calendar date. The date is interpreted using the configured fixed UTC offset. Monthly and yearly intervals of one preserve the previous behavior of waiting until the scheduled date in the current month or year. Dates such as the 31st clamp to the final day of shorter months; February 29 is observed on February 28 in non-leap years and returns to February 29 in leap years.
 
-Daily tasks start on the current effective date automatically. Monthly tasks use buttons to select a day (1-31). Yearly tasks use month buttons followed by valid day buttons. «Ежекогдашние» tasks use year, month, and day buttons in that order; the year selector offers 12 years beginning with the current effective year. Dates are never requested as formatted text when they can be selected. The bot calculates the nearest upcoming occurrence for monthly and yearly schedules. Monthly and yearly schedule anchors retain the requested day even when the first occurrence is clamped to a shorter month or a non-leap year. All categories use the same calendar engine. New task creation asks for a task name and then offers an optional description. The `🚫` button leaves the description empty. See [interface conventions](docs/INTERFACE_CONVENTIONS.md) for the shared meaning of this symbol. Existing tasks migrated without a description receive an empty description rather than invented text.
+Daily tasks start on the current effective date automatically. Monthly tasks use buttons to select a day (1-31). Yearly tasks use month buttons followed by valid day buttons. «Ежекогдашние» tasks use year, month, and day buttons in that order; the year selector offers 12 years beginning with the current effective year. Dates are never requested as formatted text when they can be selected. The bot calculates the nearest upcoming occurrence for monthly and yearly schedules. Monthly and yearly schedule anchors retain the requested day even when the first occurrence is clamped to a shorter month or a non-leap year. All categories use the same calendar engine. New task creation asks for a task name and then offers an optional description. The `🚫` button leaves the description empty. See [interface conventions](docs/INTERFACE_CONVENTIONS.md) for the shared meaning of this symbol. Tasks without a description use an empty string.
 
-## Stored state migration
+## Stored state
 
-The state loader keeps stored task records on schema version 6. It can normalize schema v5 periodic records by adding their category, filling missing descriptions with an empty string, and removing obsolete `period`/`schedule` properties. The old separate daily/monthly/yearly recurrence formats are no longer supported; an unexpected non-periodic record fails explicitly instead of being silently converted. The migration is idempotent and does not alter the D1 table schema. Preserve a backup of `state_json` before deploying a version that changes stored-state normalization.
+The D1 `state_json` record already contains the canonical periodic task model. The Worker loads that state and applies configuration defaults; it does not convert old task formats or run schema migrations.
 
 ## Deployment
 
