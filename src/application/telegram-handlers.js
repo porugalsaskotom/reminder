@@ -38,6 +38,7 @@ if(x==="recurrence_description_empty"){
   return finishNewTask(env,s,"",d);
 }
 if(x==="home")return showHome(env,s,d,{tg,deleteMsg,save});
+if(x==="pause_until_tomorrow"){s.paused_day=key(d,s.reset_at,s.utc_offset);s.last_reminder_at=null;return showSettings(env,s,d,{tg,deleteMsg,save})}
 if(x==="settings"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_date_year","recurrence_date_month","recurrence_date_day","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_year_month=null;s.pending_date_year=null;s.pending_date_month=null;s.editing_task_id=null;}return showSettings(env,s,d,{tg,deleteMsg,save});}
 if(x==="all"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_date_year=null;s.pending_date_month=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("done:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
