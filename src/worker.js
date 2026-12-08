@@ -33,7 +33,6 @@ export default {
     if (currentState.current_day !== today) {
       currentState.current_day = today;
       currentState.last_reminder_at = null;
-      await showHome(env, currentState, date, { tg, deleteMsg, save });
     }
     if (update.callback_query) {
       await handlers.callback(env, currentState, update.callback_query, date);
@@ -51,7 +50,6 @@ export default {
     if (currentState.current_day !== today) {
       currentState.current_day = today;
       currentState.last_reminder_at = null;
-      await showHome(env, currentState, date, { tg, deleteMsg, save });
     }
     await remind(env, currentState, date);
     await save(env, currentState);
