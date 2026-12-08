@@ -1,7 +1,7 @@
 import {
   taskRecurrence, taskState, taskDueAt, pendingTasks as pending, getRecurrenceTypes
 } from "../domain/recurrence.js";
-import { isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
+import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 
 function recurrenceLabel(recurrence) {
   const value = recurrence.value;
@@ -51,6 +51,7 @@ export function formatTaskLabel(task, state, date) {
 function estimate(s, d) {
   if (!pending(s, d).length) return "нет";
   if (!s.enabled) return "пауза";
+  if (s.paused_day === key(d, s.reset_at, s.utc_offset)) return "пауза до завтра";
   let due = s.last_reminder_at
     ? new Date(s.last_reminder_at).getTime() + s.interval * 60000
     : d.getTime();
@@ -81,6 +82,7 @@ function settingsKb(s) {
   return { inline_keyboard: [
     [{ text: "интервал", callback_data: "setinterval" }, { text: "время", callback_data: "sethours" }],
     [{ text: "начало периода", callback_data: "setreset" }, { text: "часовой пояс", callback_data: "settimezone" }],
+    [{ text: "пауза до завтра", callback_data: "pause_until_tomorrow" }],
     [{ text: s.enabled ? "пауза" : "возобновить", callback_data: s.enabled ? "pause" : "resume" }],
     [{ text: "←", callback_data: "home" }]
   ] };
