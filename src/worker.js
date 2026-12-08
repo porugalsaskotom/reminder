@@ -51,6 +51,7 @@ export default {
     if (currentState.current_day !== today) {
       currentState.current_day = today;
       currentState.last_reminder_at = null;
+      currentState.paused_day = null;
     }
     await remind(env, currentState, date);
     await save(env, currentState);
