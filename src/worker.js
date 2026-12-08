@@ -9,7 +9,7 @@ const { showHome } = telegramUI;
 const handlers = createTelegramHandlers({ tg, deleteMsg, save, ui: telegramUI });
 
 async function remind(env, s, d) {
-  if (!s.enabled || !pending(s, d).length || !active(d, s.start, s.end, s.utc_offset)) return;
+  if (!s.enabled || s.paused_day === key(d, s.reset_at, s.utc_offset) || !pending(s, d).length || !active(d, s.start, s.end, s.utc_offset)) return;
   const due = !s.last_reminder_at ||
     d.getTime() - new Date(s.last_reminder_at).getTime() >= s.interval * 60000;
   if (!due) return;
@@ -33,6 +33,7 @@ export default {
     if (currentState.current_day !== today) {
       currentState.current_day = today;
       currentState.last_reminder_at = null;
+      currentState.paused_day = null;
     }
     if (update.callback_query) {
       await handlers.callback(env, currentState, update.callback_query, date);
