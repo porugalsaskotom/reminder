@@ -82,9 +82,7 @@ function settingsKb(s) {
   return { inline_keyboard: [
     [{ text: "интервал", callback_data: "setinterval" }, { text: "время", callback_data: "sethours" }],
     [{ text: "начало периода", callback_data: "setreset" }, { text: "часовой пояс", callback_data: "settimezone" }],
-    [{ text: "пауза", callback_data: "pause" }],
-    [{ text: "пауза до конца дня", callback_data: "pause_until_tomorrow" }],
-    [{ text: "возобновить", callback_data: "resume" }],
+    [{ text: "Ⅱ", callback_data: "pause" }, { text: "▶", callback_data: "resume" }],
     [{ text: "←", callback_data: "home" }]
   ] };
 }
