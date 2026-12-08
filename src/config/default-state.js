@@ -9,6 +9,7 @@ export const DEFAULT_STATE = {
   current_day: null,
   last_reminder_at: null,
   enabled: true,
+  paused_day: null,
   pending_action: null,
   screen_message_id: null,
   list_message_ids: {},
