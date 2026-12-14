@@ -40,6 +40,10 @@ Periodic tasks use `recurrence: { type: "periodic", start_date, unit, value }`. 
 
 New task creation is category-specific and date selection is button-based: daily starts on the current effective date; monthly selects a day (1-31); yearly selects month then day; «ежекогдашние» selects year (current effective year through +11), then month, then a valid day, followed by unit and interval. Never ask users to type a formatted date when the date can be selected from buttons. Monthly/yearly schedules preserve their requested anchor day separately from a potentially clamped first start date. Every new task requires a name. Its description is optional: show an icon-only `🚫` button at the description prompt, and treat its callback as an instruction to leave that field empty. Apply the same symbol consistently to other optional fields. See [INTERFACE_CONVENTIONS.md](INTERFACE_CONVENTIONS.md).
 
+## Telegram task navigation
+
+Keep the command menu split into current tasks, one command for each task category, and settings. Use the snake_case command names `one_off_tasks`, `daily_tasks`, `monthly_tasks`, `yearly_tasks`, and `irregular_tasks`. Each category view must filter strictly to its own type, display the list under «задачи», and place a separate «добавить» message with one plus button below it. Do not reintroduce the combined all-tasks screen or `/all_tasks` command.
+
 ## Task display rules
 
 Task status markers and recurrence labels are separate:
