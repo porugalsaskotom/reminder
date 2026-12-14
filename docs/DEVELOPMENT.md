@@ -12,7 +12,11 @@ Preserve working behavior and make internal changes in small, verifiable steps. 
 4. Never commit tokens or secrets to GitHub.
 5. Do not change the `*/15 * * * *` Cron schedule or webhook URL without a concrete need.
 6. Do not combine unrelated interface and infrastructure changes.
-7. Keep recurrence rules out of webhook handlers and `worker.js`. One-off completion state is handled in the domain/use-case layers and never resets on the period boundary.
+7. Keep recurrence rules out of webhook handlers and `worker.js`. Ежеразовое выполнение state is handled in the domain/use-case layers and never resets on the period boundary.
+
+## Naming convention
+
+All user-facing task category names must begin with `еж`. This is an intentional project-wide joke, not a technical naming requirement: use names such as `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `ежеразовые`. Apply the rule to every new category. Keep internal identifiers and stored values such as `type: "once"` unchanged unless a separate migration is explicitly planned.
 
 ## Module boundaries
 
@@ -25,7 +29,7 @@ Preserve working behavior and make internal changes in small, verifiable steps. 
 
 ## Periodic recurrence contract
 
-Periodic tasks use `recurrence: { type: "periodic", start_date, unit, value }`. One-off tasks use `type: "once"`, `created_at`, and nullable `completed_at`, with no recurrence field.
+Periodic tasks use `recurrence: { type: "periodic", start_date, unit, value }`. ежеразовые задачи use `type: "once"`, `created_at`, and nullable `completed_at`, with no recurrence field.
 
 - `start_date` is immutable and anchors every occurrence.
 - `unit` is `day`, `week`, `month`, or `year`.
