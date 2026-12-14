@@ -22,3 +22,8 @@ Do not add recurrence rules to Telegram handlers, presentation, storage, or `wor
 - Validate interval values and dates before saving.
 - Keep persisted task records in the canonical periodic format. Do not add runtime compatibility or migration paths for retired formats.
 - Update the model specification and regression checklist.
+
+
+## Adding a non-periodic task type
+
+A one-off task is not a recurrence category and must not be added to the periodic calendar engine. Define its task-state behavior in `domain/recurrence.js`, persist its own timestamps through `task-use-cases.js`, and add its creation flow in the application layer. Reuse the shared presentation and task actions. See [RECURRENCE_MODEL.md](RECURRENCE_MODEL.md#one-off-task-model).
