@@ -30,4 +30,4 @@ Every task category label shown to users must begin with `еж`. This is an inte
 
 ## Adding a non-periodic task type
 
-An ежеразовая task is not a recurrence category and must not be added to the periodic calendar engine. Define its task-state behavior in `domain/recurrence.js`, persist its own timestamps through `task-use-cases.js`, and add its creation flow in the application layer. Reuse the shared presentation and task actions. See [RECURRENCE_MODEL.md](RECURRENCE_MODEL.md#ежеразовый-task-model).
+The ежеразовая task type is not a recurrence category and must not be added to the periodic calendar engine. Define its task-state behavior in `domain/recurrence.js`, persist its own timestamps through `task-use-cases.js`, and add its creation flow in the application layer. Reuse the shared presentation and task actions. See [RECURRENCE_MODEL.md](RECURRENCE_MODEL.md#ежеразовая-задача).
