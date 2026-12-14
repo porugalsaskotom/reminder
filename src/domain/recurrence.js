@@ -13,10 +13,11 @@ const periodicStrategy = {
 };
 
 const categories = [
-  { category: "daily", ui: { sectionLabel: "ежедневные", addLabel: "ежедневную", creation: "fixed", unit: "day", value: 1 } },
-  { category: "monthly", ui: { sectionLabel: "ежемесячные", addLabel: "ежемесячную", creation: "fixed", unit: "month", value: 1 } },
-  { category: "yearly", ui: { sectionLabel: "ежегодные", addLabel: "ежегодную", creation: "fixed", unit: "year", value: 1 } },
-  { category: "irregular", ui: { sectionLabel: "ежекогдашние", addLabel: "ежекогдашнюю", creation: "flexible" } }
+  { category: "once", type: "once", ui: { sectionLabel: "одноразовые", addLabel: "одноразовую", creation: "once" } },
+  { category: "daily", type: "periodic", ui: { sectionLabel: "ежедневные", addLabel: "ежедневную", creation: "fixed", unit: "day", value: 1 } },
+  { category: "monthly", type: "periodic", ui: { sectionLabel: "ежемесячные", addLabel: "ежемесячную", creation: "fixed", unit: "month", value: 1 } },
+  { category: "yearly", type: "periodic", ui: { sectionLabel: "ежегодные", addLabel: "ежегодную", creation: "fixed", unit: "year", value: 1 } },
+  { category: "irregular", type: "periodic", ui: { sectionLabel: "ежекогдашние", addLabel: "ежекогдашнюю", creation: "flexible" } }
 ];
 
 function isKnownCategory(category) {
@@ -24,22 +25,29 @@ function isKnownCategory(category) {
 }
 
 export function taskRecurrence(task) {
+  if (task?.type === "once") return { type: "once", category: "once" };
   const recurrence = task?.recurrence;
   return recurrence?.type === "periodic" && isKnownCategory(recurrence.category)
     ? recurrence
     : { type: "unsupported", category: "unsupported" };
 }
 
-export function getRecurrenceTypes() {
+export function getTaskTypes() {
   return categories.map(item => ({
     ...item,
-    type: "periodic",
-    getState: periodicStrategy.getState,
-    sortTasks: periodicStrategy.sortTasks
+    getState: item.type === "once"
+      ? task => task.completed_at ? "done" : "active"
+      : periodicStrategy.getState,
+    sortTasks: item.type === "once"
+      ? tasks => [...tasks].sort((a, b) =>
+          String(a.created_at).localeCompare(String(b.created_at)) || a.id - b.id
+        )
+      : periodicStrategy.sortTasks
   }));
 }
 
 export function taskState(task, state, date = new Date()) {
+  if (task?.type === "once") return task.completed_at ? "done" : "active";
   const recurrence = taskRecurrence(task);
   if (recurrence.type !== "periodic" || !isValidPeriodicRecurrence(recurrence)) return "unsupported";
   return periodicTaskState(task, state, date);
@@ -50,6 +58,10 @@ export function pendingTasks(state, date = new Date()) {
 }
 
 export function taskDueAt(task, state, date = new Date()) {
+  if (task?.type === "once") {
+    const createdAt = new Date(task.created_at).getTime();
+    return Number.isFinite(createdAt) ? createdAt : null;
+  }
   return periodicTaskDueAt(task, state, date);
 }
 
