@@ -27,6 +27,10 @@ src/
 └── utils/time.js
 ```
 
+## Telegram task navigation
+
+The command menu exposes current tasks, one command per task category, and settings. Category commands use snake_case names: `one_off_tasks`, `daily_tasks`, `monthly_tasks`, `yearly_tasks`, and `irregular_tasks`. A category screen lists only that category's tasks and provides a separate add message with one plus button. There is no all-tasks command or combined all-category list.
+
 ## Layers
 
 ### Entry point - worker.js
