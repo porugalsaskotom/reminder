@@ -52,7 +52,7 @@ if(x.startsWith("taskeditdescription:")){let id=+x.slice(20),t=s.tasks.find(t=>t
 if(x.startsWith("taskeditname:")){let id=+x.slice(13),t=s.tasks.find(t=>t.id===id);if(!t)return showAll(env,s,d,{tg,deleteMsg,save});s.editing_task_id=id;s.pending_action="editname";return prompt(env,s,d,"напиши новое название задачи","editname")}
 if(x.startsWith("tasktoggle:")){toggleTaskCompletion(s,+x.slice(11),d);return showAll(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("taskdeletehome:")||x.startsWith("taskdelete:")){let fromHome=x.startsWith("taskdeletehome:"),id=+x.slice(fromHome?15:11),t=s.tasks.find(t=>t.id===id);if(!t)return (fromHome?showHome:showAll)(env,s,d,{tg,deleteMsg,save});await screen(env,s,"точно удалить задачу «"+t.text+"»?\n\nона будет удалена без возможности восстановления",{inline_keyboard:[[{text:"да, точно удалить",callback_data:(fromHome?"taskdelconfirmhome:":"taskdelconfirm:")+id}],[{text:"←",callback_data:fromHome?"home":"all"}]]},{tg,deleteMsg,save});return save(env,s)}
-if(x.startsWith("taskdelconfirmhome:")){let id=+x.slice(18);removeTask(s,id);return showHome(env,s,d,{tg,deleteMsg,save})}
+if(x.startsWith("taskdelconfirmhome:")){let id=+x.slice(19);removeTask(s,id);return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("taskdelconfirm:")){let id=+x.slice(15);removeTask(s,id);return showAll(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("addtype:")){
   const type=x.slice(8);
