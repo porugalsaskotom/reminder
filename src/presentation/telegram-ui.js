@@ -172,6 +172,7 @@ async function showCurrentTasks(env, s, d, deps) {
 
 async function showHome(env, s, d, deps) {
   await deps.tg(env, "setMyCommands", { commands: [
+    { command: "current_tasks", description: "current tasks" },
     { command: "one_off_tasks", description: "ежеразовые задачи" },
     { command: "daily_tasks", description: "ежедневные задачи" },
     { command: "monthly_tasks", description: "ежемесячные задачи" },
