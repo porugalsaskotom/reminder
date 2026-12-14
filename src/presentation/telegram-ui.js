@@ -129,23 +129,10 @@ async function showSections(env, s, d, all = false, deps) {
       taskType(task).category === definition.category
     ), d, s);
     const visible = all ? tasks : tasks.filter(task => taskState(task, s, d) === "active");
-    const rows = visible.map(task => {
-      const row = [{
-        text: formatTaskLabel(task, s, d),
-        callback_data: all ? "task:" + task.id : "currenttask:" + task.id
-      }];
-      if (all) {
-        const status = taskState(task, s, d);
-        if (status !== "waiting") {
-          row.push({
-            text: status === "done" ? "↶" : "✓",
-            callback_data: "tasktoggleall:" + task.id
-          });
-        }
-        row.push({ text: "🗑", callback_data: "taskdelete:" + task.id });
-      }
-      return row;
-    });
+    const rows = visible.map(task => [{
+      text: formatTaskLabel(task, s, d),
+      callback_data: all ? "task:" + task.id : "currenttask:" + task.id
+    }]);
     if (all || rows.length) {
       const message = await deps.tg(env, "sendMessage", {
         chat_id: env.CHAT_ID, text: definition.ui.sectionLabel,
