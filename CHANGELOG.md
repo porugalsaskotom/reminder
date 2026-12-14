@@ -1,12 +1,18 @@
+## 2026-12-15 - еж task naming convention
+
+- Renamed the user-facing one-off category to «ежеразовые»
+- Added a project-wide convention: every user-facing task category name must begin with «еж»
+- Kept the internal `once` task type and persisted data unchanged
+
 ## 2026-12-15 - delete actions in all tasks
 
 - Added inline complete/undo and delete controls to every task row in the all-tasks view
 - Added an explicit irreversible-delete confirmation before removing a task
 
-## 2026-12-15 - one-off tasks
+## 2026-12-15 - ежеразовые задачи
 
-- Added a separate one-off task type with an automatic creation timestamp and no recurrence schedule
-- Added one-off task creation to the all-tasks menu and included active one-off tasks in the common reminder list
+- Added a separate ежеразовый тип задач with an automatic creation timestamp and no recurrence schedule
+- Added one-off task creation to the all-tasks menu and included active ежеразовые задачи in the common reminder list
 - Reused the existing task detail, rename, description, delete, complete, and undo-completion actions
 - One-off tasks remain completed until manually returned to active and never reset at the effective-day boundary
 
