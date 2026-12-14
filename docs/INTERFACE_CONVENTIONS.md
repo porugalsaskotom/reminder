@@ -4,6 +4,14 @@
 
 Every user-facing task category name must begin with `еж`. This is an intentional project-wide joke and applies to all existing and future categories. Examples: `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, `ежеразовые`. Keep internal code identifiers and stored values (for example, `type: "once"`) unchanged; the rule applies to names shown to users and to documentation terminology.
 
+## Task category screens
+
+- Provide a separate Telegram command for each task category, plus current tasks and settings.
+- A category screen contains only tasks belonging to that category.
+- Show the task list under the message «задачи».
+- Below the list, send a separate «добавить» message with one icon-only `➕` button.
+- Do not combine categories into a single all-tasks screen.
+
 ## Empty optional value
 
 The icon-only symbol `🚫` means **leave this optional field empty**.
