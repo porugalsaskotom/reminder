@@ -12,12 +12,12 @@ Preserve working behavior and make internal changes in small, verifiable steps. 
 4. Never commit tokens or secrets to GitHub.
 5. Do not change the `*/15 * * * *` Cron schedule or webhook URL without a concrete need.
 6. Do not combine unrelated interface and infrastructure changes.
-7. Keep recurrence rules out of webhook handlers and `worker.js`.
+7. Keep recurrence rules out of webhook handlers and `worker.js`. One-off completion state is handled in the domain/use-case layers and never resets on the period boundary.
 
 ## Module boundaries
 
 - `domain/recurrence-engine.js` - pure periodic date arithmetic and task-state rules
-- `domain/recurrence.js` - fixed category presets and shared periodic operations
+- `domain/recurrence.js` - fixed task-type definitions and shared task-state operations
 - `application/` - user flows and task use cases
 - `presentation/` - Telegram screens and formatting
 - `infrastructure/` - D1 and Telegram API
@@ -25,7 +25,7 @@ Preserve working behavior and make internal changes in small, verifiable steps. 
 
 ## Periodic recurrence contract
 
-All tasks use `recurrence: { type: "periodic", start_date, unit, value }`.
+Periodic tasks use `recurrence: { type: "periodic", start_date, unit, value }`. One-off tasks use `type: "once"`, `created_at`, and nullable `completed_at`, with no recurrence field.
 
 - `start_date` is immutable and anchors every occurrence.
 - `unit` is `day`, `week`, `month`, or `year`.
