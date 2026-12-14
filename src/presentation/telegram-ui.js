@@ -1,5 +1,5 @@
 import {
-  taskRecurrence, taskState, taskDueAt, pendingTasks as pending, getTaskTypes
+  taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes
 } from "../domain/recurrence.js";
 import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 
@@ -45,7 +45,7 @@ function taskScheduleLabel(recurrence) {
 export function formatTaskLabel(task, state, date) {
   const status = taskState(task, state, date);
   const mark = status === "done" ? "✓ " : status === "waiting" ? "◷ " : "";
-  return mark + taskScheduleLabel(taskRecurrence(task)) + task.text;
+  return mark + taskScheduleLabel(taskType(task)) + task.text;
 }
 
 function estimate(s, d) {
@@ -126,7 +126,7 @@ async function showSections(env, s, d, all = false, deps) {
   const ids = [];
   for (const definition of getTaskTypes()) {
     const tasks = definition.sortTasks(s.tasks.filter(task =>
-      taskRecurrence(task).category === definition.category
+      taskType(task).category === definition.category
     ), d, s);
     const visible = all ? tasks : tasks.filter(task => taskState(task, s, d) === "active");
     const rows = visible.map(task => [{
