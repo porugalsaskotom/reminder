@@ -1,5 +1,9 @@
 # Interface conventions
 
+## Task category naming
+
+Every user-facing task category name must begin with `еж`. This is an intentional project-wide joke and applies to all existing and future categories. Examples: `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, `ежеразовые`. Keep internal code identifiers and stored values (for example, `type: "once"`) unchanged; the rule applies to names shown to users and to documentation terminology.
+
 ## Empty optional value
 
 The icon-only symbol `🚫` means **leave this optional field empty**.
