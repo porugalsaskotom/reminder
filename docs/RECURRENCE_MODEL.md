@@ -77,6 +77,23 @@ For day/week intervals, the relevant occurrence is the latest scheduled date not
 
 Completing a task records the completion timestamp. It does not change `start_date`, `unit`, or `value`. Returning a completed task clears the completion timestamp, as in the current behavior. Completion in an older occurrence does not mark a newer occurrence done.
 
+## One-off task model
+
+One-off tasks are a separate task type, not a periodic category. They do not store `recurrence`:
+
+```js
+{
+  id: 42,
+  text: "Buy tickets",
+  description: "Check the weekend options",
+  type: "once",
+  created_at: "2026-12-15T00:07:00.000Z",
+  completed_at: null
+}
+```
+
+`created_at` is assigned automatically when the task is created. A null `completed_at` means active; a timestamp means done. Toggling completion sets or clears that timestamp. One-off tasks never become due again after completion and are not reset when the effective day changes. They use the same lists, detail screen, editing actions, and reminder interval as periodic tasks.
+
 ## Stored data
 
 Production records already use the canonical periodic structure. Runtime code does not support legacy recurrence formats and does not perform migrations.
