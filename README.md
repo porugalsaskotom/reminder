@@ -1,10 +1,10 @@
 # reminder
 
-A Telegram bot for recurring tasks and reminders.
+A Telegram bot for one-off and recurring tasks and reminders.
 
 ## Purpose
 
-The bot displays periodic tasks, lets users mark them as completed, and configure notification intervals, active hours, period start time, and UTC offset.
+The bot displays one-off and periodic tasks, lets users mark them as completed or active again, and configure notification intervals, active hours, period start time, and UTC offset.
 
 ## Infrastructure
 
@@ -23,7 +23,7 @@ The UTC offset is a manually configured fixed offset and does not automatically 
 - `src/application/` - Telegram command, callback, and user-flow handling
 - `src/config/` - Initial state and configuration
 - `src/domain/recurrence-engine.js` - Shared periodic calendar arithmetic and task-state calculation
-- `src/domain/recurrence.js` - Fixed category presets and shared periodic task operations
+- `src/domain/recurrence.js` - Fixed task-type definitions and shared task-state operations
 - `src/presentation/` - Screen text, keyboards, and task presentation
 - `src/infrastructure/` - D1 and Telegram API integrations
 - `src/utils/` - Shared time and timezone utilities
@@ -47,6 +47,10 @@ Supported units are `day`, `week`, `month`, and `year`. Weeks are exact seven-da
 A task becomes due at the configured period-start time on its scheduled local calendar date. The date is interpreted using the configured fixed UTC offset. Monthly and yearly intervals of one preserve the previous behavior of waiting until the scheduled date in the current month or year. Dates such as the 31st clamp to the final day of shorter months; February 29 is observed on February 28 in non-leap years and returns to February 29 in leap years.
 
 Daily tasks start on the current effective date automatically. Monthly tasks use buttons to select a day (1-31). Yearly tasks use month buttons followed by valid day buttons. «Ежекогдашние» tasks use year, month, and day buttons in that order; the year selector offers 12 years beginning with the current effective year. Dates are never requested as formatted text when they can be selected. The bot calculates the nearest upcoming occurrence for monthly and yearly schedules. Monthly and yearly schedule anchors retain the requested day even when the first occurrence is clamped to a shorter month or a non-leap year. All categories use the same calendar engine. New task creation asks for a task name and then offers an optional description. The `🚫` button leaves the description empty. See [interface conventions](docs/INTERFACE_CONVENTIONS.md) for the shared meaning of this symbol. Tasks without a description use an empty string.
+
+## One-off tasks
+
+One-off tasks are stored separately from periodic recurrence data. They have `type: "once"`, an automatically assigned ISO timestamp in `created_at`, and a nullable `completed_at`. They appear in the same task lists and detail screens as periodic tasks. Completion can be toggled in either direction; one-off tasks never reset at the period boundary and remain active until completed.
 
 ## Stored state
 
