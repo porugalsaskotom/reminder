@@ -170,7 +170,7 @@ if(s.pending_action==="recurrence_text"){
   s.pending_action="recurrence_description";
   await screen(env,s,"напиши описание задачи",{inline_keyboard:[
     [{text:"🚫",callback_data:"recurrence_description_empty"}],
-    [{text:"←",callback_data:"all"}]
+    [{text:"←",callback_data:"category:"+(s.return_category||s.current_task_category||"daily")}]
   ]},{tg,deleteMsg,save});
   return save(env,s);
 }
