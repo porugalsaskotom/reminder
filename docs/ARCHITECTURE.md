@@ -1,5 +1,9 @@
 # reminder architecture
 
+## Naming convention
+
+Every user-facing task category name starts with `еж`. This is an intentional project-wide joke: `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, `ежеразовые`, and any future category. Keep internal identifiers such as `type: "once"` unchanged unless a data migration is explicitly designed.
+
 ## Overview
 
 Telegram sends updates to the Cloudflare Worker webhook. The Worker uses the domain model, calls presentation modules to build the interface, reads and writes state in D1, and calls the Telegram Bot API. Cron triggers reminder processing.
@@ -34,7 +38,7 @@ Contains Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, a
 - `recurrence-engine.js` - pure calendar arithmetic, occurrence calculation, and periodic task-state rules
 - `recurrence.js` - fixed task-type definitions and shared task-state operations
 
-The recurrence engine is used only by periodic tasks. One-off tasks use timestamp-based state (`created_at` and `completed_at`) and do not have a recurrence schedule. The project does not use class inheritance.
+The recurrence engine is used only by periodic tasks. Ежеразовые задачи use timestamp-based state (`created_at` and `completed_at`) and do not have a recurrence schedule. The project does not use class inheritance.
 
 ### Periodic recurrence model
 
@@ -65,7 +69,7 @@ For one-month and one-year recurrence, the engine preserves the old calendar beh
 - `telegram-handlers.js` - Telegram callback routing and creation/editing flows
 - `task-use-cases.js` - task creation, renaming, description updates, recurrence updates, completion, and deletion
 
-One-off tasks bypass recurrence selection and use the same name/optional-description flow. Their creation timestamp is recorded automatically. They use the same task detail UI and completion toggle as periodic tasks, but never reset at the period boundary.
+Ежеразовые задачи bypass recurrence selection and use the same name/optional-description flow. Their creation timestamp is recorded automatically. They use the same task detail UI and completion toggle as periodic tasks, but never reset at the period boundary.
 
 Periodic task creation is category-specific and all date choices use Telegram buttons: daily uses the current effective date automatically; monthly selects a day number; yearly selects month then day; «ежекогдашние» selects year (current effective year through +11), then month, then a valid day, followed by unit and interval amount. Do not ask users to type a formatted date when it can be selected. Monthly/yearly recurrence records retain the requested anchor day (and month for yearly schedules) separately so clamped first occurrences do not cause schedule drift. The flow then asks for a name and optional description. The description prompt offers the icon-only `🚫` button to leave the value empty. Tasks without a description use an empty string. The symbol is a shared interface convention documented in [INTERFACE_CONVENTIONS.md](INTERFACE_CONVENTIONS.md).
 
