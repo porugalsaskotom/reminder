@@ -1,3 +1,9 @@
+## 2026-12-15 - category-specific task navigation
+
+- Replaced the combined all-tasks command and screen with separate commands for ежеразовые, ежедневные, ежемесячные, ежегодные, and ежекогдашние tasks
+- Each category screen lists only its own tasks and has a separate add message with a single plus button
+- Kept current tasks and settings as separate menu entries
+
 ## 2026-12-15 - еж task naming convention
 
 - Renamed the user-facing one-off category to «ежеразовые»
