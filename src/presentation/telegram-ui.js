@@ -1,5 +1,5 @@
 import {
-  taskRecurrence, taskState, taskDueAt, pendingTasks as pending, getRecurrenceTypes
+  taskRecurrence, taskState, taskDueAt, pendingTasks as pending, getTaskTypes
 } from "../domain/recurrence.js";
 import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 
@@ -124,7 +124,7 @@ async function cleanOldScreens(env, s, deps) {
 async function showSections(env, s, d, all = false, deps) {
   await cleanOldScreens(env, s, deps);
   const ids = [];
-  for (const definition of getRecurrenceTypes()) {
+  for (const definition of getTaskTypes()) {
     const tasks = definition.sortTasks(s.tasks.filter(task =>
       taskRecurrence(task).category === definition.category
     ), d, s);
@@ -142,7 +142,7 @@ async function showSections(env, s, d, all = false, deps) {
     }
   }
   if (all) {
-    const addRows = getRecurrenceTypes()
+    const addRows = getTaskTypes()
       .filter(item => item.ui?.addLabel && item.ui?.creation)
       .map(item => [{ text: "➕ " + item.ui.addLabel, callback_data: "addtype:" + item.category }]);
     addRows.push([{ text: "←", callback_data: "home" }]);
