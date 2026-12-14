@@ -12,9 +12,9 @@
 ## 2026-12-15 - ежеразовые задачи
 
 - Added a separate ежеразовый тип задач with an automatic creation timestamp and no recurrence schedule
-- Added one-off task creation to the all-tasks menu and included active ежеразовые задачи in the common reminder list
+- Added ежеразовая task creation to the all-tasks menu and included active tasks in the common reminder list
 - Reused the existing task detail, rename, description, delete, complete, and undo-completion actions
-- One-off tasks remain completed until manually returned to active and never reset at the effective-day boundary
+- Ежеразовые задачи remain completed until manually returned to active and never reset at the effective-day boundary
 
 ## 2026-12-05 - zero-padded monthly and yearly task labels
 
