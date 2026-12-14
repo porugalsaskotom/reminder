@@ -1,3 +1,10 @@
+## 2026-12-15 - one-off tasks
+
+- Added a separate one-off task type with an automatic creation timestamp and no recurrence schedule
+- Added one-off task creation to the all-tasks menu and included active one-off tasks in the common reminder list
+- Reused the existing task detail, rename, description, delete, complete, and undo-completion actions
+- One-off tasks remain completed until manually returned to active and never reset at the effective-day boundary
+
 ## 2026-12-05 - zero-padded monthly and yearly task labels
 
 - Monthly task labels now show the day with two digits, for example `02:` and `08:`
