@@ -121,38 +121,33 @@ async function cleanOldScreens(env, s, deps) {
   s.reminder_message_id = null;
 }
 
-async function showSections(env, s, d, all = false, deps) {
+async function showTaskCategory(env, s, d, category, deps) {
+  const definition = getTaskTypes().find(item => item.category === category);
+  if (!definition) return showHome(env, s, d, deps);
   await cleanOldScreens(env, s, deps);
-  const ids = [];
-  for (const definition of getTaskTypes()) {
-    const tasks = definition.sortTasks(s.tasks.filter(task =>
-      taskType(task).category === definition.category
-    ), d, s);
-    const visible = all ? tasks : tasks.filter(task => taskState(task, s, d) === "active");
-    const rows = visible.map(task => [{
-      text: formatTaskLabel(task, s, d),
-      callback_data: all ? "task:" + task.id : "currenttask:" + task.id
-    }]);
-    if (all || rows.length) {
-      const message = await deps.tg(env, "sendMessage", {
-        chat_id: env.CHAT_ID, text: definition.ui.sectionLabel,
-        reply_markup: { inline_keyboard: rows }
-      });
-      ids.push(message.message_id);
-    }
-  }
-  if (all) {
-    const addRows = getTaskTypes()
-      .filter(item => item.ui?.addLabel && item.ui?.creation)
-      .map(item => [{ text: "➕ " + item.ui.addLabel, callback_data: "addtype:" + item.category }]);
-    addRows.push([{ text: "←", callback_data: "home" }]);
-    const message = await deps.tg(env, "sendMessage", {
-      chat_id: env.CHAT_ID, text: "добавить", reply_markup: { inline_keyboard: addRows }
-    });
-    ids.push(message.message_id);
-  }
-  s.section_message_ids = ids;
+  const tasks = definition.sortTasks(s.tasks.filter(task =>
+    taskType(task).category === category
+  ), d, s);
+  const rows = tasks.map(task => [{
+    text: formatTaskLabel(task, s, d),
+    callback_data: "task:" + task.id
+  }]);
+  const list = await deps.tg(env, "sendMessage", {
+    chat_id: env.CHAT_ID,
+    text: "задачи",
+    reply_markup: { inline_keyboard: rows }
+  });
+  const add = await deps.tg(env, "sendMessage", {
+    chat_id: env.CHAT_ID,
+    text: "добавить",
+    reply_markup: { inline_keyboard: [[{
+      text: "➕",
+      callback_data: "addtype:" + category
+    }], [{ text: "←", callback_data: "home" }]] }
+  });
+  s.section_message_ids = [list.message_id, add.message_id];
   s.screen_message_id = null;
+  s.current_task_category = category;
   await deps.save(env, s);
 }
 
@@ -177,8 +172,11 @@ async function showCurrentTasks(env, s, d, deps) {
 
 async function showHome(env, s, d, deps) {
   await deps.tg(env, "setMyCommands", { commands: [
-    { command: "current_tasks", description: "current tasks" },
-    { command: "all_tasks", description: "all tasks" },
+    { command: "one_off_tasks", description: "ежеразовые задачи" },
+    { command: "daily_tasks", description: "ежедневные задачи" },
+    { command: "monthly_tasks", description: "ежемесячные задачи" },
+    { command: "yearly_tasks", description: "ежегодные задачи" },
+    { command: "irregular_tasks", description: "ежекогдашние задачи" },
     { command: "settings", description: "settings" }
   ] });
   s.menu_configured = true;
@@ -192,10 +190,10 @@ async function showSettings(env, s, d, deps) {
 }
 
 async function showAll(env, s, d, deps) {
-  return showSections(env, s, d, true, deps);
+  return showHome(env, s, d, deps);
 }
 
 export {
   estimate, homeKb, settingsText, settingsKb,
-  screen, cleanOldScreens, showSections, showCurrentTasks, showHome, showSettings, showAll
+  screen, cleanOldScreens, showTaskCategory, showCurrentTasks, showHome, showSettings, showAll
 };
