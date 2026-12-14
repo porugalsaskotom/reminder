@@ -14,6 +14,10 @@ Before changing recurrence behavior, read [RECURRENCE_MODEL.md](RECURRENCE_MODEL
 
 Do not add recurrence rules to Telegram handlers, presentation, storage, or `worker.js`.
 
+## User-facing naming convention
+
+Every task category label shown to users must begin with `еж`. This is an intentional project-wide joke. Existing examples are `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `ежеразовые`. New categories must follow the same convention. Internal identifiers (such as `once`) are not user-facing labels and should remain stable unless a migration is planned.
+
 ## Requirements
 
 - Preserve the immutable start-date anchor.
@@ -26,4 +30,4 @@ Do not add recurrence rules to Telegram handlers, presentation, storage, or `wor
 
 ## Adding a non-periodic task type
 
-A one-off task is not a recurrence category and must not be added to the periodic calendar engine. Define its task-state behavior in `domain/recurrence.js`, persist its own timestamps through `task-use-cases.js`, and add its creation flow in the application layer. Reuse the shared presentation and task actions. See [RECURRENCE_MODEL.md](RECURRENCE_MODEL.md#one-off-task-model).
+An ежеразовая task is not a recurrence category and must not be added to the periodic calendar engine. Define its task-state behavior in `domain/recurrence.js`, persist its own timestamps through `task-use-cases.js`, and add its creation flow in the application layer. Reuse the shared presentation and task actions. See [RECURRENCE_MODEL.md](RECURRENCE_MODEL.md#ежеразовый-task-model).
