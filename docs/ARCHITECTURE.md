@@ -32,13 +32,13 @@ Contains Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, a
 ### Domain - domain/
 
 - `recurrence-engine.js` - pure calendar arithmetic, occurrence calculation, and periodic task-state rules
-- `recurrence.js` - fixed category presets and shared periodic task operations
+- `recurrence.js` - fixed task-type definitions and shared task-state operations
 
-The recurrence engine is composed into the periodic strategy. The project does not use class inheritance for recurrence types.
+The recurrence engine is used only by periodic tasks. One-off tasks use timestamp-based state (`created_at` and `completed_at`) and do not have a recurrence schedule. The project does not use class inheritance.
 
 ### Periodic recurrence model
 
-Every task stores a periodic recurrence and one of the four known categories:
+Periodic tasks store a periodic recurrence and one of the four known categories:
 
 ```js
 recurrence: {
@@ -65,7 +65,9 @@ For one-month and one-year recurrence, the engine preserves the old calendar beh
 - `telegram-handlers.js` - Telegram callback routing and creation/editing flows
 - `task-use-cases.js` - task creation, renaming, description updates, recurrence updates, completion, and deletion
 
-New task creation is category-specific and all date choices use Telegram buttons: daily uses the current effective date automatically; monthly selects a day number; yearly selects month then day; «ежекогдашние» selects year (current effective year through +11), then month, then a valid day, followed by unit and interval amount. Do not ask users to type a formatted date when it can be selected. Monthly/yearly recurrence records retain the requested anchor day (and month for yearly schedules) separately so clamped first occurrences do not cause schedule drift. The flow then asks for a name and optional description. The description prompt offers the icon-only `🚫` button to leave the value empty. Tasks without a description use an empty string. The symbol is a shared interface convention documented in [INTERFACE_CONVENTIONS.md](INTERFACE_CONVENTIONS.md).
+One-off tasks bypass recurrence selection and use the same name/optional-description flow. Their creation timestamp is recorded automatically. They use the same task detail UI and completion toggle as periodic tasks, but never reset at the period boundary.
+
+Periodic task creation is category-specific and all date choices use Telegram buttons: daily uses the current effective date automatically; monthly selects a day number; yearly selects month then day; «ежекогдашние» selects year (current effective year through +11), then month, then a valid day, followed by unit and interval amount. Do not ask users to type a formatted date when it can be selected. Monthly/yearly recurrence records retain the requested anchor day (and month for yearly schedules) separately so clamped first occurrences do not cause schedule drift. The flow then asks for a name and optional description. The description prompt offers the icon-only `🚫` button to leave the value empty. Tasks without a description use an empty string. The symbol is a shared interface convention documented in [INTERFACE_CONVENTIONS.md](INTERFACE_CONVENTIONS.md).
 
 ### Presentation - presentation/
 
