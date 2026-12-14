@@ -1,4 +1,4 @@
-import { taskState, getRecurrenceTypes, nextMonthlyStartDate, nextYearlyStartDate } from "../domain/recurrence.js";
+import { taskState, getTaskTypes, nextMonthlyStartDate, nextYearlyStartDate } from "../domain/recurrence.js";
 import { clock, dayKey as key, parseUtcOffset } from "../utils/time.js";
 import {
   createTask, renameTask, toggleTaskCompletion, removeTask, updateTaskDescription
@@ -27,8 +27,8 @@ async function chooseDateUnit(env,s,d,kind){
 }
 async function showTaskDetail(env,s,t,d,origin="all"){let st=taskState(t,s,d);let title=ui.formatTaskLabel(t,s,d);let body=title+(t.description?"\n\n"+t.description:"");let rows=[];if(origin==="all"){rows.push([{text:"✏️ название",callback_data:"taskeditname:"+t.id},{text:"✏️ описание",callback_data:"taskeditdescription:"+t.id}]);let actions=[];if(st!=="waiting")actions.push({text:st==="done"?"↶":"✓",callback_data:(origin==="home"?"tasktogglehome:":"tasktoggleall:")+t.id});actions.push({text:"🗑",callback_data:"taskdelete:"+t.id});rows.push(actions,[{text:"←",callback_data:"all"}]);}else{if(st!=="waiting")rows.push([{text:st==="done"?"↶":"✓",callback_data:"tasktogglehome:"+t.id}]);rows.push([{text:"←",callback_data:"home"}]);}await screen(env,s,body,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
 async function finishNewTask(env,s,description,d){
-  createTask(s,{text:s.pending_task_text,description,recurrence:s.pending_recurrence});
-  s.pending_task_text=null;s.pending_recurrence=null;s.pending_action=null;
+  createTask(s,{text:s.pending_task_text,description,recurrence:s.pending_recurrence,type:s.pending_task_type||"periodic"},d);
+  s.pending_task_text=null;s.pending_recurrence=null;s.pending_task_type=null;s.pending_action=null;
   return showAll(env,s,d,{tg,deleteMsg,save});
 }
 async function callback(env,s,c,d){try{await tg(env,"answerCallbackQuery",{callback_query_id:c.id})}catch(e){}let x=c.data||"";
@@ -41,8 +41,8 @@ if(x==="home")return showHome(env,s,d,{tg,deleteMsg,save});
 if(x==="pause"){return screen(env,s,"на сколько приостановить уведомления?",{inline_keyboard:[[{text:"до конца дня",callback_data:"pause_until_tomorrow"}],[{text:"бессрочно",callback_data:"pause_forever"}],[{text:"←",callback_data:"settings"}]]},{tg,deleteMsg,save})}
 if(x==="pause_until_tomorrow"){s.enabled=true;s.paused_day=key(d,s.reset_at,s.utc_offset);s.last_reminder_at=null;return showSettings(env,s,d,{tg,deleteMsg,save})}
 if(x==="pause_forever"){s.enabled=false;s.paused_day=null;s.last_reminder_at=null;return showSettings(env,s,d,{tg,deleteMsg,save})}
-if(x==="settings"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_date_year","recurrence_date_month","recurrence_date_day","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_year_month=null;s.pending_date_year=null;s.pending_date_month=null;s.editing_task_id=null;}return showSettings(env,s,d,{tg,deleteMsg,save});}
-if(x==="all"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_text=null;s.pending_date_year=null;s.pending_date_month=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
+if(x==="settings"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_date_year","recurrence_date_month","recurrence_date_day","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_type=null;s.pending_task_text=null;s.pending_year_month=null;s.pending_date_year=null;s.pending_date_month=null;s.editing_task_id=null;}return showSettings(env,s,d,{tg,deleteMsg,save});}
+if(x==="all"){if(["recurrence_start_date","recurrence_month_day","recurrence_year_date","recurrence_unit","recurrence_value","recurrence_text","recurrence_description"].includes(s.pending_action)){s.pending_action=null;s.pending_recurrence=null;s.pending_task_type=null;s.pending_task_text=null;s.pending_date_year=null;s.pending_date_month=null;}return showAll(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("done:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("currenttask:")){let t=s.tasks.find(t=>t.id===+x.slice(12));if(!t)return showHome(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d,"home")}
 if(x.startsWith("tasktogglehome:")){let t=s.tasks.find(t=>t.id===+x.slice(15));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
@@ -55,9 +55,16 @@ if(x.startsWith("taskdelete:")){let id=+x.slice(11),t=s.tasks.find(t=>t.id===id)
 if(x.startsWith("taskdelconfirm:")){let id=+x.slice(15);removeTask(s,id);return showAll(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("addtype:")){
   const type=x.slice(8);
-  const definition=getRecurrenceTypes().find(item=>item.category===type);
+  const definition=getTaskTypes().find(item=>item.category===type);
   if(!definition?.ui?.creation)return showAll(env,s,d,{tg,deleteMsg,save});
   s.return_view="all";
+  if (definition.type === "once") {
+    s.pending_recurrence = null;
+    s.pending_task_type = "once";
+    s.pending_action = "recurrence_text";
+    return prompt(env,s,d,"напиши название задачи","recurrence_text");
+  }
+  s.pending_task_type = "periodic";
   s.pending_recurrence={type:"periodic",category:type};
   if(type==="daily"){
     s.pending_recurrence={...s.pending_recurrence,start_date:key(d,s.reset_at,s.utc_offset),unit:"day",value:1};
