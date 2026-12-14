@@ -32,6 +32,10 @@ The UTC offset is a manually configured fixed offset and does not automatically 
 
 Every user-facing task category name must begin with `еж`. This is an intentional project-wide joke and applies to all categories, including `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `ежеразовые`. New task categories must follow the same rule. Internal identifiers and persisted values (for example, `type: "once"`) remain technical identifiers and do not need the prefix.
 
+## Task navigation
+
+The Telegram command menu has separate entries for current tasks, each task category, and settings. The category commands are `/one_off_tasks`, `/daily_tasks`, `/monthly_tasks`, `/yearly_tasks`, and `/irregular_tasks`. Each category screen shows only tasks of that type under the message «задачи», followed by a separate «добавить» message with a single plus button. The former `/all_tasks` command is retired.
+
 ## Periodic tasks
 
 All tasks use one recurrence engine and one recurrence structure. The interface keeps four categories: daily, monthly, yearly, and flexible intervals ("ежекогдашние"). In category lists, daily tasks have no recurrence prefix, monthly tasks show the day as two digits (`DD`), yearly tasks show month and day as two digits (`MM.DD`), and flexible tasks use concise interval wording such as `раз в 2 дня`, `раз в 12 недель`, or `раз в 4 года`.
