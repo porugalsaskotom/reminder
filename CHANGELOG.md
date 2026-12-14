@@ -1,3 +1,8 @@
+## 2026-12-15 - delete actions in all tasks
+
+- Added inline complete/undo and delete controls to every task row in the all-tasks view
+- Added an explicit irreversible-delete confirmation before removing a task
+
 ## 2026-12-15 - one-off tasks
 
 - Added a separate one-off task type with an automatic creation timestamp and no recurrence schedule
