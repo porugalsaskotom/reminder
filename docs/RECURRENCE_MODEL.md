@@ -1,5 +1,9 @@
 # Unified periodic recurrence model
 
+## Naming convention
+
+Every user-facing task category name must begin with `еж`. This is an intentional project-wide joke. Current names include `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `ежеразовые`. New categories must follow the same rule. Internal identifiers such as `type: "once"` remain unchanged; this convention affects user-facing labels and documentation terminology only.
+
 ## Goal
 
 Replace the separate daily, monthly, and yearly recurrence data models with one periodic recurrence model. Every task is periodic; the selected unit and interval describe how often it becomes due. Recurrence calculation is shared domain logic, composed by the recurrence registry rather than implemented through class inheritance.
@@ -77,9 +81,9 @@ For day/week intervals, the relevant occurrence is the latest scheduled date not
 
 Completing a task records the completion timestamp. It does not change `start_date`, `unit`, or `value`. Returning a completed task clears the completion timestamp, as in the current behavior. Completion in an older occurrence does not mark a newer occurrence done.
 
-## One-off task model
+## Ежеразовая задача
 
-One-off tasks are a separate task type, not a periodic category. They do not store `recurrence`:
+Ежеразовые задачи are a separate task type, not a periodic category. They do not store `recurrence`:
 
 ```js
 {
@@ -92,7 +96,7 @@ One-off tasks are a separate task type, not a periodic category. They do not sto
 }
 ```
 
-`created_at` is assigned automatically when the task is created. A null `completed_at` means active; a timestamp means done. Toggling completion sets or clears that timestamp. One-off tasks never become due again after completion and are not reset when the effective day changes. They use the same lists, detail screen, editing actions, and reminder interval as periodic tasks.
+`created_at` is assigned automatically when the task is created. A null `completed_at` means active; a timestamp means done. Toggling completion sets or clears that timestamp. Ежеразовые задачи never become due again after completion and are not reset when the effective day changes. They use the same lists, detail screen, editing actions, and reminder interval as periodic tasks.
 
 ## Stored data
 
@@ -100,7 +104,7 @@ Production records already use the canonical periodic structure. Runtime code do
 
 ## User creation flow
 
-The user-facing categories are `daily`, `monthly`, `yearly`, and `irregular` (shown as «ежекогдашние»). The first three set the unit and value to day/1, month/1, and year/1. The flexible category asks the user to choose any unit and positive interval. All four use the same periodic engine.
+The user-facing periodic categories are `daily`, `monthly`, `yearly`, and `irregular` (shown as «ежекогдашние»). The separate `once` type is shown as «ежеразовые». The first three set the unit and value to day/1, month/1, and year/1. The flexible category asks the user to choose any unit and positive interval. All four use the same periodic engine.
 
 ### General date-selection rule
 
