@@ -1,17 +1,29 @@
 import { taskState } from "../domain/recurrence.js";
 import { isValidPeriodicRecurrence } from "../domain/recurrence-engine.js";
 
-export function createTask(state, { text, description = "", recurrence }) {
-  if (!text?.trim() || typeof description !== "string" ||
-      !isValidPeriodicRecurrence(recurrence)) return null;
+export function createTask(state, { text, description = "", recurrence, type = "periodic" }, date = new Date()) {
+  if (!text?.trim() || typeof description !== "string" || !["once", "periodic"].includes(type)) return null;
 
-  const task = {
-    id: state.next_task_id++,
-    text: text.trim(),
-    description: description.trim(),
-    recurrence: { ...recurrence },
-    last_completed_at: null
-  };
+  let task;
+  if (type === "once") {
+    task = {
+      id: state.next_task_id++,
+      text: text.trim(),
+      description: description.trim(),
+      type: "once",
+      created_at: date.toISOString(),
+      completed_at: null
+    };
+  } else {
+    if (!isValidPeriodicRecurrence(recurrence)) return null;
+    task = {
+      id: state.next_task_id++,
+      text: text.trim(),
+      description: description.trim(),
+      recurrence: { ...recurrence },
+      last_completed_at: null
+    };
+  }
   state.tasks.push(task);
   return task;
 }
@@ -42,7 +54,9 @@ export function toggleTaskCompletion(state, taskId, date) {
   const task = state.tasks.find(task => task.id === taskId);
   if (!task) return null;
   const current = taskState(task, state, date);
-  if (current === "active") task.last_completed_at = date.toISOString();
+  if (task.type === "once") {
+    task.completed_at = current === "active" ? date.toISOString() : null;
+  } else if (current === "active") task.last_completed_at = date.toISOString();
   else if (current === "done") task.last_completed_at = null;
   return task;
 }
