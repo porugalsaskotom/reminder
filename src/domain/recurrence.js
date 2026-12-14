@@ -21,10 +21,10 @@ const categories = [
 ];
 
 function isKnownCategory(category) {
-  return categories.some(item => item.category === category);
+  return categories.some(item => item.type === "periodic" && item.category === category);
 }
 
-export function taskRecurrence(task) {
+export function taskType(task) {
   if (task?.type === "once") return { type: "once", category: "once" };
   const recurrence = task?.recurrence;
   return recurrence?.type === "periodic" && isKnownCategory(recurrence.category)
@@ -48,7 +48,7 @@ export function getTaskTypes() {
 
 export function taskState(task, state, date = new Date()) {
   if (task?.type === "once") return task.completed_at ? "done" : "active";
-  const recurrence = taskRecurrence(task);
+  const recurrence = taskType(task);
   if (recurrence.type !== "periodic" || !isValidPeriodicRecurrence(recurrence)) return "unsupported";
   return periodicTaskState(task, state, date);
 }
