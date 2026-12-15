@@ -1,3 +1,10 @@
+## 2026-12-15 - separate Telegram message and callback handlers
+
+- Extracted callback-query handling into its own application module
+- Extracted text-message and command handling into its own application module
+- Kept shared flow helpers and dependency composition in `telegram-handlers.js`
+- Preserved callback identifiers, state fields, and existing interaction logic
+
 ## 2026-12-15 - consistent effective-day reset and reminder timing
 
 - Centralized effective-day rollover handling for webhook and Cron execution
