@@ -28,10 +28,6 @@ The UTC offset is a manually configured fixed offset and does not automatically 
 - `src/infrastructure/` - D1 and Telegram API integrations
 - `src/utils/` - Shared time and timezone utilities
 
-## Naming convention
-
-Every user-facing task category name must begin with `еж`. This is an intentional project-wide joke and applies to all categories, including `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `ежеразовые`. New task categories must follow the same rule. Internal identifiers and persisted values (for example, `type: "once"`) remain technical identifiers and do not need the prefix.
-
 ## Task navigation
 
 The Telegram command menu has separate entries for current tasks, each task category, and settings. The category commands are `/one_off_tasks`, `/daily_tasks`, `/monthly_tasks`, `/yearly_tasks`, and `/irregular_tasks`. Each category screen shows only tasks of that type under the message «задачи», followed by a separate «добавить» message with a single plus button. The former `/all_tasks` command is retired.
@@ -54,7 +50,7 @@ Supported units are `day`, `week`, `month`, and `year`. Weeks are exact seven-da
 
 A task becomes due at the configured period-start time on its scheduled local calendar date. The date is interpreted using the configured fixed UTC offset. Monthly and yearly intervals of one preserve the previous behavior of waiting until the scheduled date in the current month or year. Dates such as the 31st clamp to the final day of shorter months; February 29 is observed on February 28 in non-leap years and returns to February 29 in leap years.
 
-Daily tasks start on the current effective date automatically. Monthly tasks use buttons to select a day (1-31). Yearly tasks use month buttons followed by valid day buttons. «Ежекогдашние» tasks use year, month, and day buttons in that order; the year selector offers 12 years beginning with the current effective year. Dates are never requested as formatted text when they can be selected. The bot calculates the nearest upcoming occurrence for monthly and yearly schedules. Monthly and yearly schedule anchors retain the requested day even when the first occurrence is clamped to a shorter month or a non-leap year. All categories use the same calendar engine. New task creation asks for a task name and then offers an optional description. The `🚫` button leaves the description empty. See [interface conventions](docs/INTERFACE_CONVENTIONS.md) for the shared meaning of this symbol. Tasks without a description use an empty string.
+Daily tasks start on the current effective date automatically. Monthly tasks use buttons to select a day (1-31). Yearly tasks use month buttons followed by valid day buttons. «Ежекогдашние» tasks use year, month, and day buttons in that order; the year selector offers 12 years beginning with the current effective year. Dates are never requested as formatted text when they can be selected. The bot calculates the nearest upcoming occurrence for monthly and yearly schedules. Monthly and yearly schedule anchors retain the requested day even when the first occurrence is clamped to a shorter month or a non-leap year. All categories use the same calendar engine. New task creation asks for a task name and then offers an optional description. The `🚫` button leaves the description empty. See [interface conventions](docs/INTERFACE_CONVENTIONS.md). Tasks without a description use an empty string.
 
 ## Ежеразовые задачи
 
@@ -66,14 +62,19 @@ The D1 `state_json` record already contains the canonical periodic task model. T
 
 ## Deployment
 
-Cloudflare Worker configuration, the D1 binding, and Cron schedule are defined in `wrangler.toml`. Secrets remain in Cloudflare and must never be committed to GitHub. Verify the Workers build and deployed Worker version before claiming production behavior.
+Cloudflare Worker configuration, the D1 binding, and Cron schedule are defined in `wrangler.toml`. Secrets remain in Cloudflare and must never be committed to GitHub.
+
+## Project standards
+
+This repository follows the shared [Project Standards](https://github.com/porugalsaskotom/project-standards). The root `AGENTS.md` links the applicable shared documents and local project-specific extensions.
 
 ## Documentation
 
 - [Interface conventions](docs/INTERFACE_CONVENTIONS.md)
-
 - [Unified recurrence model](docs/RECURRENCE_MODEL.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Development guide](docs/DEVELOPMENT.md)
+- [Architecture reference](docs/ARCHITECTURE.md)
+- [Development reference](docs/DEVELOPMENT.md)
+- [Local architecture standards](project-workflow/architecture.md)
+- [Local development standards](project-workflow/development.md)
 - [Adding a recurrence type](docs/ADDING_RECURRENCE_TYPES.md)
 - [Changelog](CHANGELOG.md)
