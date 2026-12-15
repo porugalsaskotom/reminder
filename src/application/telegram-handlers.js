@@ -71,6 +71,7 @@ if(x.startsWith("taskdeletehome:")||x.startsWith("taskdelete:")){clearPendingFlo
 if(x.startsWith("taskdelconfirmhome:")){let id=+x.slice(19);removeTask(s,id);clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("taskdelconfirm:")){let id=+x.slice(15);removeTask(s,id);clearPendingFlow(s);return showCategory(env,s,d)}
 if(x.startsWith("addtype:")){
+  clearPendingFlow(s);
   const type=x.slice(8);
   const definition=getTaskTypes().find(item=>item.category===type);
   if(!definition?.ui?.creation)return showHome(env,s,d,{tg,deleteMsg,save});
