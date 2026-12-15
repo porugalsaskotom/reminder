@@ -1,8 +1,8 @@
 # reminder architecture
 
-## Naming convention
+## Shared standards
 
-Every user-facing task category name starts with `еж`. This is an intentional project-wide joke: `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, `ежеразовые`, and any future category. Keep internal identifiers such as `type: "once"` unchanged unless a data migration is explicitly designed.
+Follow the project-specific [architecture standards](../project-workflow/architecture.md) and the linked shared Project Standards document.
 
 ## Overview
 
