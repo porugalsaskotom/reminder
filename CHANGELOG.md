@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Improved readability of the callback handler and shared Telegram handler composition without changing interaction behavior.
+- Removed an unused UI dependency from the handler context.
 - Centralized slash-command destinations in a command route map inside `telegram-message-handler.js`.
 - Preserved command aliases, category destinations, and pending-flow cancellation when navigating by command.
 - Documented the command-routing boundary in the development reference.
