@@ -205,7 +205,7 @@ export function createTaskCreationFlow(context) {
     }
     if (s.pending_action === "recurrence_value") {
       const value = Number(text);
-      if (!/^\\d+$/.test(text) || !Number.isSafeInteger(value) || value < 1 || value > 100000) {
+      if (!/^\d+$/.test(text) || !Number.isSafeInteger(value) || value < 1 || value > 100000) {
         return prompt(env, s, d, COPY.validation.recurrenceValue, "recurrence_value");
       }
       s.pending_recurrence = { ...s.pending_recurrence, value };
