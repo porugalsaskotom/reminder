@@ -4,12 +4,6 @@ import {
 import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 import { COPY, recurrenceLabel } from "./copy.js";
 
-import {
-  taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes
-} from "../domain/recurrence.js";
-import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
-import { COPY, recurrenceLabel } from "./copy.js";
-
 function taskScheduleLabel(recurrence) {
   if (recurrence.type !== "periodic") return "";
   const [year, month, day] = recurrence.start_date.split("-").map(Number);
