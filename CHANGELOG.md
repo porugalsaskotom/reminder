@@ -1,3 +1,8 @@
+## Unreleased
+
+- Extracted task creation, recurrence setup, and date selection into `src/application/task-creation-flow.js`.
+- Callback and message handlers now delegate task-creation events to the dedicated flow.
+
 ## 2026-12-15 - separate Telegram message and callback handlers
 
 - Extracted callback-query handling into its own application module
