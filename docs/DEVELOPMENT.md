@@ -19,6 +19,16 @@ This document records implementation-specific contracts for reminder. Follow the
 - `infrastructure/` - D1 and Telegram API
 - `utils/time.js` - shared timezone and effective-day functions
 
+## Effective-day reset and reminders
+
+`worker.js` must use one `resetEffectiveDay()` helper from both webhook and Cron paths. A change of effective day updates `current_day` and clears only `last_reminder_at` and `paused_day`.
+
+- The effective day is calculated with `dayKey(date, reset_at, utc_offset)`; do not use UTC midnight.
+- One-off task completion is permanent and is never reset at the day boundary.
+- Cron remains on the existing 15-minute schedule. Reminder eligibility requires enabled notifications, no pause for the current effective day, at least one active task, and being inside the configured time window.
+- The reminder interval is measured from `last_reminder_at`. A missing or invalid timestamp is treated as no previous reminder, not as a reason to suppress reminders indefinitely.
+- Keep the existing pause semantics: pause-until-tomorrow is tied to the current effective day; resume clears the pause and reminder timestamp.
+- Do not change the Cron schedule, persisted state format, or notification timing policy without a separately agreed behavior change.
 ## Pending interaction state
 
 Only one Telegram interaction flow may be active at a time. `pending_action` identifies that flow; its temporary values (`pending_recurrence`, `pending_task_type`, `pending_task_text`, date selections, `editing_task_id`, `return_view`, and `return_category`) belong to it.
