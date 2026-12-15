@@ -20,7 +20,9 @@ src/
 ├── application/
 │   ├── telegram-handlers.js
 │   └── task-use-cases.js
-├── presentation/\n│   ├── copy.js\n│   └── telegram-ui.js
+├── presentation/
+│   ├── copy.js
+│   └── telegram-ui.js
 ├── infrastructure/
 │   ├── storage.js
 │   └── telegram.js
@@ -79,7 +81,8 @@ Periodic task creation is category-specific and all date choices use Telegram bu
 
 ### Presentation - presentation/
 
-- `copy.js` - the single source of user-facing interface text\n- `telegram-ui.js` - screen rendering, inline keyboards, message management, recurrence labels, and shared task formatting
+- `copy.js` - the single source of user-facing interface text
+- `telegram-ui.js` - screen rendering, inline keyboards, message management, recurrence labels, and shared task formatting
 
 ### Infrastructure - infrastructure/
 
