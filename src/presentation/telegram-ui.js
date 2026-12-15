@@ -1,7 +1,12 @@
 import {
   taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes
 } from "../domain/recurrence.js";
-import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
+import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";\nimport { COPY, recurrenceLabel } from "./copy.js";
+
+import {
+  taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes
+} from "../domain/recurrence.js";
+import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";\nimport { COPY, recurrenceLabel } from "./copy.js";
 
 function recurrenceLabel(recurrence) {
   const value = recurrence.value;
@@ -49,9 +54,9 @@ export function formatTaskLabel(task, state, date) {
 }
 
 function estimate(s, d) {
-  if (!pending(s, d).length) return "нет";
-  if (!s.enabled) return "пауза";
-  if (s.paused_day === key(d, s.reset_at, s.utc_offset)) return "пауза до завтра";
+  if (!pending(s, d).length) return COPY.settings.none;
+  if (!s.enabled) return COPY.settings.paused;
+  if (s.paused_day === key(d, s.reset_at, s.utc_offset)) return COPY.settings.pausedUntilTomorrow;
   let due = s.last_reminder_at
     ? new Date(s.last_reminder_at).getTime() + s.interval * 60000
     : d.getTime();
@@ -61,12 +66,12 @@ function estimate(s, d) {
     if (active(x, s.start, s.end, s.utc_offset)) return fmt(x, s.utc_offset);
     x = new Date(x.getTime() + 900000);
   }
-  return "не рассчитано";
+  return COPY.settings.notCalculated;
 }
 
 function homeKb(s) {
   const rows = pending(s).map(t => [{ text: t.text, callback_data: "currenttask:" + t.id }]);
-  rows.push([{ text: "⚙️ настройки", callback_data: "settings" }]);
+  rows.push([{ text: COPY.buttons.settings, callback_data: "settings" }]);
   return { inline_keyboard: rows };
 }
 
@@ -80,10 +85,10 @@ function settingsText(s, d) {
 
 function settingsKb(s) {
   return { inline_keyboard: [
-    [{ text: "интервал", callback_data: "setinterval" }, { text: "время", callback_data: "sethours" }],
-    [{ text: "начало периода", callback_data: "setreset" }, { text: "часовой пояс", callback_data: "settimezone" }],
-    [{ text: "Ⅱ", callback_data: "pause" }, { text: "▶", callback_data: "resume" }],
-    [{ text: "←", callback_data: "home" }]
+    [{ text: COPY.buttons.interval, callback_data: "setinterval" }, { text: COPY.buttons.time, callback_data: "sethours" }],
+    [{ text: COPY.buttons.periodStart, callback_data: "setreset" }, { text: COPY.buttons.timezone, callback_data: "settimezone" }],
+    [{ text: COPY.buttons.pause, callback_data: "pause" }, { text: COPY.buttons.resume, callback_data: "resume" }],
+    [{ text: COPY.buttons.back, callback_data: "home" }]
   ] };
 }
 
@@ -134,12 +139,12 @@ async function showTaskCategory(env, s, d, category, deps) {
   }]);
   const list = await deps.tg(env, "sendMessage", {
     chat_id: env.CHAT_ID,
-    text: "задачи",
+    text: COPY.buttons.tasks,
     reply_markup: { inline_keyboard: rows }
   });
   const add = await deps.tg(env, "sendMessage", {
     chat_id: env.CHAT_ID,
-    text: "добавить",
+    text: COPY.buttons.add,
     reply_markup: { inline_keyboard: [[{
       text: "➕",
       callback_data: "addtype:" + category
@@ -172,13 +177,13 @@ async function showCurrentTasks(env, s, d, deps) {
 
 async function showHome(env, s, d, deps) {
   await deps.tg(env, "setMyCommands", { commands: [
-    { command: "current_tasks", description: "current tasks" },
-    { command: "one_off_tasks", description: "ежеразовые задачи" },
-    { command: "daily_tasks", description: "ежедневные задачи" },
-    { command: "monthly_tasks", description: "ежемесячные задачи" },
-    { command: "yearly_tasks", description: "ежегодные задачи" },
-    { command: "irregular_tasks", description: "ежекогдашние задачи" },
-    { command: "settings", description: "settings" }
+    { command: "current_tasks", description: COPY.menu.current },
+    { command: "one_off_tasks", description: COPY.menu.once },
+    { command: "daily_tasks", description: COPY.menu.daily },
+    { command: "monthly_tasks", description: COPY.menu.monthly },
+    { command: "yearly_tasks", description: COPY.menu.yearly },
+    { command: "irregular_tasks", description: COPY.menu.irregular },
+    { command: "settings", description: COPY.menu.settings }
   ] });
   s.menu_configured = true;
   return showCurrentTasks(env, s, d, deps);
