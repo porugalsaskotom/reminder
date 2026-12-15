@@ -1,3 +1,9 @@
+## 2026-12-15 - consistent effective-day reset and reminder timing
+
+- Centralized effective-day rollover handling for webhook and Cron execution
+- Treat a missing or invalid previous-reminder timestamp as eligible for the next scheduled reminder
+- Documented reminder eligibility and existing pause semantics
+
 ## 2026-12-15 - consistent Telegram flow cancellation
 
 - Added one helper to clear all temporary interaction state when leaving an unfinished flow
