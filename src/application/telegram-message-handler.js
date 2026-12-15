@@ -1,16 +1,73 @@
 import { renameTask, updateTaskDescription } from "./task-use-cases.js";
 import { COPY } from "../presentation/copy.js";
 
-
 export function createMessageHandler(context) {
-const { tg, deleteMsg, save, showHome, showSettings, showCategory, clearPendingFlow, prompt, showTaskDetail, taskCreation, settingsFlow } = context;
-return async function message(env,s,m,d){await deleteMsg(env,m.message_id);let text=(m.text||"").trim();if(!text)return;let command=text.split(/\s+/)[0].split("@")[0].toLowerCase();if(command==="/current_tasks"){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save})}if(command==="/settings"){clearPendingFlow(s);return showSettings(env,s,d,{tg,deleteMsg,save})}if(command==="/one_off_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"once")}
-if(command==="/daily_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"daily")}
-if(command==="/monthly_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"monthly")}
-if(command==="/yearly_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"yearly")}
-if(command==="/irregular_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"irregular")}if(command==="/start"||command==="/home"){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save})}
-if(s.pending_action==="editname"){if(text.length>180)return prompt(env,s,d,COPY.validation.nameTooLong,"editname");let t=s.tasks.find(t=>t.id===s.editing_task_id);if(!t){clearPendingFlow(s);return showCategory(env,s,d)}renameTask(s,s.editing_task_id,text);clearPendingFlow(s);return showTaskDetail(env,s,t,d)}
-if(s.pending_action==="editdescription"){let description=["—","-",COPY.prompts.skipWord].includes(text.toLowerCase())?"":text;if(description.length>1000)return prompt(env,s,d,COPY.validation.descriptionTooLong,"editdescription");let t=updateTaskDescription(s,s.editing_task_id,description);clearPendingFlow(s);if(!t)return showCategory(env,s,d);return showTaskDetail(env,s,t,d,"all")}
-if (taskCreation.handlesMessage(s)) return taskCreation.handleMessage(env, s, text, d);
-if (settingsFlow.handlesMessage(s)) return settingsFlow.handleMessage(env, s, text, d);
-let back=s.return_view==="category"?showCategory:showSettings;let category=s.return_category||s.current_task_category;clearPendingFlow(s);return back(env,s,d,category)};
+  const {
+    tg, deleteMsg, save, showHome, showSettings, showCategory,
+    clearPendingFlow, prompt, showTaskDetail, taskCreation, settingsFlow
+  } = context;
+
+  const commandRoutes = {
+    "/current_tasks": (env, s, d) => showHome(env, s, d, { tg, deleteMsg, save }),
+    "/settings": (env, s, d) => showSettings(env, s, d, { tg, deleteMsg, save }),
+    "/one_off_tasks": (env, s, d) => showCategory(env, s, d, "once"),
+    "/daily_tasks": (env, s, d) => showCategory(env, s, d, "daily"),
+    "/monthly_tasks": (env, s, d) => showCategory(env, s, d, "monthly"),
+    "/yearly_tasks": (env, s, d) => showCategory(env, s, d, "yearly"),
+    "/irregular_tasks": (env, s, d) => showCategory(env, s, d, "irregular"),
+    "/start": (env, s, d) => showHome(env, s, d, { tg, deleteMsg, save }),
+    "/home": (env, s, d) => showHome(env, s, d, { tg, deleteMsg, save })
+  };
+
+  function handleCommand(command, env, s, d) {
+    const route = commandRoutes[command];
+    if (!route) return false;
+    clearPendingFlow(s);
+    return route(env, s, d);
+  }
+
+  return async function message(env, s, m, d) {
+    await deleteMsg(env, m.message_id);
+    const text = (m.text || "").trim();
+    if (!text) return;
+
+    const command = text.split(/\\s+/)[0].split("@")[0].toLowerCase();
+    const commandResult = handleCommand(command, env, s, d);
+    if (commandResult !== false) return commandResult;
+
+    if (s.pending_action === "editname") {
+      if (text.length > 180) return prompt(env, s, d, COPY.validation.nameTooLong, "editname");
+      const task = s.tasks.find(task => task.id === s.editing_task_id);
+      if (!task) {
+        clearPendingFlow(s);
+        return showCategory(env, s, d);
+      }
+      renameTask(s, s.editing_task_id, text);
+      clearPendingFlow(s);
+      return showTaskDetail(env, s, task, d);
+    }
+
+    if (s.pending_action === "editdescription") {
+      const description = ["—", "-", COPY.prompts.skipWord].includes(text.toLowerCase()) ? "" : text;
+      if (description.length > 1000) {
+        return prompt(env, s, d, COPY.validation.descriptionTooLong, "editdescription");
+      }
+      const task = updateTaskDescription(s, s.editing_task_id, description);
+      clearPendingFlow(s);
+      if (!task) return showCategory(env, s, d);
+      return showTaskDetail(env, s, task, d, "all");
+    }
+
+    if (taskCreation.handlesMessage(s)) {
+      return taskCreation.handleMessage(env, s, text, d);
+    }
+    if (settingsFlow.handlesMessage(s)) {
+      return settingsFlow.handleMessage(env, s, text, d);
+    }
+
+    const back = s.return_view === "category" ? showCategory : showSettings;
+    const category = s.return_category || s.current_task_category;
+    clearPendingFlow(s);
+    return back(env, s, d, category);
+  };
+}
