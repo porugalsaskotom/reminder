@@ -1,3 +1,10 @@
+## 2026-12-15 - consistent Telegram flow cancellation
+
+- Added one helper to clear all temporary interaction state when leaving an unfinished flow
+- Made navigation commands and task/category transitions cancel stale input flows
+- Fixed task-name editing to return to the edited task instead of settings
+- Documented cancellation destinations and the pending-flow lifecycle
+
 ## 2026-12-15 - inherit the shared Git workflow
 
 - Made direct work on `main` the default in Project Standards
