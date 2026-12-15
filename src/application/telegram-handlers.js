@@ -3,6 +3,7 @@ import { clock, dayKey as key, parseUtcOffset } from "../utils/time.js";
 import {
   createTask, renameTask, toggleTaskCompletion, removeTask, updateTaskDescription
 } from "./task-use-cases.js";
+import { COPY } from "../presentation/copy.js";
 
 export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   const { screen, showHome, showSettings, showTaskCategory } = ui;
