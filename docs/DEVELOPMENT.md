@@ -14,7 +14,11 @@ This document records implementation-specific contracts for reminder. Follow the
 
 - `domain/recurrence-engine.js` - pure periodic date arithmetic and task-state rules
 - `domain/recurrence.js` - fixed task-type definitions and shared task-state operations
-- `application/` - user flows and task use cases
+- `application/telegram-handlers.js` - shared Telegram flow helpers and handler composition
+- `application/telegram-callback-handler.js` - callback-query routing and actions
+- `application/telegram-message-handler.js` - text-message routing, prompts, and input handling
+- `application/task-use-cases.js` - task mutations
+- `application/` - other application use cases
 - `presentation/` - Telegram screens and formatting
 - `infrastructure/` - D1 and Telegram API
 - `utils/time.js` - shared timezone and effective-day functions
@@ -29,6 +33,10 @@ This document records implementation-specific contracts for reminder. Follow the
 - The reminder interval is measured from `last_reminder_at`. A missing or invalid timestamp is treated as no previous reminder, not as a reason to suppress reminders indefinitely.
 - Keep the existing pause semantics: pause-until-tomorrow is tied to the current effective day; resume clears the pause and reminder timestamp.
 - Do not change the Cron schedule, persisted state format, or notification timing policy without a separately agreed behavior change.
+## Telegram handler boundaries
+
+`createTelegramHandlers()` composes two separate entry points: callback-query handling and text-message handling. Keep Telegram callback routing in `telegram-callback-handler.js` and message/command/input routing in `telegram-message-handler.js`. Shared flow helpers and dependencies are assembled in `telegram-handlers.js`. Preserve callback identifiers and existing flow semantics when moving code between these modules.
+
 ## Pending interaction state
 
 Only one Telegram interaction flow may be active at a time. `pending_action` identifies that flow; its temporary values (`pending_recurrence`, `pending_task_type`, `pending_task_text`, date selections, `editing_task_id`, `return_view`, and `return_category`) belong to it.
