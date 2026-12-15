@@ -2,8 +2,11 @@
 
 - Extracted notification settings, pause/resume, and settings input validation into `src/application/settings-flow.js`.
 - Callback and message handlers now delegate settings-related events to the dedicated flow.
+- Extracted task creation, recurrence setup, and date selection into `src/application/task-creation-flow.js`.
+- Callback and message handlers now delegate task-creation events to the dedicated flow.
 
-## Unreleased
+- Extracted notification settings, pause/resume, and settings input validation into `src/application/settings-flow.js`.
+- Callback and message handlers now delegate settings-related events to the dedicated flow.
 
 - Extracted task creation, recurrence setup, and date selection into `src/application/task-creation-flow.js`.
 - Callback and message handlers now delegate task-creation events to the dedicated flow.
