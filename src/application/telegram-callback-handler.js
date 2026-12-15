@@ -1,18 +1,15 @@
 import { getTaskTypes } from "../domain/recurrence.js";
-import { dayKey as key } from "../utils/time.js";
 import { toggleTaskCompletion, removeTask } from "./task-use-cases.js";
 import { COPY } from "../presentation/copy.js";
 
 
 export function createCallbackHandler(context) {
-const { tg, deleteMsg, save, screen, showHome, showSettings, showCategory, clearPendingFlow, intervalArg, prompt, showTaskDetail, taskCreation } = context;
+const { tg, deleteMsg, save, screen, showHome, showSettings, showCategory, clearPendingFlow, prompt, showTaskDetail, taskCreation, settingsFlow } = context;
 return async function callback(env,s,c,d){try{await tg(env,"answerCallbackQuery",{callback_query_id:c.id})}catch(e){}let x=c.data||"";
 if(x==="noop")return;
 if (taskCreation.handlesCallback(x)) return taskCreation.handleCallback(env, s, x, d);
 if(x==="home"){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save});}
-if(x==="pause"){return screen(env,s,COPY.prompts.pause,{inline_keyboard:[[{text:COPY.prompts.pauseToday,callback_data:"pause_until_tomorrow"}],[{text:COPY.prompts.pauseForever,callback_data:"pause_forever"}],[{text:COPY.buttons.back,callback_data:"settings"}]]},{tg,deleteMsg,save})}
-if(x==="pause_until_tomorrow"){s.enabled=true;s.paused_day=key(d,s.reset_at,s.utc_offset);s.last_reminder_at=null;return showSettings(env,s,d,{tg,deleteMsg,save})}
-if(x==="pause_forever"){s.enabled=false;s.paused_day=null;s.last_reminder_at=null;return showSettings(env,s,d,{tg,deleteMsg,save})}
+if (settingsFlow.handlesCallback(x)) return settingsFlow.handleCallback(env, s, x, d);
 if(x==="settings"){clearPendingFlow(s);return showSettings(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("category:")){const category=x.slice(9);if(!getTaskTypes().some(item=>item.category===category)){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save});}clearPendingFlow(s);s.current_task_category=category;return showCategory(env,s,d,category);}
 if(x==="all"){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save});}
@@ -29,9 +26,5 @@ if(x.startsWith("taskdelconfirmhome:")){let id=+x.slice(19);removeTask(s,id);cle
 if(x.startsWith("taskdelconfirm:")){let id=+x.slice(15);removeTask(s,id);clearPendingFlow(s);return showCategory(env,s,d)}
 if(x==="remove"){clearPendingFlow(s);s.return_view="category";s.pending_action="remove";let rows=s.tasks.map(t=>[{text:t.text,callback_data:"del:"+t.id}]);rows.push([{text:COPY.buttons.back,callback_data:"settings"}]);await screen(env,s,COPY.prompts.chooseTaskToDelete,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
 if(x.startsWith("del:")){removeTask(s,+x.slice(4));clearPendingFlow(s);return showCategory(env,s,d)}
-if(x==="setinterval"){clearPendingFlow(s);s.return_view="settings";return prompt(env,s,d,COPY.prompts.interval,"setinterval")}
-if(x==="sethours"){clearPendingFlow(s);s.return_view="settings";return prompt(env,s,d,COPY.prompts.hours,"sethours")}
-if(x==="setreset"){clearPendingFlow(s);s.return_view="settings";return prompt(env,s,d,COPY.prompts.reset,"setreset")}
-if(x==="settimezone"){clearPendingFlow(s);s.return_view="settings";return prompt(env,s,d,COPY.prompts.timezone,"settimezone")}
-if(x==="resume"){s.enabled=true;s.paused_day=null;s.last_reminder_at=null;return showSettings(env,s,d,{tg,deleteMsg,save})}return showSettings(env,s,d,{tg,deleteMsg,save})};
+return showSettings(env,s,d,{tg,deleteMsg,save})};
 }
