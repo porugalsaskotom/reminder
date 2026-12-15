@@ -1,13 +1,10 @@
-import { taskState, getTaskTypes, nextMonthlyStartDate, nextYearlyStartDate } from "../domain/recurrence.js";
 import { clock, dayKey as key, parseUtcOffset } from "../utils/time.js";
-import {
-  createTask, renameTask, toggleTaskCompletion, removeTask, updateTaskDescription
-} from "./task-use-cases.js";
+import { renameTask, updateTaskDescription } from "./task-use-cases.js";
 import { COPY } from "../presentation/copy.js";
 
 
 export function createMessageHandler(context) {
-const { tg, deleteMsg, save, ui, screen, showHome, showSettings, showTaskCategory, showCategory, clearPendingFlow, intervalArg, prompt, showTaskDetail, taskCreation } = context;
+const { tg, deleteMsg, save, screen, showHome, showSettings, showCategory, clearPendingFlow, intervalArg, prompt, showTaskDetail, taskCreation } = context;
 return async function message(env,s,m,d){await deleteMsg(env,m.message_id);let text=(m.text||"").trim();if(!text)return;let command=text.split(/\s+/)[0].split("@")[0].toLowerCase();if(command==="/current_tasks"){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save})}if(command==="/settings"){clearPendingFlow(s);return showSettings(env,s,d,{tg,deleteMsg,save})}if(command==="/one_off_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"once")}
 if(command==="/daily_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"daily")}
 if(command==="/monthly_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"monthly")}
