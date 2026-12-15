@@ -59,7 +59,7 @@ if(x==="pause_forever"){s.enabled=false;s.paused_day=null;s.last_reminder_at=nul
 if(x==="settings"){clearPendingFlow(s);return showSettings(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("category:")){const category=x.slice(9);if(!getTaskTypes().some(item=>item.category===category)){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save});}clearPendingFlow(s);s.current_task_category=category;return showCategory(env,s,d,category);}
 if(x==="all"){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save});}
-if(x.startsWith("done:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
+if(x.startsWith("done:")){let t=s.tasks.find(t=>t.id===+x.slice(5));clearPendingFlow(s);if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("currenttask:")){let t=s.tasks.find(t=>t.id===+x.slice(12));clearPendingFlow(s);if(!t)return showHome(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d,"home")}
 if(x.startsWith("tasktogglehome:")){let t=s.tasks.find(t=>t.id===+x.slice(15));clearPendingFlow(s);if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
 if(x.startsWith("tasktoggleall:")){let t=s.tasks.find(t=>t.id===+x.slice(14));clearPendingFlow(s);if(!t)return showCategory(env,s,d);toggleTaskCompletion(s,t.id,d);return showTaskDetail(env,s,t,d,"all")}
