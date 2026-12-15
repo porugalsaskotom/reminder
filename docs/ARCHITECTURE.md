@@ -19,6 +19,10 @@ src/
 │   └── recurrence.js
 ├── application/
 │   ├── telegram-handlers.js
+│   ├── telegram-callback-handler.js
+│   ├── telegram-message-handler.js
+│   ├── task-creation-flow.js
+│   ├── settings-flow.js
 │   └── task-use-cases.js
 ├── presentation/
 │   ├── copy.js
@@ -37,7 +41,7 @@ The command menu exposes current tasks, one command per task category, and setti
 
 ### Entry point - worker.js
 
-Contains Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, and application orchestration. Telegram interaction flows belong in `application/telegram-handlers.js`. The Worker does not contain recurrence rules.
+Contains Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, and application orchestration. Telegram interaction flows belong in the application layer. The Worker does not contain recurrence rules.
 
 ### Domain - domain/
 
@@ -72,7 +76,11 @@ For one-month and one-year recurrence, the engine preserves the old calendar beh
 
 ### Application - application/
 
-- `telegram-handlers.js` - Telegram callback routing and creation/editing flows
+- `telegram-handlers.js` - composition root that assembles the Telegram handlers and shared dependencies
+- `telegram-message-handler.js` - routes incoming text messages and slash commands
+- `telegram-callback-handler.js` - routes callback queries from inline keyboard buttons
+- `task-creation-flow.js` - handles task creation, including category, recurrence, date, name, and description selection
+- `settings-flow.js` - handles settings conversations and notification preferences
 - `task-use-cases.js` - task creation, renaming, description updates, recurrence updates, completion, and deletion
 
 Ежеразовые задачи bypass recurrence selection and use the same name/optional-description flow. Their creation timestamp is recorded automatically. They use the same task detail UI and completion toggle as periodic tasks, but never reset at the period boundary.
