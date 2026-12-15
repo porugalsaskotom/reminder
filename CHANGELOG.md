@@ -1,3 +1,9 @@
+## 2026-12-15 - inherit the shared Git workflow
+
+- Made direct work on `main` the default in Project Standards
+- Removed the repository-specific Git workflow so reminder inherits the shared rule
+- Removed duplicated local verification instructions while retaining the project's deployment and production-data constraints
+
 ## 2026-12-15 - integrate shared Project Standards
 
 - Added local architecture and development standards that extend the shared Project Standards documents
