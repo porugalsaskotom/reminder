@@ -18,6 +18,7 @@ This document records implementation-specific contracts for reminder. Follow the
 - `application/telegram-callback-handler.js` - callback-query routing and actions
 - `application/telegram-message-handler.js` - text-message routing, prompts, and input handling
 - `application/task-creation-flow.js` - task creation, recurrence setup, and date-selection flow
+- `application/settings-flow.js` - notification settings, pause/resume, and settings input validation
 - `application/task-use-cases.js` - task mutations
 - `application/` - other application use cases
 - `presentation/` - Telegram screens and formatting
@@ -36,7 +37,7 @@ This document records implementation-specific contracts for reminder. Follow the
 - Do not change the Cron schedule, persisted state format, or notification timing policy without a separately agreed behavior change.
 ## Telegram handler boundaries
 
-`createTelegramHandlers()` composes two separate entry points: callback-query handling and text-message handling. Keep Telegram callback routing in `telegram-callback-handler.js` and message/command/input routing in `telegram-message-handler.js`. Shared flow helpers and dependencies are assembled in `telegram-handlers.js`. Task creation and recurrence/date selection are encapsulated in `task-creation-flow.js`; callback and message handlers delegate creation-related events to it. Preserve callback identifiers and existing flow semantics when moving code between these modules.
+`createTelegramHandlers()` composes two separate entry points: callback-query handling and text-message handling. Keep Telegram callback routing in `telegram-callback-handler.js` and message/command/input routing in `telegram-message-handler.js`. Shared flow helpers and dependencies are assembled in `telegram-handlers.js`. Task creation and recurrence/date selection are encapsulated in `task-creation-flow.js`; notification settings, pause/resume, and settings input validation are encapsulated in `settings-flow.js`. Callback and message handlers delegate the corresponding events to these flow modules. Preserve callback identifiers and existing flow semantics when moving code between these modules.
 
 ## Pending interaction state
 
