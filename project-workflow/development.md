@@ -6,8 +6,7 @@ Read the shared workflow first. Detailed domain and implementation guidance rema
 
 ## Tests, checks, and deployment
 
-- Follow the shared default: do not write or run tests or automated checks unless the user explicitly asks
-- Do not run builds, linters, syntax checks, CI, or other verification unless explicitly requested
+- Inherit the shared default for tests and automated verification; do not add or run them unless the user explicitly asks
 - Never deploy, publish, or change production resources unless explicitly requested
 - Do not claim checks or deployment succeeded unless they were explicitly requested, performed, and observed
 
