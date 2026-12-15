@@ -2,9 +2,9 @@
 
 ## Task category naming
 
-Every user-facing task category name must begin with `еж`. This is an intentional project-wide joke and applies to all existing and future categories. Examples: `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, `ежеразовые`. Keep internal code identifiers and stored values (for example, `type: "once"`) unchanged; the rule applies to names shown to users and to documentation terminology.
+Every user-facing task category name must begin with `еж`. This is an intentional project-wide joke and applies to all existing and future categories. Examples: `ежеразовые`, `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`. Keep internal code identifiers and stored values (for example, `type: "once"`) unchanged; the rule applies to names shown to users and to documentation terminology.
 
-## Task category screens
+## Telegram command menu\n\nCommand descriptions show category names only, without repeating the word «задачи»: `текущие`, `ежеразовые`, `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `настройки`. Keep existing command identifiers and supported categories unchanged. «Ежекогдашние» represents user-selected intervals; do not introduce a quarterly category unless the product model explicitly supports it.\n\n## Task category screens
 
 - Provide a separate Telegram command for each task category, plus current tasks and settings.
 - A category screen contains only tasks belonging to that category.
