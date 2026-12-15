@@ -1,8 +1,8 @@
 # Unified periodic recurrence model
 
-## Naming convention
+## Naming
 
-Every user-facing task category name must begin with `еж`. This is an intentional project-wide joke. Current names include `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `ежеразовые`. New categories must follow the same rule. Internal identifiers such as `type: "once"` remain unchanged; this convention affects user-facing labels and documentation terminology only.
+User-facing category naming is defined once in [interface conventions](INTERFACE_CONVENTIONS.md).
 
 ## Goal
 
