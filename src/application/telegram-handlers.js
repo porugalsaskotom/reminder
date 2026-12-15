@@ -58,18 +58,18 @@ if(x==="pause_until_tomorrow"){s.enabled=true;s.paused_day=key(d,s.reset_at,s.ut
 if(x==="pause_forever"){s.enabled=false;s.paused_day=null;s.last_reminder_at=null;return showSettings(env,s,d,{tg,deleteMsg,save})}
 if(x==="settings"){clearPendingFlow(s);return showSettings(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("category:")){const category=x.slice(9);if(!getTaskTypes().some(item=>item.category===category)){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save});}clearPendingFlow(s);s.current_task_category=category;return showCategory(env,s,d,category);}
-if(x==="all"){return showHome(env,s,d,{tg,deleteMsg,save});}
+if(x==="all"){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save});}
 if(x.startsWith("done:")){let t=s.tasks.find(t=>t.id===+x.slice(5));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
-if(x.startsWith("currenttask:")){let t=s.tasks.find(t=>t.id===+x.slice(12));if(!t)return showHome(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d,"home")}
-if(x.startsWith("tasktogglehome:")){let t=s.tasks.find(t=>t.id===+x.slice(15));if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
-if(x.startsWith("tasktoggleall:")){let t=s.tasks.find(t=>t.id===+x.slice(14));if(!t)return showCategory(env,s,d);toggleTaskCompletion(s,t.id,d);return showTaskDetail(env,s,t,d,"all")}
+if(x.startsWith("currenttask:")){let t=s.tasks.find(t=>t.id===+x.slice(12));clearPendingFlow(s);if(!t)return showHome(env,s,d,{tg,deleteMsg,save});return showTaskDetail(env,s,t,d,"home")}
+if(x.startsWith("tasktogglehome:")){let t=s.tasks.find(t=>t.id===+x.slice(15));clearPendingFlow(s);if(t)toggleTaskCompletion(s,t.id,d);s.last_reminder_at=null;return showHome(env,s,d,{tg,deleteMsg,save})}
+if(x.startsWith("tasktoggleall:")){let t=s.tasks.find(t=>t.id===+x.slice(14));clearPendingFlow(s);if(!t)return showCategory(env,s,d);toggleTaskCompletion(s,t.id,d);return showTaskDetail(env,s,t,d,"all")}
 if(x.startsWith("task:")){let t=s.tasks.find(t=>t.id===+x.slice(5));clearPendingFlow(s);if(!t)return showCategory(env,s,d);return showTaskDetail(env,s,t,d)}
 if(x.startsWith("taskeditdescription:")){let id=+x.slice(20),t=s.tasks.find(t=>t.id===id);if(!t){clearPendingFlow(s);return showCategory(env,s,d)}s.editing_task_id=id;s.pending_action="editdescription";return prompt(env,s,d,COPY.prompts.editTaskDescription,"editdescription")}
 if(x.startsWith("taskeditname:")){let id=+x.slice(13),t=s.tasks.find(t=>t.id===id);if(!t){clearPendingFlow(s);return showCategory(env,s,d)}s.editing_task_id=id;s.pending_action="editname";return prompt(env,s,d,COPY.prompts.editTaskName,"editname")}
 if(x.startsWith("tasktoggle:")){toggleTaskCompletion(s,+x.slice(11),d);return showCategory(env,s,d)}
-if(x.startsWith("taskdeletehome:")||x.startsWith("taskdelete:")){let fromHome=x.startsWith("taskdeletehome:"),id=+x.slice(fromHome?15:11),t=s.tasks.find(t=>t.id===id);if(!t)return fromHome?showHome(env,s,d,{tg,deleteMsg,save}):showCategory(env,s,d);await screen(env,s,COPY.prompts.deleteTask(t.text),{inline_keyboard:[[{text:COPY.buttons.confirmDelete,callback_data:(fromHome?"taskdelconfirmhome:":"taskdelconfirm:")+id}],[{text:COPY.buttons.back,callback_data:fromHome?"home":"category:"+(s.current_task_category||"once")}]]},{tg,deleteMsg,save});return save(env,s)}
-if(x.startsWith("taskdelconfirmhome:")){let id=+x.slice(19);removeTask(s,id);return showHome(env,s,d,{tg,deleteMsg,save})}
-if(x.startsWith("taskdelconfirm:")){let id=+x.slice(15);removeTask(s,id);return showCategory(env,s,d)}
+if(x.startsWith("taskdeletehome:")||x.startsWith("taskdelete:")){clearPendingFlow(s);let fromHome=x.startsWith("taskdeletehome:"),id=+x.slice(fromHome?15:11),t=s.tasks.find(t=>t.id===id);if(!t)return fromHome?showHome(env,s,d,{tg,deleteMsg,save}):showCategory(env,s,d);await screen(env,s,COPY.prompts.deleteTask(t.text),{inline_keyboard:[[{text:COPY.buttons.confirmDelete,callback_data:(fromHome?"taskdelconfirmhome:":"taskdelconfirm:")+id}],[{text:COPY.buttons.back,callback_data:fromHome?"home":"category:"+(s.current_task_category||"once")}]]},{tg,deleteMsg,save});return save(env,s)}
+if(x.startsWith("taskdelconfirmhome:")){let id=+x.slice(19);removeTask(s,id);clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save})}
+if(x.startsWith("taskdelconfirm:")){let id=+x.slice(15);removeTask(s,id);clearPendingFlow(s);return showCategory(env,s,d)}
 if(x.startsWith("addtype:")){
   const type=x.slice(8);
   const definition=getTaskTypes().find(item=>item.category===type);
@@ -167,7 +167,7 @@ if(command==="/monthly_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"
 if(command==="/yearly_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"yearly")}
 if(command==="/irregular_tasks"){clearPendingFlow(s);return showCategory(env,s,d,"irregular")}if(command==="/start"||command==="/home"){clearPendingFlow(s);return showHome(env,s,d,{tg,deleteMsg,save})}
 if(s.pending_action==="editname"){if(text.length>180)return prompt(env,s,d,COPY.validation.nameTooLong,"editname");let t=s.tasks.find(t=>t.id===s.editing_task_id);if(!t){clearPendingFlow(s);return showCategory(env,s,d)}renameTask(s,s.editing_task_id,text);clearPendingFlow(s);return showTaskDetail(env,s,t,d)}
-if(s.pending_action==="editdescription"){let description=["-",COPY.prompts.skipWord].includes(text.toLowerCase())?"":text;if(description.length>1000)return prompt(env,s,d,COPY.validation.descriptionTooLong,"editdescription");let t=updateTaskDescription(s,s.editing_task_id,description);clearPendingFlow(s);if(!t)return showCategory(env,s,d);return showTaskDetail(env,s,t,d,"all")}
+if(s.pending_action==="editdescription"){let description=["—","-",COPY.prompts.skipWord].includes(text.toLowerCase())?"":text;if(description.length>1000)return prompt(env,s,d,COPY.validation.descriptionTooLong,"editdescription");let t=updateTaskDescription(s,s.editing_task_id,description);clearPendingFlow(s);if(!t)return showCategory(env,s,d);return showTaskDetail(env,s,t,d,"all")}
 if(["recurrence_start_date","recurrence_month_day","recurrence_year_date"].includes(s.pending_action))return save(env,s);
 if(s.pending_action==="recurrence_value"){
   const value=Number(text);
