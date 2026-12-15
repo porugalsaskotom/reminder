@@ -1,3 +1,11 @@
+## 2026-12-15 - integrate shared Project Standards
+
+- Added local architecture and development standards that extend the shared Project Standards documents
+- Updated `AGENTS.md` to route agents to relevant shared standards and local project constraints
+- Removed `PROJECT_WORKFLOW.md` and `WRITING_RULES.md`; their shared guidance now has one canonical source
+- Kept reminder-specific architecture, recurrence, Telegram interaction, and production-data constraints in local documentation
+- Removed repeated category naming guidance in favor of the interface conventions document
+
 ## 2026-12-15 - category-specific task navigation
 
 - Replaced the combined all-tasks command and screen with separate commands for ежеразовые, ежедневные, ежемесячные, ежегодные, and ежекогдашние tasks
