@@ -29,7 +29,7 @@ export const COPY = {
     pauseForever: "бессрочно", interval: "напиши интервал в формате чч:мм",
     hours: "напиши время уведомлений в формате чч:мм-чч:мм",
     reset: "напиши время начала периода в формате чч:мм",
-    timezone: "напиши смещение utc в формате +чч:мм или -чч:мм"
+    timezone: "напиши смещение utc в формате +чч:мм или -чч:мм",\n    chooseTaskToDelete: "выбери задачу для удаления",\n    skipWord: "пропустить"
   },
   validation: {
     nameTooLong: "название слишком длинное, попробуй короче",
@@ -38,7 +38,7 @@ export const COPY = {
     invalidHours: "формат времени: чч:мм-чч:мм",
     invalidReset: "неверный формат. используй чч:мм",
     invalidTimezone: "неверный формат. используй +чч:мм или -чч:мм (от -12:00 до +14:00)",
-    recurrenceValue: "введи целое число от 1 до 100000"
+    recurrenceValue: "введи целое число от 1 до 100000",\n    recurrenceAmount: unit => "сколько " + unit + "? напиши целое число"
   },
   settings: {
     nextReminder: "следующее уведомление: ",
@@ -50,7 +50,7 @@ export const COPY = {
     notCalculated: "не рассчитано"
   },
   recurrence: {
-    intervalForms: {
+    units: { day: "дней", week: "недель", month: "месяцев", year: "лет" },\n    intervalForms: {
       day: ["день", "дня", "дней"],
       week: ["неделю", "недели", "недель"],
       month: ["месяц", "месяца", "месяцев"],
