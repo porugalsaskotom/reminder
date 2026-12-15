@@ -36,4 +36,4 @@ The icon-only symbol `←` means **return to the previous screen**.
 - Use the arrow alone, without labels such as “к задачам”, “к текущим задачам”, “отмена”, or “назад”.
 - From a nested screen, return to the screen from which the user entered it.\n- Returning from an input prompt cancels the unfinished action and clears its temporary state. Editing a task name or description returns to that task’s detail screen; task creation returns to its category; settings inputs return to settings.
 - From a top-level screen, preserve the existing fallback destination (currently the current-task list).
-- Keep the existing callback/navigation behavior; this convention changes the button label, not the destination.
+- Preserve callback identifiers unless a behavior change is required to make cancellation consistent.
