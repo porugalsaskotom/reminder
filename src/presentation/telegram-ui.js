@@ -1,35 +1,14 @@
 import {
   taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes
 } from "../domain/recurrence.js";
-import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";\nimport { COPY, recurrenceLabel } from "./copy.js";
+import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
+import { COPY, recurrenceLabel } from "./copy.js";
 
 import {
   taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes
 } from "../domain/recurrence.js";
-import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";\nimport { COPY, recurrenceLabel } from "./copy.js";
-
-function recurrenceLabel(recurrence) {
-  const value = recurrence.value;
-  const forms = {
-    day: value % 10 === 1 && value % 100 !== 11 ? "день" :
-      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "дня" : "дней",
-    week: value % 10 === 1 && value % 100 !== 11 ? "неделю" :
-      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "недели" : "недель",
-    month: value % 10 === 1 && value % 100 !== 11 ? "месяц" :
-      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "месяца" : "месяцев",
-    year: value % 10 === 1 && value % 100 !== 11 ? "год" :
-      value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? "года" : "лет"
-  };
-  if (value === 1) {
-    return {
-      day: "раз в день",
-      week: "раз в неделю",
-      month: "раз в месяц",
-      year: "раз в год"
-    }[recurrence.unit];
-  }
-  return "раз в " + value + " " + forms[recurrence.unit];
-}
+import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
+import { COPY, recurrenceLabel } from "./copy.js";
 
 function taskScheduleLabel(recurrence) {
   if (recurrence.type !== "periodic") return "";
@@ -77,10 +56,14 @@ function homeKb(s) {
 
 function settingsText(s, d) {
   return "следующее уведомление: " + estimate(s, d) +
-    "\nинтервал уведомлений: " + it(s.interval) +
-    "\nвремя уведомлений: " + s.start + "-" + s.end +
-    "\nвремя начала периода: " + s.reset_at +
-    "\nчасовой пояс: " + (s.utc_offset || "+04:00");
+    "
+интервал уведомлений: " + it(s.interval) +
+    "
+время уведомлений: " + s.start + "-" + s.end +
+    "
+время начала периода: " + s.reset_at +
+    "
+часовой пояс: " + (s.utc_offset || "+04:00");
 }
 
 function settingsKb(s) {
