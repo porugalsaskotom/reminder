@@ -141,13 +141,17 @@ The description is optional for new tasks. Its prompt provides an icon-only `ðŸš
 
 - `domain/recurrence-engine.js`: pure calendar arithmetic and occurrence calculation.
 - `domain/recurrence.js`: fixed category presets and shared task-state operations; there is no dynamic strategy registry or legacy-format fallback.
-- `application/task-use-cases.js`: creation and recurrence updates through use cases.
-- `application/telegram-handlers.js`: date, unit, interval, name, and optional-description prompts.
+- `application/telegram-handlers.js`: composition root that assembles the message and callback handlers and shared dependencies.
+- `application/telegram-message-handler.js`: incoming text messages and slash-command routing.
+- `application/telegram-callback-handler.js`: inline-keyboard callback routing.
+- `application/task-creation-flow.js`: task creation, including date, unit, interval, name, and optional-description prompts.
+- `application/settings-flow.js`: settings conversations and notification preferences.
+- `application/task-use-cases.js`: task creation and updates through application use cases.
 - `presentation/telegram-ui.js`: recurrence labels and task grouping.
-- `infrastructure/storage.js`: state load plus idempotent state migration and persistence.
-- `worker.js`: unchanged orchestration role; no recurrence rules belong here.
+- `infrastructure/storage.js`: D1 state loading/saving and configuration-default merging; it does not perform schema migrations.
+- `worker.js`: Cloudflare request/scheduled entry point and orchestration; no recurrence rules belong here.
 
-The shared engine is composed into the periodic strategy. Avoid duplicating date arithmetic in presentation or handlers.
+The shared engine is composed into the periodic task logic. Avoid duplicating date arithmetic in presentation or handlers.
 
 ## Delivery sequence
 
