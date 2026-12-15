@@ -140,9 +140,9 @@ if(x.startsWith("periodunit:")){
   if(!["day","week","month","year"].includes(unit)||s.pending_action!=="recurrence_unit")return;
   s.pending_recurrence={...s.pending_recurrence,unit};
   s.pending_action="recurrence_value";
-  return prompt(env,s,d,"сколько "+({day:"дней",week:"недель",month:"месяцев",year:"лет"}[unit])+"? напиши целое число","recurrence_value");
+  return prompt(env,s,d,COPY.validation.recurrenceAmount(COPY.recurrence.units[unit]),"recurrence_value");
 }
-if(x==="remove"){s.return_view="category";s.pending_action="remove";let rows=s.tasks.map(t=>[{text:t.text,callback_data:"del:"+t.id}]);rows.push([{text:COPY.buttons.back,callback_data:"settings"}]);await screen(env,s,"выбери задачу для удаления",{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
+if(x==="remove"){s.return_view="category";s.pending_action="remove";let rows=s.tasks.map(t=>[{text:t.text,callback_data:"del:"+t.id}]);rows.push([{text:COPY.buttons.back,callback_data:"settings"}]);await screen(env,s,COPY.prompts.chooseTaskToDelete,{inline_keyboard:rows},{tg,deleteMsg,save});return save(env,s)}
 if(x.startsWith("del:")){removeTask(s,+x.slice(4));s.pending_action=null;return showCategory(env,s,d)}
 if(x==="setinterval"){s.return_view="settings";return prompt(env,s,d,COPY.prompts.interval,"setinterval")}
 if(x==="sethours"){s.return_view="settings";return prompt(env,s,d,COPY.prompts.hours,"sethours")}
@@ -155,7 +155,7 @@ if(command==="/monthly_tasks")return showCategory(env,s,d,"monthly");
 if(command==="/yearly_tasks")return showCategory(env,s,d,"yearly");
 if(command==="/irregular_tasks")return showCategory(env,s,d,"irregular");if(command==="/start"||command==="/home")return showHome(env,s,d,{tg,deleteMsg,save});
 if(s.pending_action==="editname"){if(text.length>180)return prompt(env,s,d,COPY.validation.nameTooLong,"editname");let t=s.tasks.find(t=>t.id===s.editing_task_id);if(!t){s.pending_action=null;s.editing_task_id=null;return showCategory(env,s,d)}renameTask(s,s.editing_task_id,text);s.pending_action=null;s.editing_task_id=null;return showTaskDetail(env,s,t,d)}
-if(s.pending_action==="editdescription"){let description=["—","-","пропустить"].includes(text.toLowerCase())?"":text;if(description.length>1000)return prompt(env,s,d,COPY.validation.descriptionTooLong,"editdescription");let t=updateTaskDescription(s,s.editing_task_id,description);s.pending_action=null;s.editing_task_id=null;if(!t)return showCategory(env,s,d);return showTaskDetail(env,s,t,d,"all")}
+if(s.pending_action==="editdescription"){let description=["-",COPY.prompts.skipWord].includes(text.toLowerCase())?"":text;if(description.length>1000)return prompt(env,s,d,COPY.validation.descriptionTooLong,"editdescription");let t=updateTaskDescription(s,s.editing_task_id,description);s.pending_action=null;s.editing_task_id=null;if(!t)return showCategory(env,s,d);return showTaskDetail(env,s,t,d,"all")}
 if(["recurrence_start_date","recurrence_month_day","recurrence_year_date"].includes(s.pending_action))return save(env,s);
 if(s.pending_action==="recurrence_value"){
   const value=Number(text);
