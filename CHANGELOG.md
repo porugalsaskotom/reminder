@@ -1,15 +1,8 @@
 ## Unreleased
 
-- Extracted notification settings, pause/resume, and settings input validation into `src/application/settings-flow.js`.
-- Callback and message handlers now delegate settings-related events to the dedicated flow.
-- Extracted task creation, recurrence setup, and date selection into `src/application/task-creation-flow.js`.
-- Callback and message handlers now delegate task-creation events to the dedicated flow.
-
-- Extracted notification settings, pause/resume, and settings input validation into `src/application/settings-flow.js`.
-- Callback and message handlers now delegate settings-related events to the dedicated flow.
-
-- Extracted task creation, recurrence setup, and date selection into `src/application/task-creation-flow.js`.
-- Callback and message handlers now delegate task-creation events to the dedicated flow.
+- Centralized slash-command destinations in a command route map inside `telegram-message-handler.js`.
+- Preserved command aliases, category destinations, and pending-flow cancellation when navigating by command.
+- Documented the command-routing boundary in the development reference.
 
 ## 2026-12-15 - separate Telegram message and callback handlers
 
