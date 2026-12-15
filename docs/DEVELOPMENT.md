@@ -19,6 +19,20 @@ This document records implementation-specific contracts for reminder. Follow the
 - `infrastructure/` - D1 and Telegram API
 - `utils/time.js` - shared timezone and effective-day functions
 
+## Pending interaction state
+
+Only one Telegram interaction flow may be active at a time. `pending_action` identifies that flow; its temporary values (`pending_recurrence`, `pending_task_type`, `pending_task_text`, date selections, `editing_task_id`, `return_view`, and `return_category`) belong to it.
+
+- Use `clearPendingFlow()` when navigation leaves the active flow, including navigation to the current-task list, settings, a task category, or another task detail.
+- The back button in task-name or task-description editing returns to that task's detail screen.
+- The back button during task creation returns to the originating category.
+- The back button during a settings prompt returns to settings.
+- Successful completion of a flow clears all its temporary values before rendering the destination screen.
+- Invalid input keeps the current flow active and repeats its prompt.
+- A navigation command or callback must never leave a stale `pending_action` that can consume the user's next unrelated message.
+
+Do not persist new workflow state or change the `state_json` schema just to enforce these rules.
+
 ## Periodic recurrence contract
 
 Periodic tasks use `recurrence: { type: "periodic", start_date, unit, value }`. ежеразовые задачи use `type: "once"`, `created_at`, and nullable `completed_at`, with no recurrence field.
