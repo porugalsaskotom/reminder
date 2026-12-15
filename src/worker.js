@@ -8,10 +8,20 @@ const { showHome } = telegramUI;
 
 const handlers = createTelegramHandlers({ tg, deleteMsg, save, ui: telegramUI });
 
+function resetEffectiveDay(s, date) {
+  const today = key(date, s.reset_at, s.utc_offset);
+  if (s.current_day === today) return;
+
+  s.current_day = today;
+  s.last_reminder_at = null;
+  s.paused_day = null;
+}
+
 async function remind(env, s, d) {
   if (!s.enabled || s.paused_day === key(d, s.reset_at, s.utc_offset) || !pending(s, d).length || !active(d, s.start, s.end, s.utc_offset)) return;
-  const due = !s.last_reminder_at ||
-    d.getTime() - new Date(s.last_reminder_at).getTime() >= s.interval * 60000;
+  const lastReminderAt = s.last_reminder_at ? Date.parse(s.last_reminder_at) : NaN;
+  const due = !Number.isFinite(lastReminderAt) ||
+    d.getTime() - lastReminderAt >= s.interval * 60000;
   if (!due) return;
   await showHome(env, s, d, { tg, deleteMsg, save });
   s.last_reminder_at = d.toISOString();
@@ -29,12 +39,7 @@ export default {
     const update = await req.json();
     const date = new Date();
     const currentState = await state(env);
-    const today = key(date, currentState.reset_at, currentState.utc_offset);
-    if (currentState.current_day !== today) {
-      currentState.current_day = today;
-      currentState.last_reminder_at = null;
-      currentState.paused_day = null;
-    }
+    resetEffectiveDay(currentState, date);
     if (update.callback_query) {
       await handlers.callback(env, currentState, update.callback_query, date);
     } else if (update.message && String(update.message.chat.id) === String(env.CHAT_ID)) {
@@ -47,12 +52,7 @@ export default {
   async scheduled(event, env) {
     const date = new Date();
     const currentState = await state(env);
-    const today = key(date, currentState.reset_at, currentState.utc_offset);
-    if (currentState.current_day !== today) {
-      currentState.current_day = today;
-      currentState.last_reminder_at = null;
-      currentState.paused_day = null;
-    }
+    resetEffectiveDay(currentState, date);
     await remind(env, currentState, date);
     await save(env, currentState);
   }
