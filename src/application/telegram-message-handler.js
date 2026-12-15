@@ -31,7 +31,7 @@ export function createMessageHandler(context) {
     const text = (m.text || "").trim();
     if (!text) return;
 
-    const command = text.split(/\\s+/)[0].split("@")[0].toLowerCase();
+    const command = text.split(/\s+/)[0].split("@")[0].toLowerCase();
     const commandResult = handleCommand(command, env, s, d);
     if (commandResult !== false) return commandResult;
 
