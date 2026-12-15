@@ -14,9 +14,9 @@ Before changing recurrence behavior, read [RECURRENCE_MODEL.md](RECURRENCE_MODEL
 
 Do not add recurrence rules to Telegram handlers, presentation, storage, or `worker.js`.
 
-## User-facing naming convention
+## User-facing labels
 
-Every task category label shown to users must begin with `еж`. This is an intentional project-wide joke. Existing examples are `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `ежеразовые`. New categories must follow the same convention. Internal identifiers (such as `once`) are not user-facing labels and should remain stable unless a migration is planned.
+Follow the category naming rule in [interface conventions](INTERFACE_CONVENTIONS.md). Keep internal identifiers separate from user-facing labels.
 
 ## Requirements
 
