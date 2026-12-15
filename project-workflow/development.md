@@ -4,14 +4,6 @@ This document extends the shared [Development workflow](https://github.com/porug
 
 Read the shared workflow first. Detailed domain and implementation guidance remains in [docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md).
 
-## Git workflow
-
-- Work directly on `main` for ordinary changes
-- Do not create feature branches or pull requests
-- Review the complete proposed diff against the current `main` before writing changes
-- Commit focused, reviewed changes directly to `main`
-- Never force-push or rewrite published history
-
 ## Tests, checks, and deployment
 
 - Follow the shared default: do not write or run tests or automated checks unless the user explicitly asks
