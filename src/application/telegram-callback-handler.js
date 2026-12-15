@@ -7,7 +7,7 @@ import { COPY } from "../presentation/copy.js";
 
 
 export function createCallbackHandler(context) {
-const { tg, deleteMsg, save, ui, screen, showHome, showSettings, showTaskCategory, showCategory, clearPendingFlow, intervalArg, prompt, dateChoices, monthDays, MONTHS, chooseDateUnit, showTaskDetail, finishNewTask, taskState, getTaskTypes, nextMonthlyStartDate, nextYearlyStartDate, clock, key, parseUtcOffset, createTask, renameTask, toggleTaskCompletion, removeTask, updateTaskDescription, COPY } = context;
+const { tg, deleteMsg, save, ui, screen, showHome, showSettings, showTaskCategory, showCategory, clearPendingFlow, intervalArg, prompt, dateChoices, monthDays, MONTHS, chooseDateUnit, showTaskDetail, finishNewTask } = context;
 return async function callback(env,s,c,d){try{await tg(env,"answerCallbackQuery",{callback_query_id:c.id})}catch(e){}let x=c.data||"";
 if(x==="noop")return;
 if(x==="recurrence_description_empty"){
