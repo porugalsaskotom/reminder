@@ -33,6 +33,8 @@ export const COPY = {
   },
   validation: {
     nameTooLong: "название слишком длинное, попробуй короче",
+    taskNameRequired: "название не может быть пустым, напиши его ещё раз",
+    taskCreationFailed: "не получилось создать задачу, попробуй ещё раз или вернись назад",
     descriptionTooLong: "описание слишком длинное, попробуй короче",
     invalidInterval: "формат интервала: чч:мм",
     invalidHours: "формат времени: чч:мм-чч:мм",
