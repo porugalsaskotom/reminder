@@ -181,6 +181,6 @@ export function createCallbackHandler(context) {
       return showCategory(env, s, d);
     }
 
-    return showSettings(env, s, d, { tg, deleteMsg, save });
+    return;
   };
 }
