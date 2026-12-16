@@ -30,8 +30,9 @@ function estimate(s, d) {
   if (!pending(s, d).length) return COPY.settings.none;
   if (!s.enabled) return COPY.settings.paused;
   if (s.paused_day === key(d, s.reset_at, s.utc_offset)) return COPY.settings.pausedUntilTomorrow;
-  let due = s.last_reminder_at
-    ? new Date(s.last_reminder_at).getTime() + s.interval * 60000
+  const lastReminderAt = s.last_reminder_at ? Date.parse(s.last_reminder_at) : NaN;
+  let due = Number.isFinite(lastReminderAt)
+    ? lastReminderAt + s.interval * 60000
     : d.getTime();
   due = Math.max(due, d.getTime());
   let x = new Date(Math.ceil(due / 900000) * 900000);
