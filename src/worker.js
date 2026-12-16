@@ -40,7 +40,10 @@ export default {
     const date = new Date();
     const currentState = await state(env);
     resetEffectiveDay(currentState, date);
-    if (update.callback_query) {
+    if (
+      update.callback_query?.message &&
+      String(update.callback_query.message.chat.id) === String(env.CHAT_ID)
+    ) {
       await handlers.callback(env, currentState, update.callback_query, date);
     } else if (update.message && String(update.message.chat.id) === String(env.CHAT_ID)) {
       await handlers.message(env, currentState, update.message, date);
