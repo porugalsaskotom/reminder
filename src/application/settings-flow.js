@@ -79,8 +79,14 @@ export function createSettingsFlow(context) {
       s.end = match[2];
     } else if (s.pending_action === "setreset") {
       if (clock(text) === null) return prompt(env, s, d, COPY.validation.invalidReset, "setreset");
+      const previousDay = key(d, s.reset_at, s.utc_offset);
+      const nextDay = key(d, text, s.utc_offset);
       s.reset_at = text;
-      s.current_day = key(d, s.reset_at, s.utc_offset);
+      s.current_day = nextDay;
+      if (previousDay !== nextDay) {
+        s.last_reminder_at = null;
+        s.paused_day = null;
+      }
     }
 
     const back = s.return_view === "category" ? showCategory : showSettings;
