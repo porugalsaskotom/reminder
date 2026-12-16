@@ -50,12 +50,18 @@ export function createTaskCreationFlow(context) {
   async function finishNewTask(env, s, description, d) {
     const category = s.return_category || s.current_task_category ||
       (s.pending_task_type === "once" ? "once" : s.pending_recurrence?.category);
-    createTask(s, {
+    const task = createTask(s, {
       text: s.pending_task_text,
       description,
       recurrence: s.pending_recurrence,
       type: s.pending_task_type || "periodic"
     }, d);
+    if (!task) {
+      if (!s.pending_task_text?.trim()) {
+        return prompt(env, s, d, COPY.validation.taskNameRequired, "recurrence_text");
+      }
+      return prompt(env, s, d, COPY.validation.taskCreationFailed, "recurrence_description");
+    }
     clearPendingFlow(s);
     return showCategory(env, s, category);
   }
