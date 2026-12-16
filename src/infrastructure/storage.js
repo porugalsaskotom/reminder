@@ -11,7 +11,14 @@ export async function loadState(env) {
     return initialState;
   }
 
-  return { ...DEFAULT_STATE, ...JSON.parse(row.state_json) };
+  let storedState;
+  try {
+    storedState = JSON.parse(row.state_json);
+  } catch (error) {
+    throw new Error("Failed to parse bot_state.state_json for id=1", { cause: error });
+  }
+
+  return { ...DEFAULT_STATE, ...storedState };
 }
 
 export async function saveState(env, state) {
