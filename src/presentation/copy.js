@@ -10,7 +10,7 @@ export const COPY = {
   },
   months: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"],
   buttons: {
-    back: "←", skip: "🚫", add: "добавить", tasks: "задачи",
+    back: "←", add: "добавить", tasks: "задачи",
     settings: "⚙️ настройки", editName: "✏️ название",
     editDescription: "✏️ описание", delete: "🗑 удалить",
     confirmDelete: "да, точно удалить", pause: "Ⅱ", resume: "▶",
@@ -21,7 +21,7 @@ export const COPY = {
     chooseMonthDay: "выбери число месяца", chooseMonth: "выбери месяц",
     chooseYear: "выбери год", chooseDay: "выбери день",
     chooseYearDay: "выбери день месяца", recurrenceUnit: "как часто повторять задачу?",
-    taskName: "напиши название задачи", taskDescription: "напиши описание задачи",
+    taskName: "напиши название задачи",
     editTaskName: "напиши новое название задачи",
     editTaskDescription: "напиши новое описание или отправь - чтобы удалить его",
     deleteTask: text => "точно удалить задачу «" + text + "»?\n\nона будет удалена без возможности восстановления",
