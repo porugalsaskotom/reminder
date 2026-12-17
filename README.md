@@ -62,6 +62,8 @@ The D1 `state_json` record already contains the canonical periodic task model. T
 
 ## Deployment
 
+The Cloudflare Worker is deployed automatically from the Git repository. Commits pushed to the production branch `main` are expected to trigger Cloudflare's Git integration, which builds and deploys the Worker without a manual `wrangler deploy` step. GitHub Actions are not required for this deployment path.
+
 Cloudflare Worker configuration, the D1 binding, and Cron schedule are defined in `wrangler.toml`. Secrets remain in Cloudflare and must never be committed to GitHub.
 
 ## Project standards
