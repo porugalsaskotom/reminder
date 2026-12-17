@@ -101,9 +101,15 @@ Periodic task creation is category-specific and all date choices use Telegram bu
 
 - `time.js` - fixed UTC-offset parsing, effective local day keys, time windows, and formatting
 
+## Telegram webhook idempotency
+
+Every Telegram webhook update is claimed in the `telegram_updates` D1 table using its `update_id` as the primary key. The claim is atomic, so concurrent deliveries of the same update cannot both start processing. Successfully handled updates are retained for 30 days; older completed records are pruned during subsequent claims. Failed handlers release their claim so Telegram can retry. A processing claim can be reclaimed after five minutes if a Worker execution disappears before it can release or complete the claim. This lease avoids permanently blocking an update after a crashed execution, but it leaves a narrow crash window in which an action already persisted by an intermediate flow save could be replayed after lease expiry. This is at-least-once recovery with duplicate suppression, not a distributed exactly-once transaction across D1 and Telegram.
+
+The additive schema is defined in `migrations/0001_telegram_updates.sql`. The migration creates only the update-tracking table and its cleanup index; it does not modify `bot_state` or `state_json`.
+
 ## Stored data
 
-Production `state_json` already uses the canonical periodic task structure. Runtime code does not support legacy recurrence formats and does not run schema migrations. If an old backup ever needs to be restored, convert it deliberately outside the normal request path and verify it before replacing production state.
+Production `state_json` already uses the canonical periodic task structure. Runtime code does not support legacy recurrence formats and does not run state-format migrations. If an old backup ever needs to be restored, convert it deliberately outside the normal request path and verify it before replacing production state.
 
 ## Production infrastructure
 
