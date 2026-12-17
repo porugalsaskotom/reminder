@@ -137,3 +137,8 @@ The shared pending-task selector excludes paused tasks. This removes them from t
 ## Weekly notification pause
 
 The shared pause menu offers «до конца недели» for global and per-task pauses. It ends at the next Monday effective-day boundary, calculated from the current effective date, `reset_at`, and fixed `utc_offset`. A global pause stores this deadline in `paused_until`; it is not cleared when the effective day changes. A task pause stores the same ISO deadline in `notifications_paused_until`. The worker suppresses notifications until the deadline, then the normal 15-minute Cron and reminder interval resume.
+
+
+## Next notification in task details
+
+Task details show the next eligible notification date and time in the configured UTC offset. The estimate accounts for the next task occurrence, temporary task/global pauses, the shared reminder interval, the configured notification window, and the 15-minute Cron cadence. Do not render separate paused/unpaused text in task details; render «нет» when there is no future notification.
