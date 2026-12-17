@@ -18,7 +18,14 @@ export async function loadState(env) {
     throw new Error("Failed to parse bot_state.state_json for id=1", { cause: error });
   }
 
-  return { ...DEFAULT_STATE, ...storedState };
+  const {
+    pending_month_day,
+    pending_year_month,
+    menu_configured,
+    ...currentState
+  } = storedState;
+
+  return { ...DEFAULT_STATE, ...currentState };
 }
 
 export async function saveState(env, state) {
