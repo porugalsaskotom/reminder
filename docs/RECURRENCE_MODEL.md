@@ -185,3 +185,10 @@ The shared engine is composed into the periodic task logic. Avoid duplicating da
 - Canceling from each date-selection step returns to the originating category and clears the pending date-selection state.
 - Existing task dates and recurrence anchors remain unchanged when deploying the new creation flow.
 - Reminders include due periodic tasks and exclude waiting/done tasks.
+
+
+## Per-task notification pause
+
+A task may store `notifications_paused_until` as `null`, an ISO timestamp, or `"forever"`. Missing values in existing task records mean no pause. Pausing affects notification eligibility only; it does not change task completion, recurrence dates, or the periodic schedule anchor.
+
+A temporary pause lasts until the next effective-day boundary, calculated from `reset_at` and `utc_offset`. A permanent pause remains until the user resumes notifications and requires explicit confirmation. Paused tasks are omitted from current-task and reminder lists, but remain in their category list so the user can open the task and resume notifications. When a temporary pause expires, the task returns to the normal reminder cadence; Cron still runs every 15 minutes and the shared reminder interval and time window continue to apply.
