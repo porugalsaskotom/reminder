@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Added per-task notification pauses for the rest of the effective day or permanently with confirmation; paused tasks leave current reminders and remain accessible from their category list
+
 - Create new tasks with an empty description and keep description editing in task details
 - Kept Telegram menu descriptions in lowercase Russian and refreshed the default and `ru` command lists when a menu command is used
 - Serialized webhook and Cron access to `bot_state` with an owner-token D1 lock and recovery lease
