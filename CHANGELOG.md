@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Create new tasks with an empty description and keep description editing in task details
 - Kept Telegram menu descriptions in lowercase Russian and refreshed the default and `ru` command lists when a menu command is used
 - Serialized webhook and Cron access to `bot_state` with an owner-token D1 lock and recovery lease
 - Added the additive `bot_state_lock` migration without altering existing task records
