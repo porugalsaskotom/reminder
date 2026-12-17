@@ -79,19 +79,10 @@ async function screen(env, s, text, keyboard, deps) {
 }
 
 async function cleanOldScreens(env, s, deps) {
-  const ids = [
-    ...(s.section_message_ids || []), s.screen_message_id, s.settings_message_id,
-    s.all_tasks_message_id, s.list_message_ids?.daily, s.main_message_id,
-    s.reminder_message_id
-  ];
+  const ids = [...(s.section_message_ids || []), s.screen_message_id];
   for (const id of new Set(ids)) if (id) await deps.deleteMsg(env, id);
   s.screen_message_id = null;
   s.section_message_ids = [];
-  s.settings_message_id = null;
-  s.all_tasks_message_id = null;
-  s.list_message_ids = {};
-  s.main_message_id = null;
-  s.reminder_message_id = null;
 }
 
 async function showTaskCategory(env, s, d, category, deps) {
