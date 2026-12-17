@@ -1,4 +1,4 @@
-import { clock, dayKey as key, parseUtcOffset } from "../utils/time.js";
+import { clock, dayKey as key, nextWeekStart, parseUtcOffset } from "../utils/time.js";
 import { COPY } from "../presentation/copy.js";
 import { pauseOptionsKeyboard } from "./pause-options.js";
 
@@ -16,7 +16,7 @@ export function createSettingsFlow(context) {
   }
 
   function handlesCallback(data) {
-    return ["pause", "pause_until_tomorrow", "pause_forever", "setinterval",
+    return ["pause", "pause_until_tomorrow", "pause_until_week", "pause_forever", "setinterval",
       "sethours", "setreset", "settimezone", "resume"].includes(data);
   }
 
@@ -24,6 +24,7 @@ export function createSettingsFlow(context) {
     if (data === "pause") {
       return screen(env, s, COPY.prompts.pause, pauseOptionsKeyboard({
         pauseToday: "pause_until_tomorrow",
+        pauseWeek: "pause_until_week",
         pauseForever: "pause_forever",
         back: "settings"
       }), { tg, deleteMsg, save });
@@ -31,18 +32,28 @@ export function createSettingsFlow(context) {
     if (data === "pause_until_tomorrow") {
       s.enabled = true;
       s.paused_day = key(d, s.reset_at, s.utc_offset);
+      s.paused_until = null;
+      s.last_reminder_at = null;
+      return showSettings(env, s, d, { tg, deleteMsg, save });
+    }
+    if (data === "pause_until_week") {
+      s.enabled = true;
+      s.paused_day = null;
+      s.paused_until = new Date(nextWeekStart(d, s.reset_at, s.utc_offset)).toISOString();
       s.last_reminder_at = null;
       return showSettings(env, s, d, { tg, deleteMsg, save });
     }
     if (data === "pause_forever") {
       s.enabled = false;
       s.paused_day = null;
+      s.paused_until = null;
       s.last_reminder_at = null;
       return showSettings(env, s, d, { tg, deleteMsg, save });
     }
     if (data === "resume") {
       s.enabled = true;
       s.paused_day = null;
+      s.paused_until = null;
       s.last_reminder_at = null;
       return showSettings(env, s, d, { tg, deleteMsg, save });
     }
