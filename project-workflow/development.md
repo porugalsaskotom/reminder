@@ -7,8 +7,10 @@ Read the shared workflow first. Detailed domain and implementation guidance rema
 ## Tests, checks, and deployment
 
 - Inherit the shared default for tests and automated verification; do not add or run them unless the user explicitly asks
-- Never deploy, publish, or change production resources unless explicitly requested
-- Do not claim checks or deployment succeeded unless they were explicitly requested, performed, and observed
+- Production deployment is automatic: commits to the production branch `main` are expected to trigger the Cloudflare Git integration and update the Worker
+- Do not run a manual `wrangler deploy` or otherwise initiate a separate deployment as part of ordinary development
+- Do not routinely tell the user that deployment was not run, is needed, or is pending; report deployment only when asked or when a concrete failure/blocker is observed
+- Do not claim a deployment succeeded unless its success was explicitly checked and observed
 
 ## Production data and infrastructure
 
