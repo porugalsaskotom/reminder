@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep monthly and yearly task state continuous between scheduled dates: unfinished tasks stay current until completed; completed tasks reset at the next occurrence
+
 - Show the next eligible notification date and time in task details, including pause and reminder timing; remove the separate pause status text
 
 - Added a shared «до конца недели» pause option for all notifications or one task, ending at the next Monday period boundary
