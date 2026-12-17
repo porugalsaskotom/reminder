@@ -49,8 +49,9 @@ export default {
     }
 
     const claimToken = crypto.randomUUID();
-    const claimed = await claimTelegramUpdate(env, update.update_id, claimToken);
-    if (!claimed) return new Response("duplicate update");
+    const claim = await claimTelegramUpdate(env, update.update_id, claimToken);
+    if (claim === "processed") return new Response("duplicate update");
+    if (claim === "busy") return new Response("update is already processing", { status: 503 });
 
     try {
       const date = new Date();
