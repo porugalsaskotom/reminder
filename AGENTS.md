@@ -66,3 +66,11 @@ Shared standards are the baseline. Read the relevant shared document and any app
 ## Project context
 
 This repository contains a Telegram bot for recurring and one-off tasks, deployed as a Cloudflare Worker and backed by Cloudflare D1. The Worker entry point is `src/worker.js`.
+
+## Deployment behavior
+
+- Treat deployment as automatic for this repository: changes committed to the production branch `main` are expected to be picked up and deployed by the Cloudflare Git integration.
+- Do not run a manual deployment or ask the user to deploy or wait for a manually initiated deployment as part of the normal workflow.
+- Do not routinely mention deployment status, that no deployment command was run, or that deployment is pending. The user understands that committed changes will appear in the running bot after the automatic deployment completes.
+- Mention deployment only when the user asks, when there is concrete evidence of a deployment failure or a blocker, or when a deployment-related decision/action is genuinely required.
+- This is a reminder-specific operational convention, not a shared default for other repositories.
