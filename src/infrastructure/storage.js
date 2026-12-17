@@ -58,9 +58,11 @@ export async function saveStateWithLock(env, state, claimToken) {
   }
 
   const result = await env.DB.prepare(
-    "UPDATE bot_state SET state_json=? WHERE id=1 AND EXISTS (" +
+    "INSERT INTO bot_state(id,state_json) " +
+    "SELECT 1, ? WHERE EXISTS (" +
     "SELECT 1 FROM bot_state_lock " +
-    "WHERE id=1 AND claim_token=? AND claimed_at>?)"
+    "WHERE id=1 AND claim_token=? AND claimed_at>?) " +
+    "ON CONFLICT(id) DO UPDATE SET state_json=excluded.state_json"
   ).bind(JSON.stringify(state), claimToken, now - STATE_LOCK_LEASE_SECONDS).run();
 
   if (result.meta.changes !== 1) {
