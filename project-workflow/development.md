@@ -6,12 +6,13 @@ Read the shared workflow first. Detailed domain and implementation guidance rema
 
 ## Multi-step audits and investigations
 
-When the user authorizes an audit or investigation as a continuing task, follow the shared [Autonomous work mode](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/autonomous-mode.md). Treat the audit as one scope, not as a series of separately authorized chat turns.
+When the user authorizes an audit or investigation as a continuing task, follow the shared [Autonomous work mode](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/autonomous-mode.md). Treat the audit as one continuous process, not as a sequence of separately completed subtasks or separately authorized chat turns.
 
-- Keep working through the remaining in-scope audit areas after each finding or fix
-- Do not stop after reporting one completed section if the next section is already within the authorized audit
-- Never replace the next investigation with a promise or suggestion to do it later
-- Report completion only after the audit scope is covered or the remaining items are explicitly blocked
+- Keep working through all remaining in-scope audit areas after each finding or fix
+- Use progress updates to say what is being investigated and what has been found or changed; do not announce a "next step" instead of doing it
+- Do not stop or end the response merely because one section is complete
+- Pause for the user's input only when a concrete decision genuinely requires it; continue independent work around that blocker
+- Report overall completion only after the full authorized audit scope is covered, or clearly identify the exact remaining items that cannot proceed and why
 
 ## Tests, checks, and deployment
 
