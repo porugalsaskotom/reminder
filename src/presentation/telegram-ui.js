@@ -1,7 +1,7 @@
 import {
   taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes, taskNotificationsPaused, globalNotificationsPaused
 } from "../domain/recurrence.js";
-import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
+import { isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 import { COPY, recurrenceLabel } from "./copy.js";
 
 function taskScheduleLabel(recurrence) {
