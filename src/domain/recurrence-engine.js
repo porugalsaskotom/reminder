@@ -88,30 +88,6 @@ function occurrenceIndex(recurrence, effectiveDate) {
   return occurrence ? index : null;
 }
 
-function dueDateForEffectivePeriod(recurrence, effectiveDate) {
-  const current = parseDate(effectiveDate);
-  const anchor = parseDate(recurrence.start_date);
-  if (!current || !anchor) return null;
-
-  // Preserve the established monthly/yearly behavior: wait until the
-  // scheduled date inside the current calendar month/year.
-  if (recurrence.unit === "month" && recurrence.value === 1) {
-    const anchorDay = recurrence.anchor_day ?? anchor.day;
-    const day = Math.min(anchorDay, daysInMonth(current.year, current.month));
-    return formatDate(new Date(Date.UTC(current.year, current.month - 1, day)));
-  }
-  if (recurrence.unit === "year" && recurrence.value === 1) {
-    const anchorMonth = recurrence.anchor_month ?? anchor.month;
-    const anchorDay = recurrence.anchor_day ?? anchor.day;
-    const day = Math.min(anchorDay, daysInMonth(current.year, anchorMonth));
-    return formatDate(new Date(Date.UTC(current.year, anchorMonth - 1, day)));
-  }
-
-  const index = occurrenceIndex(recurrence, effectiveDate);
-  if (index === null || index < 0) return null;
-  return dateAtIndex(recurrence, index);
-}
-
 export function nextMonthlyStartDate(day, effectiveDate) {
   const current = parseDate(effectiveDate);
   if (!current || !Number.isInteger(day) || day < 1 || day > 31) return null;
@@ -156,11 +132,10 @@ export function periodicTaskDueAt(task, state, date = new Date()) {
   if (!isValidPeriodicRecurrence(recurrence)) return null;
 
   const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
-  if (compareDateKeys(effectiveDate, recurrence.start_date) < 0) return null;
-
-  const dueDate = dueDateForEffectivePeriod(recurrence, effectiveDate);
-  if (!dueDate || compareDateKeys(effectiveDate, dueDate) < 0) return null;
-  return dayStart(dueDate, state.utc_offset, state.reset_at);
+  const index = occurrenceIndex(recurrence, effectiveDate);
+  if (index === null || index < 0) return null;
+  const dueDate = dateAtIndex(recurrence, index);
+  return dueDate ? dayStart(dueDate, state.utc_offset, state.reset_at) : null;
 }
 
 export function periodicTaskState(task, state, date = new Date()) {
@@ -170,9 +145,12 @@ export function periodicTaskState(task, state, date = new Date()) {
   const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
   if (compareDateKeys(effectiveDate, recurrence.start_date) < 0) return "waiting";
 
-  const dueDate = dueDateForEffectivePeriod(recurrence, effectiveDate);
+  const index = occurrenceIndex(recurrence, effectiveDate);
+  if (index === null) return "unsupported";
+  if (index < 0) return "waiting";
+
+  const dueDate = dateAtIndex(recurrence, index);
   if (!dueDate) return "unsupported";
-  if (compareDateKeys(effectiveDate, dueDate) < 0) return "waiting";
 
   const dueAt = dayStart(dueDate, state.utc_offset, state.reset_at);
   const completedAt = task.last_completed_at
@@ -181,7 +159,6 @@ export function periodicTaskState(task, state, date = new Date()) {
   return completedAt >= dueAt ? "done" : "active";
 }
 
-
 export function periodicTaskNextDueAt(task, state, date = new Date()) {
   const recurrence = task?.recurrence;
   if (!isValidPeriodicRecurrence(recurrence)) return null;
@@ -189,35 +166,6 @@ export function periodicTaskNextDueAt(task, state, date = new Date()) {
   const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
   if (compareDateKeys(effectiveDate, recurrence.start_date) < 0) {
     return dayStart(recurrence.start_date, state.utc_offset, state.reset_at);
-  }
-
-  if (recurrence.unit === "month" && recurrence.value === 1) {
-    const dueDate = dueDateForEffectivePeriod(recurrence, effectiveDate);
-    if (dueDate && compareDateKeys(dueDate, effectiveDate) > 0) {
-      return dayStart(dueDate, state.utc_offset, state.reset_at);
-    }
-    const current = parseDate(effectiveDate);
-    let year = current.year;
-    let month = current.month + 1;
-    if (month > 12) { month = 1; year += 1; }
-    const nextDate = formatDate(new Date(Date.UTC(year, month - 1,
-      Math.min(recurrence.anchor_day ?? parseDate(recurrence.start_date).day, daysInMonth(year, month)))));
-    return dayStart(nextDate, state.utc_offset, state.reset_at);
-  }
-
-  if (recurrence.unit === "year" && recurrence.value === 1) {
-    const dueDate = dueDateForEffectivePeriod(recurrence, effectiveDate);
-    if (dueDate && compareDateKeys(dueDate, effectiveDate) > 0) {
-      return dayStart(dueDate, state.utc_offset, state.reset_at);
-    }
-    const current = parseDate(effectiveDate);
-    const anchor = parseDate(recurrence.start_date);
-    const year = current.year + 1;
-    const month = recurrence.anchor_month ?? anchor.month;
-    const day = recurrence.anchor_day ?? anchor.day;
-    const nextDate = formatDate(new Date(Date.UTC(year, month - 1,
-      Math.min(day, daysInMonth(year, month)))));
-    return dayStart(nextDate, state.utc_offset, state.reset_at);
   }
 
   const index = occurrenceIndex(recurrence, effectiveDate);
