@@ -43,9 +43,9 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
 
   async function showTaskDetail(env, s, task, d, origin = "all") {
     const status = taskState(task, s, d);
-    const title = ui.formatTaskLabel(task, s, d);
+    const title = ui.formatTaskLabel(task, s, d, { showPause: false });
     const body = title + (task.description ? "\n\n" + task.description : "") +
-      (taskNotificationsPaused(task, d) ? "\n\n" + COPY.prompts.pausedTask : "");
+      "\n\nследующее уведомление: " + ui.taskNextNotificationText(task, s, d);
     const rows = [];
 
     if (origin === "all") {
