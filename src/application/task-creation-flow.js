@@ -47,12 +47,12 @@ export function createTaskCreationFlow(context) {
       "rdateyear:", 3);
   }
 
-  async function finishNewTask(env, s, description, d) {
+  async function finishNewTask(env, s, d) {
     const category = s.return_category || s.current_task_category ||
       (s.pending_task_type === "once" ? "once" : s.pending_recurrence?.category);
     const task = createTask(s, {
       text: s.pending_task_text,
-      description,
+      description: "",
       recurrence: s.pending_recurrence,
       type: s.pending_task_type || "periodic"
     }, d);
@@ -60,7 +60,7 @@ export function createTaskCreationFlow(context) {
       if (!s.pending_task_text?.trim()) {
         return prompt(env, s, d, COPY.validation.taskNameRequired, "recurrence_text");
       }
-      return prompt(env, s, d, COPY.validation.taskCreationFailed, "recurrence_description");
+      return prompt(env, s, d, COPY.validation.taskCreationFailed, "recurrence_text");
     }
     clearPendingFlow(s);
     return showCategory(env, s, category);
@@ -75,7 +75,7 @@ export function createTaskCreationFlow(context) {
   async function handleCallback(env, s, data, d) {
     if (data === "recurrence_description_empty") {
       if (s.pending_action === "recurrence_description") {
-        await finishNewTask(env, s, "", d);
+        await finishNewTask(env, s, d);
       }
       return;
     }
@@ -221,19 +221,11 @@ export function createTaskCreationFlow(context) {
     if (s.pending_action === "recurrence_text") {
       if (text.length > 180) return prompt(env, s, d, COPY.validation.nameTooLong, "recurrence_text");
       s.pending_task_text = text;
-      s.pending_action = "recurrence_description";
-      await screen(env, s, COPY.prompts.taskDescription, { inline_keyboard: [
-        [{ text: COPY.buttons.skip, callback_data: "recurrence_description_empty" }],
-        [{ text: COPY.buttons.back,
-          callback_data: "category:" + (s.return_category || s.current_task_category || "daily") }]
-      ] }, { tg, deleteMsg, save });
-      return save(env, s);
+      return finishNewTask(env, s, d);
     }
     if (s.pending_action === "recurrence_description") {
-      if (text.length > 1000) {
-        return prompt(env, s, d, COPY.validation.descriptionTooLong, "recurrence_description");
-      }
-      return finishNewTask(env, s, text, d);
+      // Complete legacy in-progress creations without treating the next message as a description.
+      return finishNewTask(env, s, d);
     }
   }
 
