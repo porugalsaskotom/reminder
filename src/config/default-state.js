@@ -10,6 +10,7 @@ export const DEFAULT_STATE = {
   last_reminder_at: null,
   enabled: true,
   paused_day: null,
+  paused_until: null,
   pending_action: null,
   screen_message_id: null
 };
