@@ -78,7 +78,6 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
         callback_data: "category:" + (s.return_category || s.current_task_category || "daily")
       }]);
     } else {
-      rows.push([{ text: COPY.buttons.endDate, callback_data: "taskend:" + task.id + ":home" }]);
       if (status !== "waiting") {
         rows.push([
           { text: status === "done" ? "↶" : "✓", callback_data: "tasktogglehome:" + task.id },

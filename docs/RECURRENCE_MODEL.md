@@ -94,7 +94,7 @@ Completing a task records the completion timestamp. It does not change `start_da
   type: "once",
   created_at: "2026-12-15T00:07:00.000Z",
   completed_at: null,
-  ends_at: null
+  ends_at: "2026-12-15T00:07:00.000Z"
 }
 ```
 
@@ -102,7 +102,7 @@ Completing a task records the completion timestamp. It does not change `start_da
 
 ## Stored data
 
-Production records use the canonical periodic structure and explicitly store `ends_at: null` when no deadline is set. Runtime treats missing end fields as null for compatibility. Runtime code does not support legacy recurrence formats and does not perform migrations.
+Production records use the canonical periodic structure. Runtime treats missing end fields as null for compatibility. New periodic tasks use `ends_at: null`; one-off tasks use their creation timestamp. Runtime code does not support legacy recurrence formats and does not perform migrations.
 
 ## User creation flow
 
@@ -137,7 +137,7 @@ Examples:
 
 The selected start date is the first scheduled occurrence and the permanent anchor. The first occurrence is waiting until its configured period-start boundary.
 
-Task creation does not ask for a description. New tasks store an empty description and can be given a description later from the task detail screen.
+Task creation does not ask for a description. New tasks store an empty description and can be given a description later from the task detail screen. Creating a one-off task asks only for its name; its `ends_at` is automatically set to its creation timestamp. Creating a periodic task leaves `ends_at` null.
 
 ## Architecture
 
@@ -204,8 +204,8 @@ Task details show the next eligible notification date and time, accounting for t
 
 ## Task end dates
 
-Every task may contain `ends_at`: an ISO 8601 timestamp or `null`. Missing values in older state are treated as `null`. New tasks start with `ends_at: null`. Users can set or clear the deadline from task details; the date is selected with buttons and the local time is entered as `HH:MM` in the configured fixed UTC offset.
+Every task may contain `ends_at`: an ISO 8601 timestamp or `null`. Missing values in older state are treated as `null`. New periodic tasks start with `ends_at: null`; new one-off tasks set it to their creation timestamp. Users can edit a deadline from a task detail opened in a category list (not from the current-task view); the date is selected with buttons and the local time is entered as `HH:MM` in the configured fixed UTC offset.
 
-A periodic occurrence becomes eligible only when its period-start boundary is at or before `ends_at`. Once the timestamp passes, the recurrence is frozen at the last eligible occurrence. An unfinished final occurrence stays active and continues through the regular reminder cadence until completed. A completed final occurrence is removed by the next scheduled processor run. A task with no eligible occurrence before its end is also removed then. One-off tasks remain active after the end until completed, and are removed by the processor after both conditions hold: the end has passed and completion is recorded.
+A periodic occurrence becomes eligible only when its period-start boundary is at or before `ends_at`. Once the timestamp passes, the recurrence is frozen at the last eligible occurrence. An unfinished final occurrence stays active and continues through the regular reminder cadence until completed. A completed final occurrence is removed by the next scheduled processor run. A task with no eligible occurrence before its end is also removed then. One-off tasks are created active with `ends_at` equal to `created_at`. They appear in current tasks immediately, remain there after the timestamp until completed, and are removed by the next scheduled processor run after completion.
 
 The processor removes eligible expired tasks before sending reminders. It does not delete an unfinished task. The 15-minute Cron cadence means cleanup happens on the first scheduled run after the deadline and any required completion.

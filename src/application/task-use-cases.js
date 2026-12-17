@@ -6,14 +6,15 @@ export function createTask(state, { text, description = "", recurrence, type = "
 
   let task;
   if (type === "once") {
+    const createdAt = date.toISOString();
     task = {
       id: state.next_task_id++,
       text: text.trim(),
       description: description.trim(),
       type: "once",
-      created_at: date.toISOString(),
+      created_at: createdAt,
       completed_at: null,
-      ends_at: null,
+      ends_at: createdAt,
       notifications_paused_until: null
     };
   } else {

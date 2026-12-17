@@ -129,7 +129,7 @@ Default UTC offset: `+04:00`. Cron: `*/15 * * * *`. Secrets must never be commit
 
 ## Per-task notification pauses
 
-Each task may store `ends_at` as an ISO 8601 timestamp or `null` for no deadline. Existing records without the field are treated as indefinite. New tasks store `ends_at: null`. The task detail screen supports setting and clearing a deadline.
+Each task may store `ends_at` as an ISO 8601 timestamp or `null` for no deadline. Existing records without the field are treated as indefinite. New periodic tasks store `ends_at: null`; new one-off tasks set it to `created_at`. A task detail opened from a category list supports setting and clearing a deadline; the current-task view does not offer deadline editing.
 
 Each task may store `notifications_paused_until`: `null` when unpaused, an ISO timestamp for a temporary pause, or `"forever"` for a permanent pause. Existing records without the field are treated as unpaused, so no D1 schema migration or record rewrite is needed.
 
@@ -149,8 +149,8 @@ Task details show the next eligible notification date and time in the configured
 
 ## Task end dates
 
-Every task may contain `ends_at`: an ISO 8601 timestamp or `null`. Missing values in older state are treated as `null`. New tasks start with `ends_at: null`. Users can set or clear the deadline from task details; the date is selected with buttons and the local time is entered as `HH:MM` in the configured fixed UTC offset.
+Every task may contain `ends_at`: an ISO 8601 timestamp or `null`. Missing values in older state are treated as `null`. New periodic tasks use `ends_at: null`; new one-off tasks set it to their creation timestamp. Users can edit a deadline from a task detail opened in a category list (not from the current-task view); the date is selected with buttons and the local time is entered as `HH:MM` in the configured fixed UTC offset.
 
-A periodic occurrence becomes eligible only when its period-start boundary is at or before `ends_at`. Once the timestamp passes, the recurrence is frozen at the last eligible occurrence. An unfinished final occurrence stays active and continues through the regular reminder cadence until completed. A completed final occurrence is removed by the next scheduled processor run. A task with no eligible occurrence before its end is also removed then. One-off tasks remain active after the end until completed, and are removed by the processor after both conditions hold: the end has passed and completion is recorded.
+A periodic occurrence becomes eligible only when its period-start boundary is at or before `ends_at`. Once the timestamp passes, the recurrence is frozen at the last eligible occurrence. An unfinished final occurrence stays active and continues through the regular reminder cadence until completed. A completed final occurrence is removed by the next scheduled processor run. A task with no eligible occurrence before its end is also removed then. New one-off tasks set `ends_at` to their creation timestamp. They appear in current tasks immediately and remain active after that timestamp until completed; the next scheduled processor run after completion removes them.
 
 The processor removes eligible expired tasks before sending reminders. It does not delete an unfinished task. The 15-minute Cron cadence means cleanup happens on the first scheduled run after the deadline and any required completion.
