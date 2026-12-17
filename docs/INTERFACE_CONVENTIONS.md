@@ -27,7 +27,7 @@ The icon-only symbol `🚫` means **leave this optional field empty**.
 - Use it consistently anywhere the bot asks for a value that is allowed to be empty.
 - Do not require users to type a word or punctuation mark to skip an optional field.
 
-For new task creation, the description prompt accepts typed text or the `🚫` button. Selecting the button creates the task with an empty description.
+Task creation does not ask for a description. New tasks store an empty description; users can add or change it from the task detail screen.
 
 ## Back navigation
 
