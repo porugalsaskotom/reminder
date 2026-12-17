@@ -132,3 +132,8 @@ Each task may store `notifications_paused_until`: `null` when unpaused, an ISO t
 The shared pause-options keyboard is used by global settings and task details. Both offer the same temporary and permanent choices. Permanent pause for one task asks for confirmation. A temporary task pause ends at the next effective-day boundary calculated with the configured `reset_at` and fixed `utc_offset`.
 
 The shared pending-task selector excludes paused tasks. This removes them from the current-task list and reminder messages while leaving them visible in their category list, where the pause marker and task detail provide a path to resume them. Pausing one task does not change its recurrence anchor or the global reminder cadence. Once its pause expires, it is eligible on the next normal reminder run.
+
+
+## Weekly notification pause
+
+The shared pause menu offers «до конца недели» for global and per-task pauses. It ends at the next Monday effective-day boundary, calculated from the current effective date, `reset_at`, and fixed `utc_offset`. A global pause stores this deadline in `paused_until`; it is not cleared when the effective day changes. A task pause stores the same ISO deadline in `notifications_paused_until`. The worker suppresses notifications until the deadline, then the normal 15-minute Cron and reminder interval resume.
