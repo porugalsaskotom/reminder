@@ -1,5 +1,8 @@
 import { DEFAULT_STATE } from "../config/default-state.js";
 
+const UPDATE_RETENTION_SECONDS = 30 * 24 * 60 * 60;
+const UPDATE_CLAIM_LEASE_SECONDS = 5 * 60;
+
 export async function loadState(env) {
   const row = await env.DB
     .prepare("SELECT state_json FROM bot_state WHERE id=1")
@@ -33,4 +36,49 @@ export async function saveState(env, state) {
     "INSERT INTO bot_state(id,state_json) VALUES(1,?) " +
     "ON CONFLICT(id) DO UPDATE SET state_json=excluded.state_json"
   ).bind(JSON.stringify(state)).run();
+}
+
+export async function claimTelegramUpdate(env, updateId, claimToken) {
+  const now = Math.floor(Date.now() / 1000);
+
+  await env.DB.prepare(
+    "DELETE FROM telegram_updates WHERE status='processed' AND processed_at < ?"
+  ).bind(now - UPDATE_RETENTION_SECONDS).run();
+
+  const claim = await env.DB.prepare(
+    "INSERT INTO telegram_updates(update_id,status,claim_token,claimed_at,processed_at) " +
+    "VALUES(?, 'processing', ?, ?, NULL) " +
+    "ON CONFLICT(update_id) DO UPDATE SET " +
+    "status='processing', claim_token=excluded.claim_token, " +
+    "claimed_at=excluded.claimed_at, processed_at=NULL " +
+    "WHERE telegram_updates.status='failed' " +
+    "OR (telegram_updates.status='processing' AND telegram_updates.claimed_at <= ?) " +
+    "RETURNING update_id"
+  ).bind(
+    updateId,
+    claimToken,
+    now,
+    now - UPDATE_CLAIM_LEASE_SECONDS
+  ).first();
+
+  return Boolean(claim);
+}
+
+export async function completeTelegramUpdate(env, updateId, claimToken) {
+  const now = Math.floor(Date.now() / 1000);
+  const result = await env.DB.prepare(
+    "UPDATE telegram_updates SET status='processed', processed_at=? " +
+    "WHERE update_id=? AND status='processing' AND claim_token=?"
+  ).bind(now, updateId, claimToken).run();
+
+  if (result.meta.changes !== 1) {
+    throw new Error("Failed to complete Telegram update claim");
+  }
+}
+
+export async function releaseTelegramUpdate(env, updateId, claimToken) {
+  await env.DB.prepare(
+    "UPDATE telegram_updates SET status='failed' " +
+    "WHERE update_id=? AND status='processing' AND claim_token=?"
+  ).bind(updateId, claimToken).run();
 }
