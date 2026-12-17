@@ -82,6 +82,16 @@ Task status markers and recurrence labels are separate:
 
 The same `formatTaskLabel()` function must be used in task lists and detail screens. In category lists, daily tasks have no recurrence prefix, monthly tasks show the zero-padded day as `DD`, yearly tasks show zero-padded month and day as `MM.DD`, and flexible intervals use `раз в N ...` wording (for example, `раз в 2 дня`, `раз в 12 недель`, `раз в 4 года`). Preserve the documented behavior for all three states.
 
+## Telegram webhook idempotency
+
+- Every webhook update must be claimed by `update_id` in `telegram_updates` before application handlers run
+- Keep claim acquisition atomic and scoped by a unique claim token; only the current claimant may complete or release it
+- Retain completed update IDs for 30 days and allow stale processing claims to be reclaimed after the five-minute lease
+- On handler errors, release the claim when possible and rethrow so Telegram can retry; if release fails, lease expiry provides recovery
+- Keep the schema additive: do not alter `bot_state` or `state_json` for webhook deduplication
+- The claim lifecycle cannot make D1 writes and Telegram API effects one distributed transaction; preserve and document the narrow replay window after a crash
+- Apply schema changes from the checked-in SQL migration before deploying code that depends on them
+
 ## Stored-data safety
 
 - Keep production tasks in the canonical periodic format
