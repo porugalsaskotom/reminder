@@ -11,8 +11,5 @@ export const DEFAULT_STATE = {
   enabled: true,
   paused_day: null,
   pending_action: null,
-  screen_message_id: null,
-  list_message_ids: {},
-  settings_message_id: null,
-  all_tasks_message_id: null
+  screen_message_id: null
 };
