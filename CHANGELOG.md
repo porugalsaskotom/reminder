@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Serialized webhook and Cron access to `bot_state` with an owner-token D1 lock and recovery lease
+- Added the additive `bot_state_lock` migration without altering existing task records
 - Added atomic D1 claims for Telegram `update_id` values to suppress duplicate and concurrent webhook deliveries
 - Added a five-minute processing lease, retryable failure state, and 30-day retention for update records
 - Return a retryable response for concurrent deliveries while the original update is still processing
