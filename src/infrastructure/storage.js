@@ -21,6 +21,11 @@ export async function loadState(env) {
     throw new Error("Failed to parse bot_state.state_json for id=1", { cause: error });
   }
 
+  if (!storedState || typeof storedState !== "object" ||
+      Array.isArray(storedState) || !Array.isArray(storedState.tasks)) {
+    throw new Error("Invalid bot_state.state_json structure for id=1: expected an object with a tasks array");
+  }
+
   const {
     pending_month_day,
     pending_year_month,
