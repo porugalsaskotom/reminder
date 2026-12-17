@@ -72,6 +72,8 @@ New task creation is category-specific and date selection is button-based: daily
 
 Keep the command menu split into current tasks, one command for each task category, and settings. Use the snake_case command names `one_off_tasks`, `daily_tasks`, `monthly_tasks`, `yearly_tasks`, and `irregular_tasks`; these command identifiers remain technical, while their visible descriptions follow [Interface conventions](INTERFACE_CONVENTIONS.md). Each category view must filter strictly to its own type, display the list under «задачи», and place a separate «добавить» message with one plus button below it. Do not reintroduce the combined all-tasks screen or `/all_tasks` command.
 
+Task detail screens show «следующее уведомление» with the next eligible local date and time. Calculate it from the task's next occurrence, task/global pause deadline, reminder interval, configured notification window, and 15-minute Cron cadence. Do not show a separate paused/unpaused status in task details; use «нет» when no future notification is scheduled.
+
 ## Task display rules
 
 Task status markers and recurrence labels are separate:
