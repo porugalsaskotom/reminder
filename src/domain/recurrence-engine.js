@@ -180,3 +180,48 @@ export function periodicTaskState(task, state, date = new Date()) {
     : 0;
   return completedAt >= dueAt ? "done" : "active";
 }
+
+
+export function periodicTaskNextDueAt(task, state, date = new Date()) {
+  const recurrence = task?.recurrence;
+  if (!isValidPeriodicRecurrence(recurrence)) return null;
+
+  const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
+  if (compareDateKeys(effectiveDate, recurrence.start_date) < 0) {
+    return dayStart(recurrence.start_date, state.utc_offset, state.reset_at);
+  }
+
+  if (recurrence.unit === "month" && recurrence.value === 1) {
+    const dueDate = dueDateForEffectivePeriod(recurrence, effectiveDate);
+    if (dueDate && compareDateKeys(dueDate, effectiveDate) > 0) {
+      return dayStart(dueDate, state.utc_offset, state.reset_at);
+    }
+    const current = parseDate(effectiveDate);
+    let year = current.year;
+    let month = current.month + 1;
+    if (month > 12) { month = 1; year += 1; }
+    const nextDate = formatDate(new Date(Date.UTC(year, month - 1,
+      Math.min(recurrence.anchor_day ?? parseDate(recurrence.start_date).day, daysInMonth(year, month)))));
+    return dayStart(nextDate, state.utc_offset, state.reset_at);
+  }
+
+  if (recurrence.unit === "year" && recurrence.value === 1) {
+    const dueDate = dueDateForEffectivePeriod(recurrence, effectiveDate);
+    if (dueDate && compareDateKeys(dueDate, effectiveDate) > 0) {
+      return dayStart(dueDate, state.utc_offset, state.reset_at);
+    }
+    const current = parseDate(effectiveDate);
+    const anchor = parseDate(recurrence.start_date);
+    const year = current.year + 1;
+    const month = recurrence.anchor_month ?? anchor.month;
+    const day = recurrence.anchor_day ?? anchor.day;
+    const nextDate = formatDate(new Date(Date.UTC(year, month - 1,
+      Math.min(day, daysInMonth(year, month)))));
+    return dayStart(nextDate, state.utc_offset, state.reset_at);
+  }
+
+  const index = occurrenceIndex(recurrence, effectiveDate);
+  if (index === null || index < 0) return null;
+  const nextDate = dateAtIndex(recurrence, index + 1);
+  return nextDate ? dayStart(nextDate, state.utc_offset, state.reset_at) : null;
+}
