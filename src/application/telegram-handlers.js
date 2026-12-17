@@ -6,7 +6,7 @@ import { createTaskCreationFlow } from "./task-creation-flow.js";
 import { createSettingsFlow } from "./settings-flow.js";
 
 export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
-  const { screen, showHome, showSettings, showTaskCategory } = ui;
+  const { screen, showHome, showSettings, showTaskCategory, configureCommands } = ui;
 
   const showCategory = (env, s, d, category = s.current_task_category) =>
     showTaskCategory(env, s, d, category, { tg, deleteMsg, save });
@@ -90,7 +90,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   });
 
   const context = {
-    tg, deleteMsg, save, ui, screen, showHome, showSettings, showCategory,
+    tg, deleteMsg, save, ui, screen, showHome, configureCommands, showSettings, showCategory,
     clearPendingFlow, prompt, showTaskDetail, taskCreation, settingsFlow
   };
 
