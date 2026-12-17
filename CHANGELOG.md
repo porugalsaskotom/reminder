@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Kept Telegram menu descriptions in lowercase Russian and refreshed the default and `ru` command lists when a menu command is used
 - Serialized webhook and Cron access to `bot_state` with an owner-token D1 lock and recovery lease
 - Added the additive `bot_state_lock` migration without altering existing task records
 - Added atomic D1 claims for Telegram `update_id` values to suppress duplicate and concurrent webhook deliveries
