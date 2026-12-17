@@ -5,14 +5,15 @@ const UPDATE_CLAIM_LEASE_SECONDS = 5 * 60;
 
 const STATE_LOCK_LEASE_SECONDS = 20 * 60;
 
-export async function loadState(env) {
+export async function loadState(env, claimToken = null) {
   const row = await env.DB
     .prepare("SELECT state_json FROM bot_state WHERE id=1")
     .first();
 
   if (!row) {
     const initialState = { ...DEFAULT_STATE, tasks: [...DEFAULT_STATE.tasks] };
-    await saveState(env, initialState);
+    if (claimToken) await saveStateWithLock(env, initialState, claimToken);
+    else await saveState(env, initialState);
     return initialState;
   }
 
@@ -43,6 +44,28 @@ export async function saveState(env, state) {
     "INSERT INTO bot_state(id,state_json) VALUES(1,?) " +
     "ON CONFLICT(id) DO UPDATE SET state_json=excluded.state_json"
   ).bind(JSON.stringify(state)).run();
+}
+
+export async function saveStateWithLock(env, state, claimToken) {
+  const now = Math.floor(Date.now() / 1000);
+  const lock = await env.DB.prepare(
+    "UPDATE bot_state_lock SET claimed_at=? " +
+    "WHERE id=1 AND claim_token=? AND claimed_at>?"
+  ).bind(now, claimToken, now - STATE_LOCK_LEASE_SECONDS).run();
+
+  if (lock.meta.changes !== 1) {
+    throw new Error("Failed to save state: D1 state lock is no longer owned");
+  }
+
+  const result = await env.DB.prepare(
+    "UPDATE bot_state SET state_json=? WHERE id=1 AND EXISTS (" +
+    "SELECT 1 FROM bot_state_lock " +
+    "WHERE id=1 AND claim_token=? AND claimed_at>?)"
+  ).bind(JSON.stringify(state), claimToken, now - STATE_LOCK_LEASE_SECONDS).run();
+
+  if (result.meta.changes !== 1) {
+    throw new Error("Failed to save state: D1 state lock is no longer owned");
+  }
 }
 
 export async function acquireStateLock(env, claimToken) {
