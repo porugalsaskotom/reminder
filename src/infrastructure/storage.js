@@ -3,6 +3,8 @@ import { DEFAULT_STATE } from "../config/default-state.js";
 const UPDATE_RETENTION_SECONDS = 30 * 24 * 60 * 60;
 const UPDATE_CLAIM_LEASE_SECONDS = 5 * 60;
 
+const STATE_LOCK_LEASE_SECONDS = 5 * 60;
+
 export async function loadState(env) {
   const row = await env.DB
     .prepare("SELECT state_json FROM bot_state WHERE id=1")
@@ -41,6 +43,25 @@ export async function saveState(env, state) {
     "INSERT INTO bot_state(id,state_json) VALUES(1,?) " +
     "ON CONFLICT(id) DO UPDATE SET state_json=excluded.state_json"
   ).bind(JSON.stringify(state)).run();
+}
+
+export async function acquireStateLock(env, claimToken) {
+  const now = Math.floor(Date.now() / 1000);
+  const claim = await env.DB.prepare(
+    "INSERT INTO bot_state_lock(id,claim_token,claimed_at) VALUES(1,?,?) " +
+    "ON CONFLICT(id) DO UPDATE SET " +
+    "claim_token=excluded.claim_token, claimed_at=excluded.claimed_at " +
+    "WHERE bot_state_lock.claimed_at <= ? " +
+    "RETURNING id"
+  ).bind(claimToken, now, now - STATE_LOCK_LEASE_SECONDS).first();
+
+  return Boolean(claim);
+}
+
+export async function releaseStateLock(env, claimToken) {
+  await env.DB.prepare(
+    "DELETE FROM bot_state_lock WHERE id=1 AND claim_token=?"
+  ).bind(claimToken).run();
 }
 
 export async function claimTelegramUpdate(env, updateId, claimToken) {
