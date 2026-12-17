@@ -4,6 +4,15 @@ This document extends the shared [Development workflow](https://github.com/porug
 
 Read the shared workflow first. Detailed domain and implementation guidance remains in [docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md).
 
+## Multi-step audits and investigations
+
+When the user authorizes an audit or investigation as a continuing task, follow the shared [Autonomous work mode](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/autonomous-mode.md). Treat the audit as one scope, not as a series of separately authorized chat turns.
+
+- Keep working through the remaining in-scope audit areas after each finding or fix
+- Do not stop after reporting one completed section if the next section is already within the authorized audit
+- Never replace the next investigation with a promise or suggestion to do it later
+- Report completion only after the audit scope is covered or the remaining items are explicitly blocked
+
 ## Tests, checks, and deployment
 
 - Inherit the shared default for tests and automated verification; do not add or run them unless the user explicitly asks
