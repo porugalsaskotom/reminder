@@ -195,3 +195,6 @@ A temporary pause lasts until the next effective-day boundary, calculated from `
 
 
 The shared pause menu also offers «до конца недели». This lasts until the next Monday boundary at the configured period-start time, based on the effective day and fixed UTC offset. For a Monday after its reset time, the next boundary is the following Monday. Temporary global pauses use `paused_until`; temporary task pauses use `notifications_paused_until`. Both deadlines are absolute ISO timestamps and expire without changing recurrence dates.
+
+
+Task details show the next eligible notification date and time, accounting for the next recurrence occurrence, pause deadlines, reminder interval, configured notification hours, and the worker's 15-minute Cron schedule. A permanent pause or a completed one-off task has no scheduled next notification and displays «нет». Task details do not show separate paused/unpaused status text.
