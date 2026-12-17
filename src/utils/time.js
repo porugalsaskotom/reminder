@@ -80,3 +80,13 @@ export function formatDuration(minutes) {
   return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" +
     String(minutes % 60).padStart(2, "0");
 }
+
+
+export function nextWeekStart(date, resetAt = "00:00", utcOffset = "+04:00") {
+  const effectiveDay = dayKey(date, resetAt, utcOffset);
+  const monday = new Date(effectiveDay + "T00:00:00Z");
+  const weekday = monday.getUTCDay();
+  const daysUntilNextMonday = (8 - weekday) % 7 || 7;
+  monday.setUTCDate(monday.getUTCDate() + daysUntilNextMonday);
+  return dayStart(monday.toISOString().slice(0, 10), utcOffset, resetAt);
+}
