@@ -42,7 +42,7 @@ export async function claimTelegramUpdate(env, updateId, claimToken) {
   const now = Math.floor(Date.now() / 1000);
 
   await env.DB.prepare(
-    "DELETE FROM telegram_updates WHERE status='processed' AND processed_at < ?"
+    "DELETE FROM telegram_updates WHERE COALESCE(processed_at, claimed_at) < ?"
   ).bind(now - UPDATE_RETENTION_SECONDS).run();
 
   const claim = await env.DB.prepare(
