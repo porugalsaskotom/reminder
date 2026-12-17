@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Show the next eligible notification date and time in task details, including pause and reminder timing; remove the separate pause status text
+
 - Added a shared «до конца недели» pause option for all notifications or one task, ending at the next Monday period boundary
 
 - Added per-task notification pauses for the rest of the effective day or permanently with confirmation; paused tasks leave current reminders and remain accessible from their category list
