@@ -2,7 +2,7 @@ import { pendingTasks as pending } from "./domain/recurrence.js";
 import { dayKey as key, isWithinTimeWindow as active } from "./utils/time.js";
 import {
   loadState as state,
-  saveState as save,
+  saveStateWithLock as save,
   claimTelegramUpdate,
   completeTelegramUpdate,
   releaseTelegramUpdate,
@@ -14,7 +14,6 @@ import * as telegramUI from "./presentation/telegram-ui.js";
 import { createTelegramHandlers } from "./application/telegram-handlers.js";
 const { showHome } = telegramUI;
 
-const handlers = createTelegramHandlers({ tg, deleteMsg, save, ui: telegramUI });
 
 function resetEffectiveDay(s, date) {
   const today = key(date, s.reset_at, s.utc_offset);
@@ -25,15 +24,15 @@ function resetEffectiveDay(s, date) {
   s.paused_day = null;
 }
 
-async function remind(env, s, d) {
+async function remind(env, s, d, saveState) {
   if (!s.enabled || s.paused_day === key(d, s.reset_at, s.utc_offset) || !pending(s, d).length || !active(d, s.start, s.end, s.utc_offset)) return;
   const lastReminderAt = s.last_reminder_at ? Date.parse(s.last_reminder_at) : NaN;
   const due = !Number.isFinite(lastReminderAt) ||
     d.getTime() - lastReminderAt >= s.interval * 60000;
   if (!due) return;
-  await showHome(env, s, d, { tg, deleteMsg, save });
+  await showHome(env, s, d, { tg, deleteMsg, save: saveState });
   s.last_reminder_at = d.toISOString();
-  await save(env, s);
+  await saveState(env, s);
 }
 
 export default {
@@ -55,6 +54,11 @@ export default {
     if (!locked) return new Response("state is busy", { status: 503 });
 
     try {
+      const saveState = (targetEnv, currentState) =>
+        save(targetEnv, currentState, stateLockToken);
+      const handlers = createTelegramHandlers({
+        tg, deleteMsg, save: saveState, ui: telegramUI
+      });
       const claimToken = crypto.randomUUID();
       const claim = await claimTelegramUpdate(env, update.update_id, claimToken);
       if (claim === "processed") return new Response("duplicate update");
@@ -62,7 +66,7 @@ export default {
 
       try {
         const date = new Date();
-        const currentState = await state(env);
+        const currentState = await state(env, stateLockToken);
         resetEffectiveDay(currentState, date);
         if (
           update.callback_query?.message &&
@@ -72,7 +76,7 @@ export default {
         } else if (update.message && String(update.message.chat.id) === String(env.CHAT_ID)) {
           await handlers.message(env, currentState, update.message, date);
         }
-        await save(env, currentState);
+        await saveState(env, currentState);
         await completeTelegramUpdate(env, update.update_id, claimToken);
         return new Response("ok");
       } catch (error) {
@@ -98,10 +102,12 @@ export default {
     if (!locked) return;
 
     try {
+      const saveState = (targetEnv, currentState) =>
+        save(targetEnv, currentState, stateLockToken);
       const date = new Date();
-      const currentState = await state(env);
+      const currentState = await state(env, stateLockToken);
       resetEffectiveDay(currentState, date);
-      await remind(env, currentState, date);
+      await remind(env, currentState, date, saveState);
       await save(env, currentState);
     } finally {
       try {
