@@ -1,7 +1,7 @@
 import {
-  taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes, taskNotificationsPaused, globalNotificationsPaused
+  taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes, taskNotificationsPaused, globalNotificationsPaused, taskNextOccurrenceAt
 } from "../domain/recurrence.js";
-import { isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
+import { dayKey, dayStart, isWithinTimeWindow as active, formatTime as fmt, formatDateTime, formatDuration as it } from "../utils/time.js";
 import { COPY, recurrenceLabel } from "./copy.js";
 
 function taskScheduleLabel(recurrence) {
@@ -20,10 +20,10 @@ function taskScheduleLabel(recurrence) {
   return recurrenceLabel(recurrence) + ": ";
 }
 
-export function formatTaskLabel(task, state, date) {
+export function formatTaskLabel(task, state, date, { showPause = true } = {}) {
   const status = taskState(task, state, date);
   const mark = status === "done" ? "✓ " : status === "waiting" ? "◷ " : "";
-  const paused = taskNotificationsPaused(task, date) ? "Ⅱ " : "";
+  const paused = showPause && taskNotificationsPaused(task, date) ? "Ⅱ " : "";
   return paused + mark + taskScheduleLabel(taskType(task)) + task.text;
 }
 
@@ -44,6 +44,54 @@ function estimate(s, d) {
     x = new Date(x.getTime() + 900000);
   }
   return COPY.settings.notCalculated;
+}
+
+function nextEffectiveDayStart(s, d) {
+  const effectiveDay = dayKey(d, s.reset_at, s.utc_offset);
+  const nextDay = new Date(effectiveDay + "T00:00:00Z");
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  return dayStart(nextDay.toISOString().slice(0, 10), s.utc_offset, s.reset_at);
+}
+
+function nextReminderAt(s, d, notBefore) {
+  if (!s.enabled) return null;
+  let due = Math.max(d.getTime(), notBefore);
+  const lastReminderAt = s.last_reminder_at ? Date.parse(s.last_reminder_at) : NaN;
+  if (Number.isFinite(lastReminderAt)) {
+    due = Math.max(due, lastReminderAt + s.interval * 60000);
+  }
+  let candidate = new Date(Math.ceil(due / 900000) * 900000);
+  for (let i = 0; i < 96; i++) {
+    if (active(candidate, s.start, s.end, s.utc_offset)) return candidate;
+    candidate = new Date(candidate.getTime() + 900000);
+  }
+  return null;
+}
+
+export function nextTaskNotificationAt(task, s, d) {
+  if (task?.notifications_paused_until === "forever") return null;
+  let notBefore = taskNextOccurrenceAt(task, s, d);
+  if (notBefore === null) return null;
+
+  const taskPauseUntil = typeof task.notifications_paused_until === "string"
+    ? Date.parse(task.notifications_paused_until)
+    : NaN;
+  if (Number.isFinite(taskPauseUntil)) notBefore = Math.max(notBefore, taskPauseUntil);
+
+  if (!s.enabled) return null;
+  const globalPauseUntil = typeof s.paused_until === "string"
+    ? Date.parse(s.paused_until)
+    : NaN;
+  if (Number.isFinite(globalPauseUntil)) notBefore = Math.max(notBefore, globalPauseUntil);
+  if (s.paused_day === dayKey(d, s.reset_at, s.utc_offset)) {
+    notBefore = Math.max(notBefore, nextEffectiveDayStart(s, d));
+  }
+  return nextReminderAt(s, d, notBefore);
+}
+
+export function taskNextNotificationText(task, s, d) {
+  const next = nextTaskNotificationAt(task, s, d);
+  return next ? formatDateTime(next, s.utc_offset) : COPY.settings.none;
 }
 
 function settingsText(s, d) {
@@ -167,6 +215,6 @@ async function showSettings(env, s, d, deps) {
 }
 
 export {
-  estimate, settingsText, settingsKb, configureCommands,
+  estimate, nextTaskNotificationAt, taskNextNotificationText, settingsText, settingsKb, configureCommands,
   screen, cleanOldScreens, showTaskCategory, showCurrentTasks, showHome, showSettings
 };
