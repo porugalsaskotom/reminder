@@ -1,4 +1,4 @@
-import { taskState } from "../domain/recurrence.js";
+import { taskState, taskNotificationsPaused } from "../domain/recurrence.js";
 import { COPY } from "../presentation/copy.js";
 import { createCallbackHandler } from "./telegram-callback-handler.js";
 import { createMessageHandler } from "./telegram-message-handler.js";
@@ -44,7 +44,8 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   async function showTaskDetail(env, s, task, d, origin = "all") {
     const status = taskState(task, s, d);
     const title = ui.formatTaskLabel(task, s, d);
-    const body = title + (task.description ? "\n\n" + task.description : "");
+    const body = title + (task.description ? "\n\n" + task.description : "") +
+      (taskNotificationsPaused(task, d) ? "\n\n" + COPY.prompts.pausedTask : "");
     const rows = [];
 
     if (origin === "all") {
@@ -61,6 +62,10 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
         });
       }
       actions.push({ text: "🗑", callback_data: "taskdelete:" + task.id });
+      actions.push({
+        text: taskNotificationsPaused(task, d) ? COPY.buttons.resume : COPY.buttons.pause,
+        callback_data: (taskNotificationsPaused(task, d) ? "taskresume:" : "taskpause:") + task.id + ":all"
+      });
       rows.push(actions, [{
         text: COPY.buttons.back,
         callback_data: "category:" + (s.return_category || s.current_task_category || "daily")
@@ -74,6 +79,10 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
       } else {
         rows.push([{ text: COPY.buttons.delete, callback_data: "taskdeletehome:" + task.id }]);
       }
+      rows.push([{
+        text: taskNotificationsPaused(task, d) ? COPY.buttons.resume : COPY.buttons.pause,
+        callback_data: (taskNotificationsPaused(task, d) ? "taskresume:" : "taskpause:") + task.id + ":home"
+      }]);
       rows.push([{ text: COPY.buttons.back, callback_data: "home" }]);
     }
 
