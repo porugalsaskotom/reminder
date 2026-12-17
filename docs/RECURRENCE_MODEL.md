@@ -192,3 +192,6 @@ The shared engine is composed into the periodic task logic. Avoid duplicating da
 A task may store `notifications_paused_until` as `null`, an ISO timestamp, or `"forever"`. Missing values in existing task records mean no pause. Pausing affects notification eligibility only; it does not change task completion, recurrence dates, or the periodic schedule anchor.
 
 A temporary pause lasts until the next effective-day boundary, calculated from `reset_at` and `utc_offset`. A permanent pause remains until the user resumes notifications and requires explicit confirmation. Paused tasks are omitted from current-task and reminder lists, but remain in their category list so the user can open the task and resume notifications. When a temporary pause expires, the task returns to the normal reminder cadence; Cron still runs every 15 minutes and the shared reminder interval and time window continue to apply.
+
+
+The shared pause menu also offers «до конца недели». This lasts until the next Monday boundary at the configured period-start time, based on the effective day and fixed UTC offset. For a Monday after its reset time, the next boundary is the following Monday. Temporary global pauses use `paused_until`; temporary task pauses use `notifications_paused_until`. Both deadlines are absolute ISO timestamps and expire without changing recurrence dates.
