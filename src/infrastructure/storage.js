@@ -61,7 +61,13 @@ export async function claimTelegramUpdate(env, updateId, claimToken) {
     now - UPDATE_CLAIM_LEASE_SECONDS
   ).first();
 
-  return Boolean(claim);
+  if (claim) return "claimed";
+
+  const existing = await env.DB.prepare(
+    "SELECT status FROM telegram_updates WHERE update_id=?"
+  ).bind(updateId).first();
+
+  return existing?.status === "processed" ? "processed" : "busy";
 }
 
 export async function completeTelegramUpdate(env, updateId, claimToken) {
