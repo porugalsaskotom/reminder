@@ -3,7 +3,7 @@ import { DEFAULT_STATE } from "../config/default-state.js";
 const UPDATE_RETENTION_SECONDS = 30 * 24 * 60 * 60;
 const UPDATE_CLAIM_LEASE_SECONDS = 5 * 60;
 
-const STATE_LOCK_LEASE_SECONDS = 5 * 60;
+const STATE_LOCK_LEASE_SECONDS = 20 * 60;
 
 export async function loadState(env) {
   const row = await env.DB
