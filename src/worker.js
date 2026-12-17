@@ -1,6 +1,12 @@
 import { pendingTasks as pending } from "./domain/recurrence.js";
 import { dayKey as key, isWithinTimeWindow as active } from "./utils/time.js";
-import { loadState as state, saveState as save } from "./infrastructure/storage.js";
+import {
+  loadState as state,
+  saveState as save,
+  claimTelegramUpdate,
+  completeTelegramUpdate,
+  releaseTelegramUpdate
+} from "./infrastructure/storage.js";
 import { telegramRequest as tg, deleteTelegramMessage as deleteMsg } from "./infrastructure/telegram.js";
 import * as telegramUI from "./presentation/telegram-ui.js";
 import { createTelegramHandlers } from "./application/telegram-handlers.js";
@@ -36,20 +42,39 @@ export default {
     if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) {
       return new Response("unauthorized", { status: 403 });
     }
+
     const update = await req.json();
-    const date = new Date();
-    const currentState = await state(env);
-    resetEffectiveDay(currentState, date);
-    if (
-      update.callback_query?.message &&
-      String(update.callback_query.message.chat.id) === String(env.CHAT_ID)
-    ) {
-      await handlers.callback(env, currentState, update.callback_query, date);
-    } else if (update.message && String(update.message.chat.id) === String(env.CHAT_ID)) {
-      await handlers.message(env, currentState, update.message, date);
+    if (!Number.isSafeInteger(update.update_id) || update.update_id < 0) {
+      return new Response("invalid Telegram update", { status: 400 });
     }
-    await save(env, currentState);
-    return new Response("ok");
+
+    const claimToken = crypto.randomUUID();
+    const claimed = await claimTelegramUpdate(env, update.update_id, claimToken);
+    if (!claimed) return new Response("duplicate update");
+
+    try {
+      const date = new Date();
+      const currentState = await state(env);
+      resetEffectiveDay(currentState, date);
+      if (
+        update.callback_query?.message &&
+        String(update.callback_query.message.chat.id) === String(env.CHAT_ID)
+      ) {
+        await handlers.callback(env, currentState, update.callback_query, date);
+      } else if (update.message && String(update.message.chat.id) === String(env.CHAT_ID)) {
+        await handlers.message(env, currentState, update.message, date);
+      }
+      await save(env, currentState);
+      await completeTelegramUpdate(env, update.update_id, claimToken);
+      return new Response("ok");
+    } catch (error) {
+      try {
+        await releaseTelegramUpdate(env, update.update_id, claimToken);
+      } catch (releaseError) {
+        // The processing lease allows a later Telegram retry to reclaim the update.
+      }
+      throw error;
+    }
   },
 
   async scheduled(event, env) {
