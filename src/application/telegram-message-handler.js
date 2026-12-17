@@ -3,20 +3,25 @@ import { COPY } from "../presentation/copy.js";
 
 export function createMessageHandler(context) {
   const {
-    tg, deleteMsg, save, showHome, showSettings, showCategory,
+    tg, deleteMsg, save, showHome, configureCommands, showSettings, showCategory,
     clearPendingFlow, prompt, showTaskDetail, taskCreation, settingsFlow
   } = context;
 
+  async function showHomeFromCommand(env, s, d) {
+    await configureCommands(env, { tg });
+    return showHome(env, s, d, { tg, deleteMsg, save });
+  }
+
   const commandRoutes = {
-    "/current_tasks": (env, s, d) => showHome(env, s, d, { tg, deleteMsg, save }),
+    "/current_tasks": showHomeFromCommand,
     "/settings": (env, s, d) => showSettings(env, s, d, { tg, deleteMsg, save }),
     "/one_off_tasks": (env, s, d) => showCategory(env, s, d, "once"),
     "/daily_tasks": (env, s, d) => showCategory(env, s, d, "daily"),
     "/monthly_tasks": (env, s, d) => showCategory(env, s, d, "monthly"),
     "/yearly_tasks": (env, s, d) => showCategory(env, s, d, "yearly"),
     "/irregular_tasks": (env, s, d) => showCategory(env, s, d, "irregular"),
-    "/start": (env, s, d) => showHome(env, s, d, { tg, deleteMsg, save }),
-    "/home": (env, s, d) => showHome(env, s, d, { tg, deleteMsg, save })
+    "/start": showHomeFromCommand,
+    "/home": showHomeFromCommand
   };
 
   function handleCommand(command, env, s, d) {
