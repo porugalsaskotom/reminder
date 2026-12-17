@@ -140,7 +140,7 @@ async function showCurrentTasks(env, s, d, deps) {
 }
 
 async function configureCommands(env, deps) {
-  await deps.tg(env, "setMyCommands", { commands: [
+  const commands = [
     { command: "current_tasks", description: COPY.menu.current },
     { command: "one_off_tasks", description: COPY.menu.once },
     { command: "daily_tasks", description: COPY.menu.daily },
@@ -148,7 +148,9 @@ async function configureCommands(env, deps) {
     { command: "yearly_tasks", description: COPY.menu.yearly },
     { command: "irregular_tasks", description: COPY.menu.irregular },
     { command: "settings", description: COPY.menu.settings }
-  ] });
+  ];
+  await deps.tg(env, "setMyCommands", { commands });
+  await deps.tg(env, "setMyCommands", { commands, language_code: "ru" });
 }
 
 async function showHome(env, s, d, deps) {
