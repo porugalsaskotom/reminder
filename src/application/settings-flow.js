@@ -1,5 +1,6 @@
 import { clock, dayKey as key, parseUtcOffset } from "../utils/time.js";
 import { COPY } from "../presentation/copy.js";
+import { pauseOptionsKeyboard } from "./pause-options.js";
 
 export function createSettingsFlow(context) {
   const { tg, deleteMsg, save, screen, showSettings, showCategory, clearPendingFlow, prompt } = context;
@@ -21,11 +22,11 @@ export function createSettingsFlow(context) {
 
   async function handleCallback(env, s, data, d) {
     if (data === "pause") {
-      return screen(env, s, COPY.prompts.pause, { inline_keyboard: [
-        [{ text: COPY.prompts.pauseToday, callback_data: "pause_until_tomorrow" }],
-        [{ text: COPY.prompts.pauseForever, callback_data: "pause_forever" }],
-        [{ text: COPY.buttons.back, callback_data: "settings" }]
-      ] }, { tg, deleteMsg, save });
+      return screen(env, s, COPY.prompts.pause, pauseOptionsKeyboard({
+        pauseToday: "pause_until_tomorrow",
+        pauseForever: "pause_forever",
+        back: "settings"
+      }), { tg, deleteMsg, save });
     }
     if (data === "pause_until_tomorrow") {
       s.enabled = true;
