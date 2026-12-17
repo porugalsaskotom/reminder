@@ -26,6 +26,7 @@ export const COPY = {
     editTaskDescription: "напиши новое описание или отправь - чтобы удалить его",
     deleteTask: text => "точно удалить задачу «" + text + "»?\n\nона будет удалена без возможности восстановления",
     pause: "на сколько приостановить уведомления?", pauseToday: "до конца дня",
+    pauseWeek: "до конца недели",
     pauseForever: "бессрочно",
     pauseTaskForever: text => "уверены, что хотите бессрочно приостановить уведомления по задаче «" + text + "»?\n\nих можно будет возобновить в любой момент",
     pausedTask: "уведомления на паузе", interval: "напиши интервал в формате чч:мм",
@@ -54,6 +55,7 @@ export const COPY = {
     periodStart: "\nвремя начала периода: ",
     timezone: "\nчасовой пояс: ",
     none: "нет", paused: "пауза", pausedUntilTomorrow: "пауза до завтра",
+    pausedUntilWeek: "пауза до понедельника",
     notCalculated: "не рассчитано"
   },
   recurrence: {
