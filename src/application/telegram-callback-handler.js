@@ -1,6 +1,6 @@
 import { getTaskTypes } from "../domain/recurrence.js";
 import { toggleTaskCompletion, removeTask, pauseTaskNotifications, resumeTaskNotifications } from "./task-use-cases.js";
-import { dayKey, dayStart } from "../utils/time.js";
+import { dayKey, dayStart, nextWeekStart } from "../utils/time.js";
 import { pauseOptionsKeyboard } from "./pause-options.js";
 import { COPY } from "../presentation/copy.js";
 
@@ -60,6 +60,7 @@ export function createCallbackHandler(context) {
       if (!task) return showCategory(env, s, d);
       return screen(env, s, COPY.prompts.pause, pauseOptionsKeyboard({
         pauseToday: "taskpausetoday:" + id + ":" + origin,
+        pauseWeek: "taskpauseweek:" + id + ":" + origin,
         pauseForever: "taskpauseforever:" + id + ":" + origin,
         back: "taskpausecancel:" + id + ":" + origin
       }), { tg, deleteMsg, save });
@@ -74,6 +75,16 @@ export function createCallbackHandler(context) {
       const nextDay = new Date(effectiveDay + "T00:00:00Z");
       nextDay.setUTCDate(nextDay.getUTCDate() + 1);
       const until = new Date(dayStart(nextDay.toISOString().slice(0, 10), s.utc_offset, s.reset_at)).toISOString();
+      pauseTaskNotifications(s, id, until);
+      return showTaskDetail(env, s, task, d, source === "home" ? "home" : "all");
+    }
+
+    if (data.startsWith("taskpauseweek:")) {
+      const [, idText, source = "all"] = data.split(":");
+      const id = Number(idText);
+      const task = s.tasks.find(item => item.id === id);
+      if (!task) return showCategory(env, s, d);
+      const until = new Date(nextWeekStart(d, s.reset_at, s.utc_offset)).toISOString();
       pauseTaskNotifications(s, id, until);
       return showTaskDetail(env, s, task, d, source === "home" ? "home" : "all");
     }
