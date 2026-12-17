@@ -1,5 +1,7 @@
 import { getTaskTypes } from "../domain/recurrence.js";
-import { toggleTaskCompletion, removeTask } from "./task-use-cases.js";
+import { toggleTaskCompletion, removeTask, pauseTaskNotifications, resumeTaskNotifications } from "./task-use-cases.js";
+import { dayKey, dayStart } from "../utils/time.js";
+import { pauseOptionsKeyboard } from "./pause-options.js";
 import { COPY } from "../presentation/copy.js";
 
 export function createCallbackHandler(context) {
@@ -48,6 +50,71 @@ export function createCallbackHandler(context) {
     if (data === "all") {
       clearPendingFlow(s);
       return showHome(env, s, d, { tg, deleteMsg, save });
+    }
+
+    if (data.startsWith("taskpause:")) {
+      const [, idText, source = "all"] = data.split(":");
+      const id = Number(idText);
+      const task = s.tasks.find(item => item.id === id);
+      const origin = source === "home" ? "home" : "all";
+      if (!task) return showCategory(env, s, d);
+      return screen(env, s, COPY.prompts.pause, pauseOptionsKeyboard({
+        pauseToday: "taskpausetoday:" + id + ":" + origin,
+        pauseForever: "taskpauseforever:" + id + ":" + origin,
+        back: "taskpausecancel:" + id + ":" + origin
+      }), { tg, deleteMsg, save });
+    }
+
+    if (data.startsWith("taskpausetoday:")) {
+      const [, idText, source = "all"] = data.split(":");
+      const id = Number(idText);
+      const task = s.tasks.find(item => item.id === id);
+      if (!task) return showCategory(env, s, d);
+      const effectiveDay = dayKey(d, s.reset_at, s.utc_offset);
+      const nextDay = new Date(effectiveDay + "T00:00:00Z");
+      nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+      const until = new Date(dayStart(nextDay.toISOString().slice(0, 10), s.utc_offset, s.reset_at)).toISOString();
+      pauseTaskNotifications(s, id, until);
+      return showTaskDetail(env, s, task, d, source === "home" ? "home" : "all");
+    }
+
+    if (data.startsWith("taskpauseforever:")) {
+      const [, idText, source = "all"] = data.split(":");
+      const id = Number(idText);
+      const task = s.tasks.find(item => item.id === id);
+      const origin = source === "home" ? "home" : "all";
+      if (!task) return showCategory(env, s, d);
+      return screen(env, s, COPY.prompts.pauseTaskForever(task.text), {
+        inline_keyboard: [
+          [{ text: COPY.buttons.confirmPauseForever, callback_data: "taskpauseconfirm:" + id + ":" + origin }],
+          [{ text: COPY.buttons.back, callback_data: "taskpausecancel:" + id + ":" + origin }]
+        ]
+      }, { tg, deleteMsg, save });
+    }
+
+    if (data.startsWith("taskpauseconfirm:")) {
+      const [, idText, source = "all"] = data.split(":");
+      const id = Number(idText);
+      const task = s.tasks.find(item => item.id === id);
+      if (!task) return showCategory(env, s, d);
+      pauseTaskNotifications(s, id, "forever");
+      return showTaskDetail(env, s, task, d, source === "home" ? "home" : "all");
+    }
+
+    if (data.startsWith("taskpausecancel:")) {
+      const [, idText, source = "all"] = data.split(":");
+      const task = s.tasks.find(item => item.id === Number(idText));
+      if (!task) return showCategory(env, s, d);
+      return showTaskDetail(env, s, task, d, source === "home" ? "home" : "all");
+    }
+
+    if (data.startsWith("taskresume:")) {
+      const [, idText, source = "all"] = data.split(":");
+      const id = Number(idText);
+      const task = s.tasks.find(item => item.id === id);
+      if (!task) return showCategory(env, s, d);
+      resumeTaskNotifications(s, id);
+      return showTaskDetail(env, s, task, d, source === "home" ? "home" : "all");
     }
 
     if (data.startsWith("currenttask:")) {
