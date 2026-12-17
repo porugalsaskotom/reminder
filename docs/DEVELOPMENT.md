@@ -87,6 +87,7 @@ The same `formatTaskLabel()` function must be used in task lists and detail scre
 - Every webhook update must be claimed by `update_id` in `telegram_updates` before application handlers run
 - Keep claim acquisition atomic and scoped by a unique claim token; only the current claimant may complete or release it
 - Retain completed update IDs for 30 days and allow stale processing claims to be reclaimed after the five-minute lease
+- A duplicate of a completed update is acknowledged; a duplicate that is still processing must receive a retryable non-2xx response so Telegram does not acknowledge work that may still fail
 - On handler errors, release the claim when possible and rethrow so Telegram can retry; if release fails, lease expiry provides recovery
 - Keep the schema additive: do not alter `bot_state` or `state_json` for webhook deduplication
 - The claim lifecycle cannot make D1 writes and Telegram API effects one distributed transaction; preserve and document the narrow replay window after a crash
