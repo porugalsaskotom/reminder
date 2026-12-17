@@ -61,10 +61,11 @@ function settingsKb(s) {
 }
 
 async function screen(env, s, text, keyboard, deps) {
-  if (s.screen_message_id) {
+  const previousMessageId = s.screen_message_id;
+  if (previousMessageId) {
     try {
       await deps.tg(env, "editMessageText", {
-        chat_id: env.CHAT_ID, message_id: s.screen_message_id,
+        chat_id: env.CHAT_ID, message_id: previousMessageId,
         text, reply_markup: keyboard
       });
       return;
@@ -75,6 +76,7 @@ async function screen(env, s, text, keyboard, deps) {
   const result = await deps.tg(env, "sendMessage", {
     chat_id: env.CHAT_ID, text, reply_markup: keyboard
   });
+  if (previousMessageId) await deps.deleteMsg(env, previousMessageId);
   s.screen_message_id = result.message_id;
 }
 
@@ -101,6 +103,11 @@ async function showTaskCategory(env, s, d, category, deps) {
     text: COPY.buttons.tasks,
     reply_markup: { inline_keyboard: rows }
   });
+  s.section_message_ids = [list.message_id];
+  s.screen_message_id = null;
+  s.current_task_category = category;
+  await deps.save(env, s);
+
   const add = await deps.tg(env, "sendMessage", {
     chat_id: env.CHAT_ID,
     text: COPY.buttons.add,
@@ -110,8 +117,6 @@ async function showTaskCategory(env, s, d, category, deps) {
     }], [{ text: "←", callback_data: "home" }]] }
   });
   s.section_message_ids = [list.message_id, add.message_id];
-  s.screen_message_id = null;
-  s.current_task_category = category;
   await deps.save(env, s);
 }
 
