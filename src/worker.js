@@ -14,7 +14,6 @@ import * as telegramUI from "./presentation/telegram-ui.js";
 import { createTelegramHandlers } from "./application/telegram-handlers.js";
 const { showHome } = telegramUI;
 
-
 function resetEffectiveDay(s, date) {
   const today = key(date, s.reset_at, s.utc_offset);
   if (s.current_day === today) return;
@@ -108,7 +107,7 @@ export default {
       const currentState = await state(env, stateLockToken);
       resetEffectiveDay(currentState, date);
       await remind(env, currentState, date, saveState);
-      await save(env, currentState);
+      await saveState(env, currentState);
     } finally {
       try {
         await releaseStateLock(env, stateLockToken);
