@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Added a shared «до конца недели» pause option for all notifications or one task, ending at the next Monday period boundary
+
 - Added per-task notification pauses for the rest of the effective day or permanently with confirmation; paused tasks leave current reminders and remain accessible from their category list
 
 - Create new tasks with an empty description and keep description editing in task details
