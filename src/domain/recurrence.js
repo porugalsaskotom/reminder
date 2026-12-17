@@ -1,3 +1,4 @@
+import { dayKey } from "../utils/time.js";
 import {
   periodicTaskState, periodicTaskDueAt, isValidPeriodicRecurrence,
   nextMonthlyStartDate, nextYearlyStartDate
@@ -51,6 +52,13 @@ export function taskState(task, state, date = new Date()) {
   const recurrence = taskType(task);
   if (recurrence.type !== "periodic" || !isValidPeriodicRecurrence(recurrence)) return "unsupported";
   return periodicTaskState(task, state, date);
+}
+
+export function globalNotificationsPaused(state, date = new Date()) {
+  if (!state.enabled) return true;
+  const until = typeof state.paused_until === "string" ? Date.parse(state.paused_until) : NaN;
+  if (Number.isFinite(until) && date.getTime() < until) return true;
+  return state.paused_day === dayKey(date, state.reset_at, state.utc_offset);
 }
 
 export function taskNotificationsPaused(task, date = new Date()) {
