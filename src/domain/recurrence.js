@@ -1,6 +1,6 @@
 import { dayKey } from "../utils/time.js";
 import {
-  periodicTaskState, periodicTaskDueAt, isValidPeriodicRecurrence,
+  periodicTaskState, periodicTaskDueAt, periodicTaskNextDueAt, isValidPeriodicRecurrence,
   nextMonthlyStartDate, nextYearlyStartDate
 } from "./recurrence-engine.js";
 
@@ -72,6 +72,18 @@ export function pendingTasks(state, date = new Date()) {
   return state.tasks.filter(task =>
     taskState(task, state, date) === "active" && !taskNotificationsPaused(task, date)
   );
+}
+
+export function taskNextOccurrenceAt(task, state, date = new Date()) {
+  if (task?.type === "once") {
+    return task.completed_at ? null : date.getTime();
+  }
+  const status = taskState(task, state, date);
+  if (status === "active") return date.getTime();
+  if (status === "waiting" || status === "done") {
+    return periodicTaskNextDueAt(task, state, date);
+  }
+  return null;
 }
 
 export function taskDueAt(task, state, date = new Date()) {
