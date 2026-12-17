@@ -90,3 +90,9 @@ export function nextWeekStart(date, resetAt = "00:00", utcOffset = "+04:00") {
   monday.setUTCDate(monday.getUTCDate() + daysUntilNextMonday);
   return dayStart(monday.toISOString().slice(0, 10), utcOffset, resetAt);
 }
+
+
+export function formatDateTime(date, utcOffset = "+04:00") {
+  const p = parts(date, utcOffset);
+  return p.day + "." + p.month + "." + p.year + " в " + p.hour + ":" + p.minute;
+}
