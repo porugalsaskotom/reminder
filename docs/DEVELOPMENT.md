@@ -31,10 +31,11 @@ This document records implementation-specific contracts for reminder. Follow the
 
 - The effective day is calculated with `dayKey(date, reset_at, utc_offset)`; do not use UTC midnight.
 - One-off task completion is permanent and is never reset at the day boundary.
-- Cron remains on the existing 15-minute schedule. Reminder eligibility requires enabled notifications, no pause for the current effective day, at least one active task, and being inside the configured time window.
+- Cron remains on the existing 15-minute schedule. Reminder eligibility requires enabled notifications, no global pause for the current effective day, at least one active task whose individual notifications are not paused, and being inside the configured time window.
+- A task's `notifications_paused_until` is `null`, an ISO timestamp, or `"forever"`. Old task records without this field are unpaused. A temporary task pause expires at the next effective-day boundary, using `reset_at` and `utc_offset`; a permanent task pause requires confirmation and can be cleared from task details.
 - The reminder interval is measured from `last_reminder_at`. A missing or invalid timestamp is treated as no previous reminder, not as a reason to suppress reminders indefinitely.
 - Keep the existing pause semantics: pause-until-tomorrow is tied to the current effective day; resume clears the pause and reminder timestamp.
-- Do not change the Cron schedule, persisted state format, or notification timing policy without a separately agreed behavior change.
+- Do not change the Cron schedule or rewrite existing persisted task data without an explicitly agreed behavior change. Additive per-task pause fields remain compatible with existing task records.
 ## Telegram handler boundaries
 
 `createTelegramHandlers()` composes two separate entry points: callback-query handling and text-message handling. Keep Telegram callback routing in `telegram-callback-handler.js` and message/command/input routing in `telegram-message-handler.js`. Shared flow helpers and dependencies are assembled in `telegram-handlers.js`. Task creation and recurrence/date selection are encapsulated in `task-creation-flow.js`; notification settings, pause/resume, and settings input validation are encapsulated in `settings-flow.js`. Callback and message handlers delegate the corresponding events to these flow modules. Message commands are routed through a single command-to-screen map before pending text-input flows are handled. Preserve command names, callback identifiers, and existing flow semantics when moving code between these modules.
