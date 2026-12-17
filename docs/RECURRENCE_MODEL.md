@@ -6,9 +6,9 @@ User-facing category naming is defined once in [interface conventions](INTERFACE
 
 ## Goal
 
-Replace the separate daily, monthly, and yearly recurrence data models with one periodic recurrence model. Every task is periodic; the selected unit and interval describe how often it becomes due. Recurrence calculation is shared domain logic, composed by the recurrence registry rather than implemented through class inheritance.
+Use one periodic recurrence model for daily, monthly, yearly, and flexible schedules. Every periodic task uses the same domain engine; the selected unit and interval describe how often it becomes due. User-facing categories are creation and presentation presets, not separate calculation strategies.
 
-This document defines the canonical model and migration rules implemented by the current refactor.
+This document defines the canonical task model and the behavior implemented by the current code. Runtime state migration is not supported.
 
 ## Canonical task data
 
@@ -153,16 +153,13 @@ The description is optional for new tasks. Its prompt provides an icon-only `ðŸš
 
 The shared engine is composed into the periodic task logic. Avoid duplicating date arithmetic in presentation or handlers.
 
-## Delivery sequence
+## Maintenance and data compatibility
 
-1. Implement pure recurrence-engine functions and focused verification cases.
-2. Convert existing recurrence strategies and registry to the unified periodic model.
-3. Implement and verify idempotent D1 state migration.
-4. Update task labels, sections, sorting, and task detail presentation.
-5. Implement the new task creation flow with optional descriptions.
-6. Remove obsolete recurrence modules and legacy compatibility paths once stored data is verified.
-7. Update README, architecture, development guide, and changelog.
-8. Check the Cloudflare build and inspect the deployed Worker version before claiming production behavior.
+- Keep calendar arithmetic in `domain/recurrence-engine.js`; do not add category-specific date calculation.
+- Preserve the canonical persisted task structure when changing recurrence behavior.
+- Runtime code reads canonical records and merges configuration defaults; it does not convert retired task formats or perform schema migrations.
+- If a future change genuinely requires a persisted-format migration, treat it as a separate data-change task: inspect all readers and writers, define backup and recovery, and obtain explicit authorization before changing production data.
+- Keep this model, the implementation, and the development documentation aligned when behavior changes.
 
 ## Required regression cases
 
@@ -175,8 +172,8 @@ The shared engine is composed into the periodic task logic. Avoid duplicating da
 - No cumulative drift after clamped monthly/yearly occurrences.
 - Completion and undo-completion, including late completion.
 - Completion in a previous occurrence must not complete the current occurrence.
-- Existing schema v5 periodic records gain a category and normalize idempotently; unsupported pre-periodic records fail explicitly.
-- Migration is idempotent and preserves task IDs, text, descriptions, completion timestamps, and total task count.
+- Canonical periodic records retain their IDs, names, descriptions, completion timestamps, and recurrence anchors when unrelated state or UI behavior changes.
+- Retired pre-periodic task formats are not silently converted at runtime.
 - Date-selection UI never asks for a formatted date when buttons can represent the choice.
 - Monthly creation offers day buttons 1-31 and stores the chosen anchor day.
 - Yearly creation offers 12 month buttons followed by valid day buttons; February includes day 29 so leap-day recurrence can be selected.
