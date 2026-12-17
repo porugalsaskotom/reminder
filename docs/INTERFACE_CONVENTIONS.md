@@ -43,3 +43,4 @@ The icon-only symbol `←` means **return to the previous screen**.
 ## Notification pauses
 
 Global notification settings and task details use the same pause choices and labels: «до конца дня», «до конца недели», and «бессрочно». «До конца недели» resumes at the next Monday boundary using the configured period-start time and time zone. A task pause affects only that task. Paused tasks disappear from the current-task list and reminder messages, remain visible in their category with a pause marker, and can be resumed from task details. Confirm before applying a permanent pause to one task.
+ Task details show the next expected notification date and time in the configured time zone and do not display a separate paused/unpaused message. When no future notification is scheduled, show «нет».
