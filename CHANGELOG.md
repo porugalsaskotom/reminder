@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Documented the automatic Cloudflare deployment workflow and agent communication rules for this repository.
 - Improved readability of the callback handler and shared Telegram handler composition without changing interaction behavior.
 - Removed an unused UI dependency from the handler context.
 - Centralized slash-command destinations in a command route map inside `telegram-message-handler.js`.
