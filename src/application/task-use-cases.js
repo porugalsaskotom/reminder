@@ -12,7 +12,8 @@ export function createTask(state, { text, description = "", recurrence, type = "
       description: description.trim(),
       type: "once",
       created_at: date.toISOString(),
-      completed_at: null
+      completed_at: null,
+      notifications_paused_until: null
     };
   } else {
     if (!isValidPeriodicRecurrence(recurrence)) return null;
@@ -21,10 +22,25 @@ export function createTask(state, { text, description = "", recurrence, type = "
       text: text.trim(),
       description: description.trim(),
       recurrence: { ...recurrence },
-      last_completed_at: null
+      last_completed_at: null,
+      notifications_paused_until: null
     };
   }
   state.tasks.push(task);
+  return task;
+}
+
+export function pauseTaskNotifications(state, taskId, until) {
+  const task = state.tasks.find(item => item.id === taskId);
+  if (!task || (until !== "forever" && !Number.isFinite(Date.parse(until)))) return null;
+  task.notifications_paused_until = until;
+  return task;
+}
+
+export function resumeTaskNotifications(state, taskId) {
+  const task = state.tasks.find(item => item.id === taskId);
+  if (!task) return null;
+  task.notifications_paused_until = null;
   return task;
 }
 
