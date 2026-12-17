@@ -38,7 +38,7 @@ Every task stores:
 - Months and years are calendar intervals, not approximations in days.
 - The recurrence anchor does not move when a task is completed late or early.
 
-The task description is optional. Newly created tasks may store an empty string when the user selects the `🚫` button; tasks without a description use an empty string.
+The task description remains optional in stored data. New tasks are created with an empty description; users can add or change it from the task detail screen. Existing descriptions remain supported.
 
 ## Calendar and time semantics
 
@@ -122,7 +122,7 @@ Dates are selected through Telegram buttons, not entered as formatted text. The 
 3. Monthly tasks show buttons for day numbers 1-31. The user selects the desired day; the first start date is the nearest upcoming occurrence of that day. The requested day remains the recurrence anchor even when a particular month is shorter.
 4. Yearly tasks first show the 12 month buttons. After the month is selected, show day buttons for that month. The first start date is the nearest upcoming occurrence of the selected month/day. Preserve the selected month/day as the yearly recurrence anchor, including February 29 when the first occurrence must be clamped in a non-leap year.
 5. «Ежекогдашние» tasks first show a year selector with 12 consecutive choices beginning with the current effective year (current year through current year + 11). After year selection, show the 12 months; after month selection, show only valid days in that specific month/year. The selected date becomes the start date. Then ask for a unit and positive integer interval.
-6. Enter the task name, then either provide a description or select `🚫` to leave it empty.
+6. Enter the task name. The task is created immediately with an empty description; users can add or change the description from task details.
 
 Monthly and yearly tasks retain their requested calendar anchor separately from the first valid start date. This preserves days 29-31 and February 29 when the first upcoming occurrence must be clamped to a shorter month or a non-leap year. Existing task start dates are not recalculated.
 
@@ -135,7 +135,7 @@ Examples:
 
 The selected start date is the first scheduled occurrence and the permanent anchor. The first occurrence is waiting until its configured period-start boundary.
 
-The description is optional for new tasks. Its prompt provides an icon-only `🚫` button; selecting it creates the task with an empty description. Do not require a special text token to skip the field.
+Task creation does not ask for a description. New tasks store an empty description and can be given a description later from the task detail screen.
 
 ## Architecture
 
@@ -144,7 +144,7 @@ The description is optional for new tasks. Its prompt provides an icon-only `�
 - `application/telegram-handlers.js`: composition root that assembles the message and callback handlers and shared dependencies.
 - `application/telegram-message-handler.js`: incoming text messages and slash-command routing.
 - `application/telegram-callback-handler.js`: inline-keyboard callback routing.
-- `application/task-creation-flow.js`: task creation, including date, unit, interval, name, and optional-description prompts.
+- `application/task-creation-flow.js`: task creation, including date, unit, interval, and name prompts.
 - `application/settings-flow.js`: settings conversations and notification preferences.
 - `application/task-use-cases.js`: task creation and updates through application use cases.
 - `presentation/telegram-ui.js`: recurrence labels and task grouping.
@@ -180,6 +180,8 @@ The shared engine is composed into the periodic task logic. Avoid duplicating da
 - Flexible creation offers exactly 12 consecutive years from the current effective year, then 12 months, then only valid days for the selected year/month.
 - Selecting a date through the buttons stores the exact selected calendar date for flexible tasks.
 - Typing a date while a button-selection step is active must not create or alter a task.
+- Every task category creates the task immediately after name entry with an empty description; creation never prompts for a description.
+- Task descriptions can be added or changed from task details.
 - Canceling from each date-selection step returns to the originating category and clears the pending date-selection state.
 - Existing task dates and recurrence anchors remain unchanged when deploying the new creation flow.
 - Reminders include due periodic tasks and exclude waiting/done tasks.
