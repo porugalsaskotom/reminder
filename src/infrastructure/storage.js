@@ -9,7 +9,7 @@ export async function loadState(env) {
     .first();
 
   if (!row) {
-    const initialState = { ...DEFAULT_STATE };
+    const initialState = { ...DEFAULT_STATE, tasks: [...DEFAULT_STATE.tasks] };
     await saveState(env, initialState);
     return initialState;
   }
