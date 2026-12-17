@@ -1,5 +1,5 @@
 import {
-  taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes, taskNotificationsPaused
+  taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes, taskNotificationsPaused, globalNotificationsPaused
 } from "../domain/recurrence.js";
 import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 import { COPY, recurrenceLabel } from "./copy.js";
@@ -30,7 +30,9 @@ export function formatTaskLabel(task, state, date) {
 function estimate(s, d) {
   if (!pending(s, d).length) return COPY.settings.none;
   if (!s.enabled) return COPY.settings.paused;
-  if (s.paused_day === key(d, s.reset_at, s.utc_offset)) return COPY.settings.pausedUntilTomorrow;
+  if (globalNotificationsPaused(s, d)) {
+    return s.paused_until ? COPY.settings.pausedUntilWeek : COPY.settings.pausedUntilTomorrow;
+  }
   const lastReminderAt = s.last_reminder_at ? Date.parse(s.last_reminder_at) : NaN;
   let due = Number.isFinite(lastReminderAt)
     ? lastReminderAt + s.interval * 60000
