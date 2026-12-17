@@ -1,5 +1,5 @@
 import {
-  taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes
+  taskType, taskState, taskDueAt, pendingTasks as pending, getTaskTypes, taskNotificationsPaused
 } from "../domain/recurrence.js";
 import { dayKey as key, isWithinTimeWindow as active, formatTime as fmt, formatDuration as it } from "../utils/time.js";
 import { COPY, recurrenceLabel } from "./copy.js";
@@ -23,7 +23,8 @@ function taskScheduleLabel(recurrence) {
 export function formatTaskLabel(task, state, date) {
   const status = taskState(task, state, date);
   const mark = status === "done" ? "✓ " : status === "waiting" ? "◷ " : "";
-  return mark + taskScheduleLabel(taskType(task)) + task.text;
+  const paused = taskNotificationsPaused(task, date) ? "Ⅱ " : "";
+  return paused + mark + taskScheduleLabel(taskType(task)) + task.text;
 }
 
 function estimate(s, d) {
