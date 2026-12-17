@@ -53,8 +53,17 @@ export function taskState(task, state, date = new Date()) {
   return periodicTaskState(task, state, date);
 }
 
+export function taskNotificationsPaused(task, date = new Date()) {
+  const until = task?.notifications_paused_until;
+  if (until === "forever") return true;
+  const timestamp = typeof until === "string" ? Date.parse(until) : NaN;
+  return Number.isFinite(timestamp) && date.getTime() < timestamp;
+}
+
 export function pendingTasks(state, date = new Date()) {
-  return state.tasks.filter(task => taskState(task, state, date) === "active");
+  return state.tasks.filter(task =>
+    taskState(task, state, date) === "active" && !taskNotificationsPaused(task, date)
+  );
 }
 
 export function taskDueAt(task, state, date = new Date()) {
