@@ -64,8 +64,16 @@ export function createSettingsFlow(context) {
 
   async function handleMessage(env, s, text, d) {
     if (s.pending_action === "settimezone") {
-      if (parseUtcOffset(text) === null) return prompt(env, s, d, COPY.validation.invalidTimezone, "settimezone");
+      const nextOffset = parseUtcOffset(text);
+      if (nextOffset === null) return prompt(env, s, d, COPY.validation.invalidTimezone, "settimezone");
+      const previousDay = key(d, s.reset_at, s.utc_offset);
+      const nextDay = key(d, s.reset_at, text);
       s.utc_offset = text;
+      s.current_day = nextDay;
+      if (previousDay !== nextDay) {
+        s.last_reminder_at = null;
+        s.paused_day = null;
+      }
     } else if (s.pending_action === "setinterval") {
       const value = intervalArg(text);
       if (!value) return prompt(env, s, d, COPY.validation.invalidInterval, "setinterval");
