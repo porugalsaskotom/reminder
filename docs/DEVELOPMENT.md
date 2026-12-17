@@ -68,7 +68,7 @@ New task creation is category-specific and date selection is button-based: daily
 
 ## Telegram task navigation
 
-Keep the command menu split into current tasks, one command for each task category, and settings. Use the snake_case command names `one_off_tasks`, `daily_tasks`, `monthly_tasks`, `yearly_tasks`, and `irregular_tasks`. Each category view must filter strictly to its own type, display the list under «задачи», and place a separate «добавить» message with one plus button below it. Do not reintroduce the combined all-tasks screen or `/all_tasks` command.
+Keep the command menu split into current tasks, one command for each task category, and settings. Use the snake_case command names `one_off_tasks`, `daily_tasks`, `monthly_tasks`, `yearly_tasks`, and `irregular_tasks`; these command identifiers remain technical, while their visible descriptions follow [Interface conventions](INTERFACE_CONVENTIONS.md). Each category view must filter strictly to its own type, display the list under «задачи», and place a separate «добавить» message with one plus button below it. Do not reintroduce the combined all-tasks screen or `/all_tasks` command.
 
 ## Task display rules
 
