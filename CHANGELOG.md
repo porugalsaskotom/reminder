@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Added atomic D1 claims for Telegram `update_id` values to suppress duplicate and concurrent webhook deliveries
+- Added a five-minute processing lease, retryable failure state, and 30-day retention for completed update records
+- Added the additive `telegram_updates` schema migration without changing existing task state
+
 - Documented the automatic Cloudflare deployment workflow and agent communication rules for this repository.
 - Improved readability of the callback handler and shared Telegram handler composition without changing interaction behavior.
 - Removed an unused UI dependency from the handler context.
