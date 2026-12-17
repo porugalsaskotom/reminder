@@ -8,7 +8,6 @@ export function createMessageHandler(context) {
   } = context;
 
   async function showHomeFromCommand(env, s, d) {
-    await configureCommands(env, { tg });
     return showHome(env, s, d, { tg, deleteMsg, save });
   }
 
@@ -24,10 +23,15 @@ export function createMessageHandler(context) {
     "/home": showHomeFromCommand
   };
 
-  function handleCommand(command, env, s, d) {
+  async function handleCommand(command, env, s, d) {
     const route = commandRoutes[command];
     if (!route) return false;
     clearPendingFlow(s);
+    try {
+      await configureCommands(env, { tg });
+    } catch (error) {
+      // A menu refresh must not prevent the requested screen from opening.
+    }
     return route(env, s, d);
   }
 
@@ -37,7 +41,7 @@ export function createMessageHandler(context) {
     if (!text) return;
 
     const command = text.split(/\s+/)[0].split("@")[0].toLowerCase();
-    const commandResult = handleCommand(command, env, s, d);
+    const commandResult = await handleCommand(command, env, s, d);
     if (commandResult !== false) return commandResult;
 
     if (s.pending_action === "editname") {
