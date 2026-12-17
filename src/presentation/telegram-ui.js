@@ -43,22 +43,12 @@ function estimate(s, d) {
   return COPY.settings.notCalculated;
 }
 
-function homeKb(s) {
-  const rows = pending(s).map(t => [{ text: t.text, callback_data: "currenttask:" + t.id }]);
-  rows.push([{ text: COPY.buttons.settings, callback_data: "settings" }]);
-  return { inline_keyboard: rows };
-}
-
 function settingsText(s, d) {
   return "следующее уведомление: " + estimate(s, d) +
-    "
-интервал уведомлений: " + it(s.interval) +
-    "
-время уведомлений: " + s.start + "-" + s.end +
-    "
-время начала периода: " + s.reset_at +
-    "
-часовой пояс: " + (s.utc_offset || "+04:00");
+    "\nинтервал уведомлений: " + it(s.interval) +
+    "\nвремя уведомлений: " + s.start + "-" + s.end +
+    "\nвремя начала периода: " + s.reset_at +
+    "\nчасовой пояс: " + (s.utc_offset || "+04:00");
 }
 
 function settingsKb(s) {
@@ -163,7 +153,6 @@ async function showHome(env, s, d, deps) {
     { command: "irregular_tasks", description: COPY.menu.irregular },
     { command: "settings", description: COPY.menu.settings }
   ] });
-  s.menu_configured = true;
   return showCurrentTasks(env, s, d, deps);
 }
 
@@ -173,11 +162,7 @@ async function showSettings(env, s, d, deps) {
   await deps.save(env, s);
 }
 
-async function showAll(env, s, d, deps) {
-  return showHome(env, s, d, deps);
-}
-
 export {
-  estimate, homeKb, settingsText, settingsKb,
-  screen, cleanOldScreens, showTaskCategory, showCurrentTasks, showHome, showSettings, showAll
+  estimate, settingsText, settingsKb,
+  screen, cleanOldScreens, showTaskCategory, showCurrentTasks, showHome, showSettings
 };
