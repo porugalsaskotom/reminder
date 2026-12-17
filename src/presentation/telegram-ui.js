@@ -143,7 +143,7 @@ async function showCurrentTasks(env, s, d, deps) {
   await deps.save(env, s);
 }
 
-async function showHome(env, s, d, deps) {
+async function configureCommands(env, deps) {
   await deps.tg(env, "setMyCommands", { commands: [
     { command: "current_tasks", description: COPY.menu.current },
     { command: "one_off_tasks", description: COPY.menu.once },
@@ -153,6 +153,9 @@ async function showHome(env, s, d, deps) {
     { command: "irregular_tasks", description: COPY.menu.irregular },
     { command: "settings", description: COPY.menu.settings }
   ] });
+}
+
+async function showHome(env, s, d, deps) {
   return showCurrentTasks(env, s, d, deps);
 }
 
@@ -163,6 +166,6 @@ async function showSettings(env, s, d, deps) {
 }
 
 export {
-  estimate, settingsText, settingsKb,
+  estimate, settingsText, settingsKb, configureCommands,
   screen, cleanOldScreens, showTaskCategory, showCurrentTasks, showHome, showSettings
 };
