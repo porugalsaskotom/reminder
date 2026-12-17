@@ -8,12 +8,13 @@ Apply the relevant shared standards from [Project Standards](https://github.com/
 
 - [Communication workflow](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/communication.md)
 - [Development workflow](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/development.md)
+- [Autonomous work mode](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/autonomous-mode.md), when the user authorizes a multi-step task or audit
 - [Architecture and data design](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/architecture.md)
 - [Interface copy workflow](https://github.com/porugalsaskotom/project-standards/blob/main/writing-rules/workflow/interface-copy.md)
 - [Typography](https://github.com/porugalsaskotom/project-standards/blob/main/writing-rules/principles/typography.md)
 - [Contextual minimalism](https://github.com/porugalsaskotom/project-standards/blob/main/writing-rules/principles/interface-minimalism.md)
 
-Shared standards are the baseline. Read the relevant shared document and any applicable local counterpart before making decisions it governs. Current user instructions take precedence for the current task; project-specific exceptions must be documented and authorized.
+Shared standards are the baseline. Read the relevant shared document and any applicable local counterpart before making decisions it governs. If no local counterpart exists, inherit and follow the shared document directly; absence of a local file does not mean the topic is unregulated. This repository has no project-specific autonomous-work exceptions, so use the shared autonomous work mode as written. Current user instructions take precedence for the current task; project-specific exceptions must be documented and authorized.
 
 ## Local standards and project references
 
