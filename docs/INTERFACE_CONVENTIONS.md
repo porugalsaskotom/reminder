@@ -6,7 +6,7 @@ Every user-facing task category name must begin with `еж`. This is an intentio
 
 ## Telegram command menu
 
-Command descriptions show category names only, without repeating the word «задачи»: `текущие`, `ежеразовые`, `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `настройки`. Keep existing command identifiers and supported categories unchanged. «Ежекогдашние» represents user-selected intervals; do not introduce a quarterly category unless the product model explicitly supports it.
+Command descriptions show only these lowercase Russian labels, without repeating the word «задачи»: `текущие`, `ежеразовые`, `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `настройки`. Keep existing command identifiers and supported categories unchanged. Telegram command identifiers are technical values: the Bot API only accepts lowercase English letters, digits, and underscores ([BotCommand](https://core.telegram.org/bots/api#botcommand)). Register the descriptions for the default command list and the `ru` language scope. «Ежекогдашние» represents user-selected intervals; do not introduce a quarterly category unless the product model explicitly supports it.
 
 ## Task category screens
 
