@@ -91,6 +91,10 @@ The same `formatTaskLabel()` function must be used in task lists and detail scre
 - On handler errors, release the claim when possible and rethrow so Telegram can retry; if release fails, lease expiry provides recovery
 - Keep the schema additive: do not alter `bot_state` or `state_json` for webhook deduplication
 - The claim lifecycle cannot make D1 writes and Telegram API effects one distributed transaction; preserve and document the narrow replay window after a crash
+- Acquire the shared `bot_state_lock` before claiming a webhook update or loading state; the webhook and Cron paths must hold it through all state saves and release it with the owner token
+- If the lock is busy, return a retryable non-2xx webhook response; a busy Cron invocation may skip its current tick
+- State writes must renew and verify the current lock token in D1; never let an expired owner overwrite the current owner's state
+- Keep the 20-minute lock lease longer than Cron's 15-minute invocation limit; the lease permits recovery after an interrupted invocation
 - Apply schema changes from the checked-in SQL migration before deploying code that depends on them
 
 ## Stored-data safety
