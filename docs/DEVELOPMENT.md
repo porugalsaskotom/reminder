@@ -95,6 +95,7 @@ The same `formatTaskLabel()` function must be used in task lists and detail scre
 
 ## Stored-data safety
 
+- `loadState()` must fail closed when `state_json` is not a JSON object containing a `tasks` array; never merge defaults over a malformed top-level value and risk replacing existing task data with an empty list
 - Keep production tasks in the canonical periodic format
 - Never rewrite or reset production records as part of an ordinary code change
 - If an old backup must be restored, convert and verify it as a separate, deliberate operation before replacing production state
