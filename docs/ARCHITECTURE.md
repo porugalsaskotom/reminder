@@ -72,7 +72,7 @@ recurrence: {
 
 All due dates use `dayKey(date, reset_at, utc_offset)` and `dayStart(date, utc_offset, reset_at)`. A scheduled date begins at the configured period-start time, not midnight. The UTC offset is fixed and does not infer daylight-saving transitions.
 
-For one-month and one-year recurrence, the engine preserves the old calendar behavior: a task waits until its due date within the current month/year, then becomes active or done. Monthly day 29-31 and yearly February 29 retain the established shorter-period fallback.
+All recurrence units use the latest scheduled occurrence at or before the current effective date. A task stays active until completed and stays done until the next scheduled boundary, including monthly and yearly tasks between calendar due dates. Monthly day 29-31 and yearly February 29 retain the shorter-period fallback.
 
 ### Application - application/
 
