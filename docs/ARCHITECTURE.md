@@ -123,3 +123,12 @@ Bindings:
 - `DB` - D1 database
 
 Default UTC offset: `+04:00`. Cron: `*/15 * * * *`. Secrets must never be committed to GitHub.
+
+
+## Per-task notification pauses
+
+Each task may store `notifications_paused_until`: `null` when unpaused, an ISO timestamp for a temporary pause, or `"forever"` for a permanent pause. Existing records without the field are treated as unpaused, so no D1 schema migration or record rewrite is needed.
+
+The shared pause-options keyboard is used by global settings and task details. Both offer the same temporary and permanent choices. Permanent pause for one task asks for confirmation. A temporary task pause ends at the next effective-day boundary calculated with the configured `reset_at` and fixed `utc_offset`.
+
+The shared pending-task selector excludes paused tasks. This removes them from the current-task list and reminder messages while leaving them visible in their category list, where the pause marker and task detail provide a path to resume them. Pausing one task does not change its recurrence anchor or the global reminder cadence. Once its pause expires, it is eligible on the next normal reminder run.
