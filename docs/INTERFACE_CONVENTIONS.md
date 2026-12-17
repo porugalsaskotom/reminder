@@ -38,3 +38,8 @@ The icon-only symbol `←` means **return to the previous screen**.
 - Returning from an input prompt cancels the unfinished action and clears its temporary state. Editing a task name or description returns to that task’s detail screen; task creation returns to its category; settings inputs return to settings.
 - From a top-level screen, preserve the existing fallback destination (currently the current-task list).
 - Preserve callback identifiers unless a behavior change is required to make cancellation consistent.
+
+
+## Notification pauses
+
+Global notification settings and task details use the same pause choices and labels. A task pause affects only that task. Paused tasks disappear from the current-task list and reminder messages, remain visible in their category with a pause marker, and can be resumed from task details. Confirm before applying a permanent pause to one task.
