@@ -1,4 +1,4 @@
-import { pendingTasks as pending, globalNotificationsPaused } from "./domain/recurrence.js";
+import { pendingTasks as pending, globalNotificationsPaused, taskExpiredAndClearable } from "./domain/recurrence.js";
 import { dayKey as key, isWithinTimeWindow as active } from "./utils/time.js";
 import {
   loadState as state,
@@ -13,6 +13,10 @@ import { telegramRequest as tg, deleteTelegramMessage as deleteMsg } from "./inf
 import * as telegramUI from "./presentation/telegram-ui.js";
 import { createTelegramHandlers } from "./application/telegram-handlers.js";
 const { showHome } = telegramUI;
+
+function removeExpiredTasks(s, date) {
+  s.tasks = s.tasks.filter(task => !taskExpiredAndClearable(task, s, date));
+}
 
 function resetEffectiveDay(s, date) {
   const today = key(date, s.reset_at, s.utc_offset);
@@ -106,6 +110,7 @@ export default {
       const date = new Date();
       const currentState = await state(env, stateLockToken);
       resetEffectiveDay(currentState, date);
+      removeExpiredTasks(currentState, date);
       await remind(env, currentState, date, saveState);
       await saveState(env, currentState);
     } finally {

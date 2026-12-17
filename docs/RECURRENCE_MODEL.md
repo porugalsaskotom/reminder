@@ -26,7 +26,8 @@ Every task stores:
     unit: "week",
     value: 3
   },
-  last_completed_at: null
+  last_completed_at: null,
+  ends_at: null
 }
 ```
 
@@ -92,7 +93,8 @@ Completing a task records the completion timestamp. It does not change `start_da
   description: "Check the weekend options",
   type: "once",
   created_at: "2026-12-15T00:07:00.000Z",
-  completed_at: null
+  completed_at: null,
+  ends_at: null
 }
 ```
 
@@ -100,7 +102,7 @@ Completing a task records the completion timestamp. It does not change `start_da
 
 ## Stored data
 
-Production records already use the canonical periodic structure. Runtime code does not support legacy recurrence formats and does not perform migrations.
+Production records use the canonical periodic structure and explicitly store `ends_at: null` when no deadline is set. Runtime treats missing end fields as null for compatibility. Runtime code does not support legacy recurrence formats and does not perform migrations.
 
 ## User creation flow
 
@@ -145,6 +147,7 @@ Task creation does not ask for a description. New tasks store an empty descripti
 - `application/telegram-message-handler.js`: incoming text messages and slash-command routing.
 - `application/telegram-callback-handler.js`: inline-keyboard callback routing.
 - `application/task-creation-flow.js`: task creation, including date, unit, interval, and name prompts.
+- `application/task-end-flow.js`: task deadline selection and time input.
 - `application/settings-flow.js`: settings conversations and notification preferences.
 - `application/task-use-cases.js`: task creation and updates through application use cases.
 - `presentation/telegram-ui.js`: recurrence labels and task grouping.
@@ -198,3 +201,11 @@ The shared pause menu also offers «до конца недели». This lasts u
 
 
 Task details show the next eligible notification date and time, accounting for the next recurrence occurrence, pause deadlines, reminder interval, configured notification hours, and the worker's 15-minute Cron schedule. A permanent pause or a completed one-off task has no scheduled next notification and displays «нет». Task details do not show separate paused/unpaused status text.
+
+## Task end dates
+
+Every task may contain `ends_at`: an ISO 8601 timestamp or `null`. Missing values in older state are treated as `null`. New tasks start with `ends_at: null`. Users can set or clear the deadline from task details; the date is selected with buttons and the local time is entered as `HH:MM` in the configured fixed UTC offset.
+
+A periodic occurrence becomes eligible only when its period-start boundary is at or before `ends_at`. Once the timestamp passes, the recurrence is frozen at the last eligible occurrence. An unfinished final occurrence stays active and continues through the regular reminder cadence until completed. A completed final occurrence is removed by the next scheduled processor run. A task with no eligible occurrence before its end is also removed then. One-off tasks remain active after the end until completed, and are removed by the processor after both conditions hold: the end has passed and completion is recorded.
+
+The processor removes eligible expired tasks before sending reminders. It does not delete an unfinished task. The 15-minute Cron cadence means cleanup happens on the first scheduled run after the deadline and any required completion.

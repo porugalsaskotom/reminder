@@ -13,6 +13,7 @@ export function createTask(state, { text, description = "", recurrence, type = "
       type: "once",
       created_at: date.toISOString(),
       completed_at: null,
+      ends_at: null,
       notifications_paused_until: null
     };
   } else {
@@ -23,6 +24,7 @@ export function createTask(state, { text, description = "", recurrence, type = "
       description: description.trim(),
       recurrence: { ...recurrence },
       last_completed_at: null,
+      ends_at: null,
       notifications_paused_until: null
     };
   }
@@ -55,6 +57,13 @@ export function updateTaskDescription(state, taskId, description) {
   const task = state.tasks.find(item => item.id === taskId);
   if (!task) return null;
   task.description = description;
+  return task;
+}
+
+export function updateTaskEnd(state, taskId, endsAt) {
+  const task = state.tasks.find(item => item.id === taskId);
+  if (!task || (endsAt !== null && !Number.isFinite(Date.parse(endsAt)))) return null;
+  task.ends_at = endsAt;
   return task;
 }
 

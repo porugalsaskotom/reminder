@@ -18,6 +18,7 @@ This document records implementation-specific contracts for reminder. Follow the
 - `application/telegram-callback-handler.js` - callback-query routing and actions
 - `application/telegram-message-handler.js` - slash-command routing, prompts, and text-input handling
 - `application/task-creation-flow.js` - task creation, recurrence setup, and date-selection flow
+- `application/task-end-flow.js` - task end-date selection and time input
 - `application/settings-flow.js` - notification settings, pause/resume, and settings input validation
 - `application/task-use-cases.js` - task mutations
 - `application/` - other application use cases
@@ -43,7 +44,7 @@ This document records implementation-specific contracts for reminder. Follow the
 
 ## Pending interaction state
 
-Only one Telegram interaction flow may be active at a time. `pending_action` identifies that flow; its temporary values (`pending_recurrence`, `pending_task_type`, `pending_task_text`, date selections, `editing_task_id`, `return_view`, and `return_category`) belong to it.
+Only one Telegram interaction flow may be active at a time. `pending_action` identifies that flow; its temporary values (`pending_recurrence`, `pending_task_type`, `pending_task_text`, date selections, `pending_end_date`, `editing_task_id`, `return_view`, and `return_category`) belong to it.
 
 - Use `clearPendingFlow()` when navigation leaves the active flow, including navigation to the current-task list, settings, a task category, or another task detail.
 - The back button in task-name or task-description editing returns to that task's detail screen.
@@ -72,7 +73,7 @@ New task creation is category-specific and date selection is button-based: daily
 
 Keep the command menu split into current tasks, one command for each task category, and settings. Use the snake_case command names `one_off_tasks`, `daily_tasks`, `monthly_tasks`, `yearly_tasks`, and `irregular_tasks`; these command identifiers remain technical, while their visible descriptions follow [Interface conventions](INTERFACE_CONVENTIONS.md). Each category view must filter strictly to its own type, display the list under «задачи», and place a separate «добавить» message with one plus button below it. Do not reintroduce the combined all-tasks screen or `/all_tasks` command.
 
-Task detail screens show «следующее уведомление» with the next eligible local date and time. Calculate it from the task's next occurrence, task/global pause deadline, reminder interval, configured notification window, and 15-minute Cron cadence. Do not show a separate paused/unpaused status in task details; use «нет» when no future notification is scheduled.
+Task detail screens show and edit the task deadline. A missing or null `ends_at` means «бессрочно»; the deadline is chosen using date buttons and local `HH:MM` input. Task detail screens show «следующее уведомление» with the next eligible local date and time. Calculate it from the task's next occurrence, task/global pause deadline, reminder interval, configured notification window, and 15-minute Cron cadence. Do not show a separate paused/unpaused status in task details; use «нет» when no future notification is scheduled.
 
 ## Task display rules
 
@@ -111,3 +112,11 @@ The same `formatTaskLabel()` function must be used in task lists and detail scre
 ## Recurrence extension
 
 The application has one periodic calculation engine and a fixed set of four category presets. To add a unit or calculation behavior, extend the shared engine and validation, then update the recurrence specification and regression checklist. Do not reintroduce separate daily/monthly/yearly strategies or a dynamic strategy registry.
+
+## Task end dates
+
+Every task may contain `ends_at`: an ISO 8601 timestamp or `null`. Missing values in older state are treated as `null`. New tasks start with `ends_at: null`. Users can set or clear the deadline from task details; the date is selected with buttons and the local time is entered as `HH:MM` in the configured fixed UTC offset.
+
+A periodic occurrence becomes eligible only when its period-start boundary is at or before `ends_at`. Once the timestamp passes, the recurrence is frozen at the last eligible occurrence. An unfinished final occurrence stays active and continues through the regular reminder cadence until completed. A completed final occurrence is removed by the next scheduled processor run. A task with no eligible occurrence before its end is also removed then. One-off tasks remain active after the end until completed, and are removed by the processor after both conditions hold: the end has passed and completion is recorded.
+
+The processor removes eligible expired tasks before sending reminders. It does not delete an unfinished task. The 15-minute Cron cadence means cleanup happens on the first scheduled run after the deadline and any required completion.

@@ -12,7 +12,7 @@ export const COPY = {
   buttons: {
     back: "←", add: "добавить", tasks: "задачи",
     settings: "⚙️ настройки", editName: "✏️ название",
-    editDescription: "✏️ описание", delete: "🗑 удалить",
+    editDescription: "✏️ описание", endDate: "срок", delete: "🗑 удалить",
     confirmDelete: "да, точно удалить", confirmPauseForever: "да, приостановить", pause: "Ⅱ", resume: "▶",
     interval: "интервал", time: "время", periodStart: "начало периода",
     timezone: "часовой пояс"
@@ -34,7 +34,8 @@ export const COPY = {
     reset: "напиши время начала периода в формате чч:мм",
     timezone: "напиши смещение utc в формате +чч:мм или -чч:мм",
     chooseTaskToDelete: "выбери задачу для удаления",
-    skipWord: "пропустить"
+    skipWord: "пропустить", endNone: "без срока",
+    taskEndTime: "введи время окончания в формате чч:мм"
   },
   validation: {
     nameTooLong: "название слишком длинное, попробуй короче",
@@ -42,6 +43,8 @@ export const COPY = {
     taskCreationFailed: "не получилось создать задачу, попробуй ещё раз или вернись назад",
     descriptionTooLong: "описание слишком длинное, попробуй короче",
     invalidInterval: "формат интервала: чч:мм",
+    invalidEndTime: "неверное время. используй формат чч:мм",
+    invalidEndDate: "срок окончания должен быть в будущем",
     invalidHours: "формат времени: чч:мм-чч:мм",
     invalidReset: "неверный формат. используй чч:мм",
     invalidTimezone: "неверный формат. используй +чч:мм или -чч:мм (от -12:00 до +14:00)",

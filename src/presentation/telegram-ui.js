@@ -215,6 +215,6 @@ async function showSettings(env, s, d, deps) {
 }
 
 export {
-  estimate, nextTaskNotificationAt, taskNextNotificationText, settingsText, settingsKb, configureCommands,
+  estimate, nextTaskNotificationAt, taskNextNotificationText, formatDateTime, settingsText, settingsKb, configureCommands,
   screen, cleanOldScreens, showTaskCategory, showCurrentTasks, showHome, showSettings
 };

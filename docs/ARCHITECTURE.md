@@ -22,6 +22,7 @@ src/
 │   ├── telegram-callback-handler.js
 │   ├── telegram-message-handler.js
 │   ├── task-creation-flow.js
+│   ├── task-end-flow.js
 │   ├── settings-flow.js
 │   └── task-use-cases.js
 ├── presentation/
@@ -80,6 +81,7 @@ All recurrence units use the latest scheduled occurrence at or before the curren
 - `telegram-message-handler.js` - routes incoming text messages and slash commands
 - `telegram-callback-handler.js` - routes callback queries from inline keyboard buttons
 - `task-creation-flow.js` - handles task creation, including category, recurrence, date, and name selection
+- `task-end-flow.js` - handles task deadline date selection and local time input
 - `settings-flow.js` - handles settings conversations and notification preferences
 - `task-use-cases.js` - task creation, renaming, description updates, recurrence updates, completion, and deletion
 
@@ -127,6 +129,8 @@ Default UTC offset: `+04:00`. Cron: `*/15 * * * *`. Secrets must never be commit
 
 ## Per-task notification pauses
 
+Each task may store `ends_at` as an ISO 8601 timestamp or `null` for no deadline. Existing records without the field are treated as indefinite. New tasks store `ends_at: null`. The task detail screen supports setting and clearing a deadline.
+
 Each task may store `notifications_paused_until`: `null` when unpaused, an ISO timestamp for a temporary pause, or `"forever"` for a permanent pause. Existing records without the field are treated as unpaused, so no D1 schema migration or record rewrite is needed.
 
 The shared pause-options keyboard is used by global settings and task details. Both offer the same temporary and permanent choices. Permanent pause for one task asks for confirmation. A temporary task pause ends at the next effective-day boundary calculated with the configured `reset_at` and fixed `utc_offset`.
@@ -142,3 +146,11 @@ The shared pause menu offers «до конца недели» for global and per
 ## Next notification in task details
 
 Task details show the next eligible notification date and time in the configured UTC offset. The estimate accounts for the next task occurrence, temporary task/global pauses, the shared reminder interval, the configured notification window, and the 15-minute Cron cadence. Do not render separate paused/unpaused text in task details; render «нет» when there is no future notification.
+
+## Task end dates
+
+Every task may contain `ends_at`: an ISO 8601 timestamp or `null`. Missing values in older state are treated as `null`. New tasks start with `ends_at: null`. Users can set or clear the deadline from task details; the date is selected with buttons and the local time is entered as `HH:MM` in the configured fixed UTC offset.
+
+A periodic occurrence becomes eligible only when its period-start boundary is at or before `ends_at`. Once the timestamp passes, the recurrence is frozen at the last eligible occurrence. An unfinished final occurrence stays active and continues through the regular reminder cadence until completed. A completed final occurrence is removed by the next scheduled processor run. A task with no eligible occurrence before its end is also removed then. One-off tasks remain active after the end until completed, and are removed by the processor after both conditions hold: the end has passed and completion is recorded.
+
+The processor removes eligible expired tasks before sending reminders. It does not delete an unfinished task. The 15-minute Cron cadence means cleanup happens on the first scheduled run after the deadline and any required completion.

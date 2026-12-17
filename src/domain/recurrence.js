@@ -94,4 +94,12 @@ export function taskDueAt(task, state, date = new Date()) {
   return periodicTaskDueAt(task, state, date);
 }
 
+export function taskExpiredAndClearable(task, state, date = new Date()) {
+  const endsAt = typeof task?.ends_at === "string" ? Date.parse(task.ends_at) : NaN;
+  if (!Number.isFinite(endsAt) || date.getTime() < endsAt) return false;
+  if (task?.type === "once") return Number.isFinite(Date.parse(task.completed_at));
+  const status = taskState(task, state, date);
+  return status === "done" || status === "waiting";
+}
+
 export { nextMonthlyStartDate, nextYearlyStartDate };

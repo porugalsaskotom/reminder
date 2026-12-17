@@ -50,6 +50,18 @@ export function dayKey(date, resetAt = "00:00", utcOffset = "+04:00") {
     String(day.getUTCDate()).padStart(2, "0");
 }
 
+export function localDateTimeToUtc(dateKeyValue, timeValue, utcOffset = "+04:00") {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKeyValue || "")) return null;
+  const [year, month, day] = dateKeyValue.split("-").map(Number);
+  const minutes = clock(timeValue);
+  const calendar = new Date(Date.UTC(year, month - 1, day));
+  if (calendar.getUTCFullYear() !== year || calendar.getUTCMonth() + 1 !== month ||
+      calendar.getUTCDate() !== day || minutes === null) return null;
+  const timestamp = Date.UTC(year, month - 1, day, Math.floor(minutes / 60), minutes % 60) -
+    offsetValue(utcOffset) * 60000;
+  return new Date(timestamp).toISOString();
+}
+
 export function dayStart(dayKeyValue, utcOffset = "+04:00", resetAt = "00:00") {
   const minutes = clock(resetAt) ?? 0;
   const hour = String(Math.floor(minutes / 60)).padStart(2, "0");

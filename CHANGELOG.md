@@ -1,4 +1,9 @@
+# Changelog
+
 ## Unreleased
+
+- Добавлен срок окончания задач. Незавершённый последний повтор продолжает отображаться и напоминать; выполненные и ещё не наступившие задачи удаляются планировщиком после срока.
+- Для существующих задач поле `ends_at` нормализовано в `null`, что означает отсутствие срока.
 
 - Keep monthly and yearly task state continuous between scheduled dates: unfinished tasks stay current until completed; completed tasks reset at the next occurrence
 

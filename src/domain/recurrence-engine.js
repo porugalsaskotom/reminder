@@ -127,12 +127,30 @@ export function isValidPeriodicRecurrence(recurrence) {
   );
 }
 
+function taskEndTimestamp(task) {
+  const timestamp = typeof task?.ends_at === "string" ? Date.parse(task.ends_at) : NaN;
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+
+function currentOccurrenceIndex(task, state, date) {
+  const recurrence = task.recurrence;
+  const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
+  const currentIndex = occurrenceIndex(recurrence, effectiveDate);
+  if (currentIndex === null) return null;
+
+  const endsAt = taskEndTimestamp(task);
+  if (endsAt === null || date.getTime() < endsAt) return currentIndex;
+
+  const endDate = dayKey(new Date(endsAt), state.reset_at, state.utc_offset);
+  const lastEligibleIndex = occurrenceIndex(recurrence, endDate);
+  return lastEligibleIndex === null ? null : Math.min(currentIndex, lastEligibleIndex);
+}
+
 export function periodicTaskDueAt(task, state, date = new Date()) {
   const recurrence = task?.recurrence;
   if (!isValidPeriodicRecurrence(recurrence)) return null;
 
-  const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
-  const index = occurrenceIndex(recurrence, effectiveDate);
+  const index = currentOccurrenceIndex(task, state, date);
   if (index === null || index < 0) return null;
   const dueDate = dateAtIndex(recurrence, index);
   return dueDate ? dayStart(dueDate, state.utc_offset, state.reset_at) : null;
@@ -142,10 +160,7 @@ export function periodicTaskState(task, state, date = new Date()) {
   const recurrence = task?.recurrence;
   if (!isValidPeriodicRecurrence(recurrence)) return "unsupported";
 
-  const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
-  if (compareDateKeys(effectiveDate, recurrence.start_date) < 0) return "waiting";
-
-  const index = occurrenceIndex(recurrence, effectiveDate);
+  const index = currentOccurrenceIndex(task, state, date);
   if (index === null) return "unsupported";
   if (index < 0) return "waiting";
 
@@ -164,12 +179,12 @@ export function periodicTaskNextDueAt(task, state, date = new Date()) {
   if (!isValidPeriodicRecurrence(recurrence)) return null;
 
   const effectiveDate = dayKey(date, state.reset_at, state.utc_offset);
-  if (compareDateKeys(effectiveDate, recurrence.start_date) < 0) {
-    return dayStart(recurrence.start_date, state.utc_offset, state.reset_at);
-  }
-
   const index = occurrenceIndex(recurrence, effectiveDate);
-  if (index === null || index < 0) return null;
-  const nextDate = dateAtIndex(recurrence, index + 1);
-  return nextDate ? dayStart(nextDate, state.utc_offset, state.reset_at) : null;
+  if (index === null) return null;
+  const nextIndex = index < 0 ? 0 : index + 1;
+  const nextDate = dateAtIndex(recurrence, nextIndex);
+  if (!nextDate) return null;
+  const nextAt = dayStart(nextDate, state.utc_offset, state.reset_at);
+  const endsAt = taskEndTimestamp(task);
+  return endsAt !== null && nextAt > endsAt ? null : nextAt;
 }

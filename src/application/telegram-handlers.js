@@ -3,6 +3,7 @@ import { COPY } from "../presentation/copy.js";
 import { createCallbackHandler } from "./telegram-callback-handler.js";
 import { createMessageHandler } from "./telegram-message-handler.js";
 import { createTaskCreationFlow } from "./task-creation-flow.js";
+import { createTaskEndFlow } from "./task-end-flow.js";
 import { createSettingsFlow } from "./settings-flow.js";
 
 export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
@@ -18,6 +19,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
     s.pending_task_text = null;
     s.pending_date_year = null;
     s.pending_date_month = null;
+    s.pending_end_date = null;
     s.editing_task_id = null;
     s.return_view = null;
     s.return_category = null;
@@ -44,8 +46,12 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   async function showTaskDetail(env, s, task, d, origin = "all") {
     const status = taskState(task, s, d);
     const title = ui.formatTaskLabel(task, s, d, { showPause: false });
+    const endTime = typeof task.ends_at === "string" && Number.isFinite(Date.parse(task.ends_at))
+      ? ui.formatDateTime(new Date(task.ends_at), s.utc_offset)
+      : "бессрочно";
     const body = title + (task.description ? "\n\n" + task.description : "") +
-      "\n\nследующее уведомление: " + ui.taskNextNotificationText(task, s, d);
+      "\n\nсрок окончания: " + endTime +
+      "\nследующее уведомление: " + ui.taskNextNotificationText(task, s, d);
     const rows = [];
 
     if (origin === "all") {
@@ -53,6 +59,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
         { text: COPY.buttons.editName, callback_data: "taskeditname:" + task.id },
         { text: COPY.buttons.editDescription, callback_data: "taskeditdescription:" + task.id }
       ]);
+      rows.push([{ text: COPY.buttons.endDate, callback_data: "taskend:" + task.id + ":all" }]);
 
       const actions = [];
       if (status !== "waiting") {
@@ -71,6 +78,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
         callback_data: "category:" + (s.return_category || s.current_task_category || "daily")
       }]);
     } else {
+      rows.push([{ text: COPY.buttons.endDate, callback_data: "taskend:" + task.id + ":home" }]);
       if (status !== "waiting") {
         rows.push([
           { text: status === "done" ? "↶" : "✓", callback_data: "tasktogglehome:" + task.id },
@@ -93,13 +101,16 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   const taskCreation = createTaskCreationFlow({
     tg, deleteMsg, save, screen, showCategory, clearPendingFlow, prompt
   });
+  const taskEndFlow = createTaskEndFlow({
+    tg, deleteMsg, save, screen, clearPendingFlow, showTaskDetail
+  });
   const settingsFlow = createSettingsFlow({
     tg, deleteMsg, save, screen, showSettings, showCategory, clearPendingFlow, prompt
   });
 
   const context = {
     tg, deleteMsg, save, ui, screen, showHome, configureCommands, showSettings, showCategory,
-    clearPendingFlow, prompt, showTaskDetail, taskCreation, settingsFlow
+    clearPendingFlow, prompt, showTaskDetail, taskCreation, taskEndFlow, settingsFlow
   };
 
   return {
