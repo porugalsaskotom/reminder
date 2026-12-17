@@ -1,4 +1,4 @@
-import { pendingTasks as pending } from "./domain/recurrence.js";
+import { pendingTasks as pending, globalNotificationsPaused } from "./domain/recurrence.js";
 import { dayKey as key, isWithinTimeWindow as active } from "./utils/time.js";
 import {
   loadState as state,
@@ -24,7 +24,7 @@ function resetEffectiveDay(s, date) {
 }
 
 async function remind(env, s, d, saveState) {
-  if (!s.enabled || s.paused_day === key(d, s.reset_at, s.utc_offset) || !pending(s, d).length || !active(d, s.start, s.end, s.utc_offset)) return;
+  if (globalNotificationsPaused(s, d) || !pending(s, d).length || !active(d, s.start, s.end, s.utc_offset)) return;
   const lastReminderAt = s.last_reminder_at ? Date.parse(s.last_reminder_at) : NaN;
   const due = !Number.isFinite(lastReminderAt) ||
     d.getTime() - lastReminderAt >= s.interval * 60000;
