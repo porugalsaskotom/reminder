@@ -126,7 +126,7 @@ async function showCurrentTasks(env, s, d, deps) {
     (taskDueAt(a, s, d) ?? 0) - (taskDueAt(b, s, d) ?? 0) || a.id - b.id
   );
   const rows = tasks.map(task => [{
-    text: task.text,
+    text: formatTaskLabel(task, s, d),
     callback_data: "currenttask:" + task.id
   }]);
   const message = await deps.tg(env, "sendMessage", {
