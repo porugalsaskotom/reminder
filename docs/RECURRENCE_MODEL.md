@@ -73,11 +73,11 @@ The calculation must avoid cumulative drift. For example, February's clamped 28t
 
 The engine evaluates the effective calendar date against the schedule:
 
-- `waiting`: the task's start date is in the future, or a monthly/yearly task has not yet reached its scheduled date in the current calendar month/year.
-- `active`: the relevant occurrence has reached its period-start boundary and has not been completed for that occurrence.
-- `done`: `last_completed_at` is at or after the start boundary of the relevant occurrence.
+- `waiting`: the first scheduled occurrence has not reached its period-start boundary.
+- `active`: the latest scheduled occurrence has reached its boundary and has not been completed.
+- `done`: `last_completed_at` is at or after the boundary of the latest scheduled occurrence.
 
-For day/week intervals, the relevant occurrence is the latest scheduled date not later than the effective date. It remains active or done until the next scheduled occurrence. For one-month and one-year intervals, preserve the previous calendar behavior: each month/year waits until its due day in that current month/year, then remains active/done until the next calendar month/year begins.
+For all units, the relevant occurrence is the latest scheduled date not later than the effective date. A task remains active or done until the next scheduled occurrence. When the next boundary arrives, a completed task becomes active for the new occurrence; an unfinished task remains active and continues to be reminded. Monthly and yearly tasks therefore do not enter a waiting gap at the start of each month or year.
 
 Completing a task records the completion timestamp. It does not change `start_date`, `unit`, or `value`. Returning a completed task clears the completion timestamp, as in the current behavior. Completion in an older occurrence does not mark a newer occurrence done.
 
