@@ -142,7 +142,6 @@ export function createCallbackHandler(context) {
       const task = s.tasks.find(task => task.id === +data.slice(15));
       clearPendingFlow(s);
       if (task) toggleTaskCompletion(s, task.id, d);
-      s.last_reminder_at = null;
       return showHome(env, s, d, { tg, deleteMsg, save });
     }
 

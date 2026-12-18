@@ -33,28 +33,24 @@ export function createSettingsFlow(context) {
       s.enabled = true;
       s.paused_day = key(d, s.reset_at, s.utc_offset);
       s.paused_until = null;
-      s.last_reminder_at = null;
       return showSettings(env, s, d, { tg, deleteMsg, save });
     }
     if (data === "pause_until_week") {
       s.enabled = true;
       s.paused_day = null;
       s.paused_until = new Date(nextWeekStart(d, s.reset_at, s.utc_offset)).toISOString();
-      s.last_reminder_at = null;
       return showSettings(env, s, d, { tg, deleteMsg, save });
     }
     if (data === "pause_forever") {
       s.enabled = false;
       s.paused_day = null;
       s.paused_until = null;
-      s.last_reminder_at = null;
       return showSettings(env, s, d, { tg, deleteMsg, save });
     }
     if (data === "resume") {
       s.enabled = true;
       s.paused_day = null;
       s.paused_until = null;
-      s.last_reminder_at = null;
       return showSettings(env, s, d, { tg, deleteMsg, save });
     }
 

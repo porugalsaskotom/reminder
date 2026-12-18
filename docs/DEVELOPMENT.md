@@ -36,7 +36,7 @@ This document records implementation-specific contracts for reminder. Follow the
 - A task's `notifications_paused_until` is `null`, an ISO timestamp, or `"forever"`. Old task records without this field are unpaused. A temporary task pause expires at the next effective-day boundary, using `reset_at` and `utc_offset`; a permanent task pause requires confirmation and can be cleared from task details.
 - Global and per-task pause menus also offer «до конца недели». The deadline is the next Monday boundary at `reset_at` in the configured fixed `utc_offset`, stored as an ISO timestamp. Global `paused_until` is not cleared by effective-day rollover; the processor resumes notifications once the deadline is reached.
 - The reminder interval is measured from `last_reminder_at`. A missing or invalid timestamp is treated as no previous reminder, not as a reason to suppress reminders indefinitely.
-- Keep the existing pause semantics: pause-until-tomorrow is tied to the current effective day; resume clears the pause and reminder timestamp.
+- Keep the existing pause semantics: pause-until-tomorrow is tied to the current effective day. Pausing or resuming global notifications does not reset `last_reminder_at`; the configured reminder interval remains measured from the most recent notification.
 - Do not change the Cron schedule or rewrite existing persisted task data without an explicitly agreed behavior change. Additive pause deadline fields remain compatible with existing state records.
 ## Telegram handler boundaries
 
