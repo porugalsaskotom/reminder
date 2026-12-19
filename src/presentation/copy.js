@@ -13,7 +13,7 @@ export const COPY = {
     back: "←", add: "добавить", tasks: "задачи",
     settings: "⚙️ настройки", editName: "✏️ название",
     editDescription: "✏️ описание", endDate: "срок", delete: "🗑 удалить",
-    confirmDelete: "да, точно удалить", confirmPauseForever: "да, приостановить", pause: "Ⅱ", resume: "▶",
+    confirmDelete: "точно", confirmPauseForever: "да, приостановить", pause: "Ⅱ", resume: "▶",
     interval: "интервал", time: "время", periodStart: "начало периода",
     timezone: "часовой пояс"
   },
@@ -24,7 +24,7 @@ export const COPY = {
     taskName: "напиши название задачи",
     editTaskName: "напиши новое название задачи",
     editTaskDescription: "напиши новое описание или отправь - чтобы удалить его",
-    deleteTask: text => "точно удалить задачу «" + text + "»?\n\nона будет удалена без возможности восстановления",
+    deleteTask: text => "точно удалить задачу «" + text + "»?",
     pause: "на сколько приостановить уведомления?", pauseToday: "до конца дня",
     pauseWeek: "до конца недели",
     pauseForever: "бессрочно",

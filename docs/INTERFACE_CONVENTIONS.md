@@ -33,6 +33,10 @@ The icon-only symbol `🚫` means **leave this optional field empty**.
 
 Task creation does not ask for a description. New tasks store an empty description; users can add or change it from the task detail screen.
 
+## Task deletion confirmation
+
+Ask only «точно удалить задачу „название“?» and use «точно» as the confirmation button. Do not add a separate warning paragraph. Keep the back arrow as the cancellation action.
+
 ## Back navigation
 
 The icon-only symbol `←` means **return to the previous screen**.
