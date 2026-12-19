@@ -20,7 +20,8 @@ function taskScheduleLabel(recurrence) {
   return recurrenceLabel(recurrence) + ": ";
 }
 
-export function formatTaskLabel(task, state, date, { showPause = true } = {}) {
+export function formatTaskLabel(task, state, date, { showPause = true, minimal = false } = {}) {
+  if (minimal) return task.text;
   const status = taskState(task, state, date);
   const mark = status === "done" ? "✓ " : status === "waiting" ? "◷ " : "";
   const paused = showPause && taskNotificationsPaused(task, date) ? "Ⅱ " : "";
@@ -177,7 +178,7 @@ async function showCurrentTasks(env, s, d, deps) {
     (taskDueAt(a, s, d) ?? 0) - (taskDueAt(b, s, d) ?? 0) || a.id - b.id
   );
   const rows = tasks.map(task => [{
-    text: formatTaskLabel(task, s, d),
+    text: formatTaskLabel(task, s, d, { minimal: true }),
     callback_data: "currenttask:" + task.id
   }]);
   const message = await deps.tg(env, "sendMessage", {

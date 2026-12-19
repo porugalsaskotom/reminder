@@ -16,6 +16,10 @@ Command descriptions show only these lowercase Russian labels, without repeating
 - Below the list, send a separate «добавить» message with one icon-only `➕` button.
 - Do not combine categories into a single all-tasks screen.
 
+## Current tasks and reminder text
+
+The current-task list and reminder messages show only each task's name. Do not include recurrence type, schedule date, status marker, or pause marker there. Show recurrence details, descriptions, and task settings after the user opens a task or in its category list.
+
 ## Empty optional value
 
 The icon-only symbol `🚫` means **leave this optional field empty**.
