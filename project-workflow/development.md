@@ -17,7 +17,8 @@ When the user authorizes an audit or investigation as a continuing task, follow 
 ## Tests, checks, and deployment
 
 - Inherit the shared default for tests and automated verification; do not add or run them unless the user explicitly asks
-- Production deployment is automatic: commits to the production branch `main` are expected to trigger the Cloudflare Git integration and update the Worker
+- Cloudflare Workers Builds is connected to `porugalsaskotom/reminder`, watches `main`, and has automatic builds enabled. Pushing a commit to GitHub `main` starts the production deployment with `npx wrangler deploy`.
+- Push directly to GitHub `main`; no separate push through the Cloudflare dashboard or Dash Quest is needed, and no GitHub Actions workflow is part of this path.
 - Do not run a manual `wrangler deploy` or otherwise initiate a separate deployment as part of ordinary development
 - Do not routinely tell the user that deployment was not run, is needed, or is pending; report deployment only when asked or when a concrete failure/blocker is observed
 - Do not claim a deployment succeeded unless its success was explicitly checked and observed
