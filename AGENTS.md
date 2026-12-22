@@ -69,8 +69,9 @@ This repository contains a Telegram bot for recurring and one-off tasks, deploye
 
 ## Deployment behavior
 
-- Treat deployment as automatic for this repository: changes committed to the production branch `main` are expected to be picked up and deployed by the Cloudflare Git integration.
-- Do not run a manual deployment or ask the user to deploy or wait for a manually initiated deployment as part of the normal workflow.
+- Cloudflare Workers Builds is connected to `porugalsaskotom/reminder` and watches `main` with automatic builds enabled. A push to GitHub `main` starts the production deployment (`npx wrangler deploy`).
+- Push commits directly to GitHub `main`; there is no separate push through the Cloudflare dashboard or Dash Quest, and no GitHub Actions workflow is part of this path.
+- Do not run a manual deployment or ask the user to deploy or wait for a manually initiated deployment during normal work.
 - Do not routinely mention deployment status, that no deployment command was run, or that deployment is pending. The user understands that committed changes will appear in the running bot after the automatic deployment completes.
 - Mention deployment only when the user asks, when there is concrete evidence of a deployment failure or a blocker, or when a deployment-related decision/action is genuinely required.
 - This is a reminder-specific operational convention, not a shared default for other repositories.
