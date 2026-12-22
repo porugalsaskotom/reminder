@@ -120,3 +120,9 @@ Every task may contain `ends_at`: an ISO 8601 timestamp or `null`. Missing value
 A periodic occurrence becomes eligible only when its period-start boundary is at or before `ends_at`. Once the timestamp passes, the recurrence is frozen at the last eligible occurrence. An unfinished final occurrence stays active and continues through the regular reminder cadence until completed. A completed final occurrence is removed by the next scheduled processor run. A task with no eligible occurrence before its end is also removed then. New one-off tasks set `ends_at` to `created_at`. They appear in current tasks immediately, remain active after that timestamp until completed, and are removed by the next scheduled processor run after completion.
 
 The processor removes eligible expired tasks before sending reminders. It does not delete an unfinished task. The 15-minute Cron cadence means cleanup happens on the first scheduled run after the deadline and any required completion.
+
+## Production deployment
+
+Cloudflare Workers Builds is connected to `porugalsaskotom/reminder`, watches the `main` branch, and has automatic builds enabled. Push commits directly to GitHub `main`; Cloudflare then builds and deploys the production Worker with `npx wrangler deploy`. There is no separate push through the Cloudflare dashboard or Dash Quest, and this path does not use GitHub Actions. Do not run a manual deploy during ordinary development.
+
+The repository connection and build/deploy commands are configured in Cloudflare Workers Builds. `wrangler.toml` defines the Worker runtime configuration, D1 binding, and Cron schedule.
