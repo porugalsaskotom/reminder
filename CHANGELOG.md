@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clarified production deployment: push commits directly to GitHub `main`; Cloudflare Workers Builds automatically deploys the Worker. No separate dashboard/Dash Quest push, GitHub Actions workflow, or routine manual deploy is involved.
+
 - Упрощено подтверждение удаления: вопрос с названием задачи и кнопка «точно», без дополнительного предупреждения.
 - В текущем списке и напоминаниях показывается только название задачи; тип и расписание видны в списках категорий и карточке задачи.
 - Сохранён интервал уведомлений после выполнения задачи и возобновления общей паузы: действия в меню больше не запускают уведомления раньше заданного интервала.
