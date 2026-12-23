@@ -79,12 +79,10 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
       }]);
     } else {
       if (status !== "waiting") {
-        rows.push([
-          { text: status === "done" ? "↶" : "✓", callback_data: "tasktogglehome:" + task.id },
-          { text: COPY.buttons.delete, callback_data: "taskdeletehome:" + task.id }
-        ]);
-      } else {
-        rows.push([{ text: COPY.buttons.delete, callback_data: "taskdeletehome:" + task.id }]);
+        rows.push([{
+          text: status === "done" ? "↶" : "✓",
+          callback_data: "tasktogglehome:" + task.id
+        }]);
       }
       rows.push([{
         text: taskNotificationsPaused(task, d) ? COPY.buttons.resume : COPY.buttons.pause,
