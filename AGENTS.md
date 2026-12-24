@@ -10,6 +10,7 @@ Apply the relevant shared standards from [Project Standards](https://github.com/
 - [Development workflow](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/development.md)
 - [Autonomous work mode](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/autonomous-mode.md), when the user authorizes a multi-step task or audit
 - [Architecture and data design](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/architecture.md)
+- [Telegram bot interface and inline-button style](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/telegram-bot-interface.md) - mandatory for every Telegram button, inline keyboard, navigation control, or interaction-label change
 - [Interface copy workflow](https://github.com/porugalsaskotom/project-standards/blob/main/writing-rules/workflow/interface-copy.md)
 - [Typography](https://github.com/porugalsaskotom/project-standards/blob/main/writing-rules/principles/typography.md)
 - [Contextual minimalism](https://github.com/porugalsaskotom/project-standards/blob/main/writing-rules/principles/interface-minimalism.md)
@@ -59,7 +60,7 @@ Shared standards are the baseline. Read the relevant shared document and any app
 
 ### Change Telegram UI or interaction flows
 
-- Read the shared interface-copy workflow and [project interface conventions](docs/INTERFACE_CONVENTIONS.md)
+- Read the shared [Telegram bot interface and inline-button style](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/telegram-bot-interface.md), the shared interface-copy workflow, and [project interface conventions](docs/INTERFACE_CONVENTIONS.md). Do this for every button or Telegram UI change, even if the user does not explicitly mention standards.
 - Inspect the presentation module and relevant application handlers
 - Preserve callback contracts and established navigation behavior unless the requested change requires otherwise
 
