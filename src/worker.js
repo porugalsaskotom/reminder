@@ -70,7 +70,7 @@ export default {
     }
 
     const updateType = update.callback_query ? "callback_query" : update.message ? "message" : "other";
-    const rawCommand = update.message?.text?.trim().match(/^\\/([a-z0-9_]+)/i)?.[1];
+    const rawCommand = update.message?.text?.trim().match(/^\/([a-z0-9_]+)/i)?.[1];
     const command = rawCommand ? "/" + rawCommand.toLowerCase() : undefined;
     const startedAt = Date.now();
     const log = (event, details = {}) => console.log(JSON.stringify({
