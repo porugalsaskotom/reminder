@@ -30,7 +30,7 @@ The UTC offset is a manually configured fixed offset and does not automatically 
 
 ## Task navigation
 
-The Telegram command menu has separate entries for current tasks, each task category, and settings. The category commands are `/one_off_tasks`, `/daily_tasks`, `/monthly_tasks`, `/yearly_tasks`, and `/irregular_tasks`. Each category screen shows only tasks of that type under the message «задачи», followed by a separate «добавить» message with a single plus button. The former `/all_tasks` command is retired.
+The Telegram command menu is ordered as `/current`, `/new`, `/one_off`, `/daily`, `/monthly`, `/yearly`, `/irregular`, and `/settings`. The `/new` command first offers every creatable task type from the canonical task-type definitions, then opens the selected type's existing creation flow. Each category screen shows only tasks of that type under the message «задачи», followed by a separate «добавить» message with a single plus button. The previous `*_tasks` command identifiers remain accepted as hidden aliases but are not shown in the menu. The former `/all_tasks` command is retired.
 
 ## Periodic tasks
 
