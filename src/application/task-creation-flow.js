@@ -66,6 +66,18 @@ export function createTaskCreationFlow(context) {
     return showCategory(env, s, category);
   }
 
+  async function startNewTask(env, s, d) {
+    const types = getTaskTypes().filter(item => item.ui?.creation);
+    const rows = types.map(item => [{
+      text: item.ui.sectionLabel,
+      callback_data: "addtype:" + item.category
+    }]);
+    rows.push([{ text: COPY.buttons.back, callback_data: "home" }]);
+    s.pending_action = "recurrence_type";
+    await screen(env, s, COPY.prompts.chooseTaskType, { inline_keyboard: rows }, { tg, deleteMsg, save });
+    return save(env, s);
+  }
+
   function handlesCallback(data) {
     return data === "recurrence_description_empty" ||
       ["addtype:", "rmonthday:", "ryearmonth:", "ryearday:", "rdateyear:",
@@ -201,12 +213,13 @@ export function createTaskCreationFlow(context) {
   }
 
   function handlesMessage(s) {
-    return ["recurrence_start_date", "recurrence_month_day", "recurrence_year_date",
+    return ["recurrence_type", "recurrence_start_date", "recurrence_month_day", "recurrence_year_date",
       "recurrence_value", "recurrence_text", "recurrence_description"].includes(s.pending_action);
   }
 
   async function handleMessage(env, s, text, d) {
-    if (["recurrence_start_date", "recurrence_month_day", "recurrence_year_date"].includes(s.pending_action)) {
+    if (s.pending_action === "recurrence_type" ||
+        ["recurrence_start_date", "recurrence_month_day", "recurrence_year_date"].includes(s.pending_action)) {
       return save(env, s);
     }
     if (s.pending_action === "recurrence_value") {
@@ -229,5 +242,5 @@ export function createTaskCreationFlow(context) {
     }
   }
 
-  return { handlesCallback, handleCallback, handlesMessage, handleMessage };
+  return { startNewTask, handlesCallback, handleCallback, handlesMessage, handleMessage };
 }
