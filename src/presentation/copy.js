@@ -1,6 +1,7 @@
 export const COPY = {
   menu: {
     current: "текущие",
+    new: "новая задача",
     once: "ежеразовые",
     daily: "ежедневные",
     monthly: "ежемесячные",
@@ -18,6 +19,7 @@ export const COPY = {
     timezone: "часовой пояс"
   },
   prompts: {
+    chooseTaskType: "какую задачу создать?",
     chooseMonthDay: "выбери число месяца", chooseMonth: "выбери месяц",
     chooseYear: "выбери год", chooseDay: "выбери день",
     chooseYearDay: "выбери день месяца", recurrenceUnit: "как часто повторять задачу?",
