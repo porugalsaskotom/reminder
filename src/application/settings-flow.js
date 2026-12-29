@@ -105,10 +105,10 @@ export function createSettingsFlow(context) {
       }
     }
 
-    const back = s.return_view === "category" ? showCategory : showSettings;
     const category = s.return_category || s.current_task_category;
     clearPendingFlow(s);
-    return back(env, s, d, category);
+    if (s.return_view === "category") return showCategory(env, s, d, category);
+    return showSettings(env, s, d, { tg, deleteMsg, save });
   }
 
   return { handlesCallback, handleCallback, handlesMessage, handleMessage };
