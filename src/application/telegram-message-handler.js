@@ -12,8 +12,16 @@ export function createMessageHandler(context) {
   }
 
   const commandRoutes = {
-    "/current_tasks": showHomeFromCommand,
+    "/current": showHomeFromCommand,
+    "/new": (env, s, d) => taskCreation.startNewTask(env, s, d),
     "/settings": (env, s, d) => showSettings(env, s, d, { tg, deleteMsg, save }),
+    "/one_off": (env, s, d) => showCategory(env, s, d, "once"),
+    "/daily": (env, s, d) => showCategory(env, s, d, "daily"),
+    "/monthly": (env, s, d) => showCategory(env, s, d, "monthly"),
+    "/yearly": (env, s, d) => showCategory(env, s, d, "yearly"),
+    "/irregular": (env, s, d) => showCategory(env, s, d, "irregular"),
+    // Keep the previous command identifiers working for messages sent from old shortcuts.
+    "/current_tasks": showHomeFromCommand,
     "/one_off_tasks": (env, s, d) => showCategory(env, s, d, "once"),
     "/daily_tasks": (env, s, d) => showCategory(env, s, d, "daily"),
     "/monthly_tasks": (env, s, d) => showCategory(env, s, d, "monthly"),
