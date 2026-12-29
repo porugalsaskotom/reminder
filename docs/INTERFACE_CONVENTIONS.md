@@ -6,7 +6,9 @@ Every user-facing task category name must begin with `еж`. This is an intentio
 
 ## Telegram command menu
 
-Command descriptions show only these lowercase Russian labels, without repeating the word «задачи»: `текущие`, `ежеразовые`, `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `настройки`. Keep existing command identifiers and supported categories unchanged. Telegram command identifiers are technical values: the Bot API only accepts lowercase English letters, digits, and underscores ([BotCommand](https://core.telegram.org/bots/api#botcommand)). Register the descriptions for the default command list and the `ru` language scope. «Ежекогдашние» represents user-selected intervals; do not introduce a quarterly category unless the product model explicitly supports it.
+The command menu order is `/current`, `/new`, `/one_off`, `/daily`, `/monthly`, `/yearly`, `/irregular`, and `/settings`. Keep command identifiers concise and do not append `_tasks`. Descriptions are lowercase Russian labels: `текущие`, `новая задача`, `ежеразовые`, `ежедневные`, `ежемесячные`, `ежегодные`, `ежекогдашние`, and `настройки`. Telegram command identifiers are technical values: the Bot API only accepts lowercase English letters, digits, and underscores ([BotCommand](https://core.telegram.org/bots/api#botcommand)). Register descriptions for both the default command list and the `ru` language scope. The old `*_tasks` identifiers may remain accepted as hidden aliases for compatibility, but must not appear in the menu. «Ежекогдашние» represents user-selected intervals; do not introduce a quarterly category unless the product model explicitly supports it.
+
+The `/new` command starts a type-selection screen. Build its choices from the canonical task-type definitions (the same definitions used by category screens), so every creatable type appears automatically. Selecting a type continues through that type's existing creation flow.
 
 ## Task category screens
 
