@@ -47,55 +47,127 @@ export default {
       return new Response("unauthorized", { status: 403 });
     }
 
-    const update = await req.json();
-    if (!Number.isSafeInteger(update.update_id) || update.update_id < 0) {
+    let update;
+    try {
+      update = await req.json();
+    } catch (error) {
+      console.error(JSON.stringify({
+        event: "telegram_update_rejected",
+        stage: "parse_json",
+        outcome: "error",
+        error: String(error)
+      }));
       return new Response("invalid Telegram update", { status: 400 });
     }
 
-    const stateLockToken = crypto.randomUUID();
-    const locked = await acquireStateLock(env, stateLockToken);
-    if (!locked) return new Response("state is busy", { status: 503 });
+    if (!Number.isSafeInteger(update.update_id) || update.update_id < 0) {
+      console.warn(JSON.stringify({
+        event: "telegram_update_rejected",
+        stage: "validate_update",
+        outcome: "invalid"
+      }));
+      return new Response("invalid Telegram update", { status: 400 });
+    }
 
+    const updateType = update.callback_query ? "callback_query" : update.message ? "message" : "other";
+    const rawCommand = update.message?.text?.trim().match(/^\\/([a-z0-9_]+)/i)?.[1];
+    const command = rawCommand ? "/" + rawCommand.toLowerCase() : undefined;
+    const startedAt = Date.now();
+    const log = (event, details = {}) => console.log(JSON.stringify({
+      event,
+      update_id: update.update_id,
+      update_type: updateType,
+      ...(command ? { command } : {}),
+      duration_ms: Date.now() - startedAt,
+      ...details
+    }));
+
+    log("telegram_update_started", { stage: "received" });
+    let stateLockToken;
     try {
-      const saveState = (targetEnv, currentState) =>
-        save(targetEnv, currentState, stateLockToken);
-      const handlers = createTelegramHandlers({
-        tg, deleteMsg, save: saveState, ui: telegramUI
-      });
-      const claimToken = crypto.randomUUID();
-      const claim = await claimTelegramUpdate(env, update.update_id, claimToken);
-      if (claim === "processed") return new Response("duplicate update");
-      if (claim === "busy") return new Response("update is already processing", { status: 503 });
+      stateLockToken = crypto.randomUUID();
+      const locked = await acquireStateLock(env, stateLockToken);
+      if (!locked) {
+        log("telegram_update_finished", { stage: "acquire_state_lock", outcome: "busy" });
+        return new Response("state is busy", { status: 503 });
+      }
 
       try {
-        const date = new Date();
-        const currentState = await state(env, stateLockToken);
-        resetEffectiveDay(currentState, date);
-        if (
-          update.callback_query?.message &&
-          String(update.callback_query.message.chat.id) === String(env.CHAT_ID)
-        ) {
-          await handlers.callback(env, currentState, update.callback_query, date);
-        } else if (update.message && String(update.message.chat.id) === String(env.CHAT_ID)) {
-          await handlers.message(env, currentState, update.message, date);
+        const saveState = (targetEnv, currentState) =>
+          save(targetEnv, currentState, stateLockToken);
+        const handlers = createTelegramHandlers({
+          tg, deleteMsg, save: saveState, ui: telegramUI
+        });
+        const claimToken = crypto.randomUUID();
+        const claim = await claimTelegramUpdate(env, update.update_id, claimToken);
+        if (claim === "processed") {
+          log("telegram_update_finished", { stage: "claim_update", outcome: "duplicate" });
+          return new Response("duplicate update");
         }
-        await saveState(env, currentState);
-        await completeTelegramUpdate(env, update.update_id, claimToken);
-        return new Response("ok");
-      } catch (error) {
+        if (claim === "busy") {
+          log("telegram_update_finished", { stage: "claim_update", outcome: "busy" });
+          return new Response("update is already processing", { status: 503 });
+        }
+
         try {
-          await releaseTelegramUpdate(env, update.update_id, claimToken);
-        } catch (releaseError) {
-          // The processing lease allows a later Telegram retry to reclaim the update.
+          log("telegram_update_processing", { stage: "load_state" });
+          const date = new Date();
+          const currentState = await state(env, stateLockToken);
+          resetEffectiveDay(currentState, date);
+          if (
+            update.callback_query?.message &&
+            String(update.callback_query.message.chat.id) === String(env.CHAT_ID)
+          ) {
+            log("telegram_update_processing", { stage: "handle_callback" });
+            await handlers.callback(env, currentState, update.callback_query, date);
+          } else if (update.message && String(update.message.chat.id) === String(env.CHAT_ID)) {
+            log("telegram_update_processing", { stage: "handle_message" });
+            await handlers.message(env, currentState, update.message, date);
+          } else {
+            log("telegram_update_processing", { stage: "ignore_unmatched_update" });
+          }
+          log("telegram_update_processing", { stage: "save_state" });
+          await saveState(env, currentState);
+          await completeTelegramUpdate(env, update.update_id, claimToken);
+          log("telegram_update_finished", { stage: "complete_update", outcome: "success" });
+          return new Response("ok");
+        } catch (error) {
+          log("telegram_update_failed", {
+            stage: "process_update",
+            outcome: "error",
+            error: String(error),
+            stack: error?.stack
+          });
+          try {
+            await releaseTelegramUpdate(env, update.update_id, claimToken);
+          } catch (releaseError) {
+            console.error(JSON.stringify({
+              event: "telegram_update_release_failed",
+              update_id: update.update_id,
+              error: String(releaseError)
+            }));
+          }
+          throw error;
         }
-        throw error;
+      } finally {
+        try {
+          await releaseStateLock(env, stateLockToken);
+        } catch (releaseError) {
+          console.error(JSON.stringify({
+            event: "telegram_state_lock_release_failed",
+            update_id: update.update_id,
+            error: String(releaseError)
+          }));
+        }
       }
-    } finally {
-      try {
-        await releaseStateLock(env, stateLockToken);
-      } catch (releaseError) {
-        // The lock lease allows a later request to recover the state lock.
-      }
+    } catch (error) {
+      log("telegram_update_failed", {
+        stage: "webhook",
+        outcome: "error",
+        error: String(error),
+        stack: error?.stack
+      });
+      return new Response("internal error", { status: 500 });
     }
   },
 
