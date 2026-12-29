@@ -193,12 +193,13 @@ async function showCurrentTasks(env, s, d, deps) {
 
 async function configureCommands(env, deps) {
   const commands = [
-    { command: "current_tasks", description: COPY.menu.current },
-    { command: "one_off_tasks", description: COPY.menu.once },
-    { command: "daily_tasks", description: COPY.menu.daily },
-    { command: "monthly_tasks", description: COPY.menu.monthly },
-    { command: "yearly_tasks", description: COPY.menu.yearly },
-    { command: "irregular_tasks", description: COPY.menu.irregular },
+    { command: "current", description: COPY.menu.current },
+    { command: "new", description: COPY.menu.new },
+    { command: "one_off", description: COPY.menu.once },
+    { command: "daily", description: COPY.menu.daily },
+    { command: "monthly", description: COPY.menu.monthly },
+    { command: "yearly", description: COPY.menu.yearly },
+    { command: "irregular", description: COPY.menu.irregular },
     { command: "settings", description: COPY.menu.settings }
   ];
   await deps.tg(env, "setMyCommands", { commands });
