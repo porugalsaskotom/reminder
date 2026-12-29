@@ -36,7 +36,7 @@ src/
 
 ## Telegram task navigation
 
-The command menu exposes current tasks, one command per task category, and settings. Category commands use snake_case names: `one_off_tasks`, `daily_tasks`, `monthly_tasks`, `yearly_tasks`, and `irregular_tasks`. A category screen lists only that category's tasks and provides a separate add message with one plus button. There is no all-tasks command or combined all-category list.
+The command menu order is `/current`, `/new`, `/one_off`, `/daily`, `/monthly`, `/yearly`, `/irregular`, and `/settings`. Category command identifiers do not use a `_tasks` suffix. The `/new` flow presents all creatable task types from the canonical `getTaskTypes()` definitions, then delegates to the selected type's existing creation flow. Category screens list only their own tasks and provide a separate add message with one plus button. There is no all-tasks command or combined all-category list. Old `*_tasks` command names remain accepted as aliases but are not shown in the menu.
 
 ## Layers
 
