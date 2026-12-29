@@ -14,9 +14,9 @@ Before changing recurrence behavior, read [RECURRENCE_MODEL.md](RECURRENCE_MODEL
 
 Do not add recurrence rules to Telegram handlers, presentation, storage, or `worker.js`.
 
-## User-facing labels
+## User-facing labels and creation menu
 
-Follow the category naming rule in [interface conventions](INTERFACE_CONVENTIONS.md). Keep internal identifiers separate from user-facing labels.
+Follow the category naming rule in [interface conventions](INTERFACE_CONVENTIONS.md). Keep internal identifiers separate from user-facing labels. Register each creatable type in the canonical task-type definitions returned by `getTaskTypes()`, including its user-facing `ui.sectionLabel` and `ui.creation` metadata. The `/new` type selector is generated from these definitions, so do not maintain a second hard-coded list of creation types. A type without a supported creation flow must not advertise itself as creatable.
 
 ## Requirements
 
