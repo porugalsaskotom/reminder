@@ -10,6 +10,9 @@ Apply the relevant shared standards from [Project Standards](https://github.com/
 - [Development workflow](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/development.md)
 - [Autonomous work mode](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/autonomous-mode.md), when the user authorizes a multi-step task or audit
 - [Architecture and data design](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/architecture.md)
+- [Telegram bot development](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/telegram-bots.md)
+- [Telegram bot deployment on Cloudflare Workers](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/telegram-bot-cloudflare.md)
+- [Telegram bot logging and diagnosis](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/telegram-bot-logging.md) - mandatory default for persistent Cloudflare logs and agent-led troubleshooting
 - [Telegram bot interface and inline-button style](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/telegram-bot-interface.md) - mandatory for every Telegram button, inline keyboard, navigation control, or interaction-label change
 - [Interface copy workflow](https://github.com/porugalsaskotom/project-standards/blob/main/writing-rules/workflow/interface-copy.md)
 - [Typography](https://github.com/porugalsaskotom/project-standards/blob/main/writing-rules/principles/typography.md)
