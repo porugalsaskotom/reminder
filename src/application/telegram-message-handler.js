@@ -77,9 +77,10 @@ export function createMessageHandler(context) {
       return settingsFlow.handleMessage(env, s, text, d);
     }
 
+    const returnView = s.return_view;
     const category = s.return_category || s.current_task_category;
     clearPendingFlow(s);
-    if (s.return_view === "category") return showCategory(env, s, d, category);
+    if (returnView === "category") return showCategory(env, s, d, category);
     return showSettings(env, s, d, { tg, deleteMsg, save });
   };
 }
