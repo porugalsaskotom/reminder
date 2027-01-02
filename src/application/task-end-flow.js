@@ -3,7 +3,7 @@ import { updateTaskEnd } from "./task-use-cases.js";
 import { COPY } from "../presentation/copy.js";
 
 export function createTaskEndFlow(context) {
-  const { tg, deleteMsg, save, screen, clearPendingFlow, showTaskDetail } = context;
+  const { tg, deleteMsg, save, screen, clearPendingFlow, showTaskDetail, returnToFlowOrigin } = context;
   const months = COPY.months;
 
   function cancelKeyboard(taskId, origin) {
@@ -87,13 +87,13 @@ export function createTaskEndFlow(context) {
 
     if (data.startsWith("taskendcancel:")) {
       clearPendingFlow(s);
-      return showTaskDetail(env, s, task, d, origin);
+      return returnToFlowOrigin(env, s, d);
     }
 
     if (data.startsWith("taskendnone:")) {
       updateTaskEnd(s, id, null);
       clearPendingFlow(s);
-      return showTaskDetail(env, s, task, d, origin);
+      return returnToFlowOrigin(env, s, d);
     }
 
     if (data.startsWith("taskend:")) {
