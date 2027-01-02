@@ -95,7 +95,7 @@ export function toggleTaskCompletion(state, taskId, date) {
   if (task.type === "once") {
     task.completed_at = current === "active" ? date.toISOString() : null;
   } else if (task.type === "manual") {
-    if (current === "done") task.completed_at = null;
+    if (current === "done") { task.completed_at = null; task.ends_at = null; }
     else if (current === "active") {
       task.completed_at = date.toISOString();
       task.ends_at = date.toISOString();
