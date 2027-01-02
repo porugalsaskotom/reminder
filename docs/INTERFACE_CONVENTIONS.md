@@ -10,13 +10,17 @@ The command menu order is `/current`, `/new`, `/one_off`, `/daily`, `/monthly`, 
 
 The `/new` command starts a type-selection screen. Build its choices from the canonical task-type definitions (the same definitions used by category screens), so every creatable type appears automatically. Selecting a type continues through that type's existing creation flow.
 
-## Task category screens
+## List screens
 
-- Provide a separate Telegram command for each task category, plus current tasks and settings.
-- A category screen contains only tasks belonging to that category.
-- Show the task list under the message «задачи».
-- Below the list, send a separate «добавить» message with one icon-only `➕` button.
-- Do not combine categories into a single all-tasks screen.
+The shared [Telegram bot interface standard](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/telegram-bot-interface.md) defines button placement, the final ➕ row, empty lists, back navigation, and action symbols. Apply it to every list screen; do not duplicate or override those rules here.
+
+Reminder-specific list behavior:
+
+- The current-task list is a list of tasks of different types. Its final ➕ button opens the existing task-type selection flow (the same flow as /new).
+- A task-category screen contains only tasks of that category. Its final ➕ button starts creation directly for that category.
+- The «все задачи» screen is a fixed list of supported task types, not a user-managed category list; users cannot create new task types from it.
+- A category's back navigation is a separate action message. It must not be placed after the add button in the list keyboard.
+- An empty current-task or category list still contains its final ➕ button.
 
 ## Current tasks and reminder text
 
