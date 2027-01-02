@@ -56,7 +56,11 @@ Daily tasks start on the current effective date automatically. Monthly tasks use
 
 Ежеразовые задачи (single-instance tasks) are stored separately from periodic recurrence data. They have `type: "once"`, an automatically assigned ISO timestamp in `created_at`, a `start_date` calendar date, and a nullable `completed_at`. At creation, the user chooses «сегодня» or a future date. Future tasks remain hidden from task lists and reminders until the configured period-start boundary on `start_date`; then they behave like ordinary ежеразовые tasks. Completion can be toggled in either direction. Completed one-off tasks are removed by the next scheduled processor run after their activation boundary.
 
-## Ежегибкие задачи\n\nЕжегибкие задачи use `type: "manual"` and a required `next_due_at` calendar date. The date is selected at creation. After completing an active task, the user must either select the next appearance date (today or a future date) or choose «не повторять». Completion and the next date are saved together; leaving the date-selection flow does not complete the task. The task can be renamed and its next appearance date edited from its category detail screen. Future tasks remain visible in the category for editing but are hidden from current tasks and reminders until their date.\n\n## Stored state
+## Ежегибкие задачи
+
+Ежегибкие задачи use `type: "manual"` and a required `next_due_at` calendar date. The date is selected at creation. After completing an active task, the user must either select the next appearance date (today or a future date) or choose «не повторять». Completion and the next date are saved together; leaving the date-selection flow does not complete the task. The task can be renamed and its next appearance date edited from its category detail screen. Future tasks remain visible in the category for editing but are hidden from current tasks and reminders until their date.
+
+## Stored state
 
 The D1 `state_json` record already contains the canonical periodic task model. The Worker loads that state and applies configuration defaults; it does not convert old task formats or run schema migrations.
 
