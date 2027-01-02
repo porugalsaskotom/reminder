@@ -138,6 +138,22 @@ async function screen(env, s, text, keyboard, deps) {
   if (s.flow_message_id) s.flow_message_id = result.message_id;
 }
 
+async function editOrReplaceMessage(env, messageId, text, keyboard, deps) {
+  try {
+    await deps.tg(env, "editMessageText", {
+      chat_id: env.CHAT_ID, message_id: messageId, text, reply_markup: keyboard
+    });
+    return messageId;
+  } catch (error) {
+    if (String(error).includes("message is not modified")) return messageId;
+    const replacement = await deps.tg(env, "sendMessage", {
+      chat_id: env.CHAT_ID, text, reply_markup: keyboard
+    });
+    try { await deps.deleteMsg(env, messageId); } catch {}
+    return replacement.message_id;
+  }
+}
+
 async function cleanOldScreens(env, s, deps) {
   const ids = [...(s.section_message_ids || []), s.screen_message_id];
   for (const id of new Set(ids)) if (id && id !== s.flow_message_id) await deps.deleteMsg(env, id);
@@ -159,9 +175,9 @@ async function showTaskCategory(env, s, d, category, deps) {
   rows.push([{ text: "➕", callback_data: "addtype:" + category }]);
   let list;
   if (s.flow_message_id) {
-    list = { message_id: s.flow_message_id };
-    await deps.tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: s.flow_message_id,
-      text: definition.ui.sectionLabel, reply_markup: { inline_keyboard: rows } });
+    const messageId = await editOrReplaceMessage(env, s.flow_message_id, definition.ui.sectionLabel,
+      { inline_keyboard: rows }, deps);
+    list = { message_id: messageId };
     s.flow_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
@@ -214,9 +230,9 @@ async function showCurrentTasks(env, s, d, deps) {
   rows.push([{ text: "➕", callback_data: "newtask" }]);
   let message;
   if (s.flow_message_id) {
-    message = { message_id: s.flow_message_id };
-    await deps.tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: s.flow_message_id,
-      text: "задачи", reply_markup: { inline_keyboard: rows } });
+    const messageId = await editOrReplaceMessage(env, s.flow_message_id, "задачи",
+      { inline_keyboard: rows }, deps);
+    message = { message_id: messageId };
     s.flow_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
