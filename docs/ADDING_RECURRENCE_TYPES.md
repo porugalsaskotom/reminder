@@ -31,3 +31,8 @@ Follow the category naming rule in [interface conventions](INTERFACE_CONVENTIONS
 ## Adding a non-periodic task type
 
 The ежеразовая task type is not a recurrence category and must not be added to the periodic calendar engine. Define its task-state behavior in `domain/recurrence.js`, persist its own timestamps through `task-use-cases.js`, and add its creation flow in the application layer. Reuse the shared presentation and task actions. See [RECURRENCE_MODEL.md](RECURRENCE_MODEL.md#ежеразовая-задача).
+
+
+## Adding the manual task type
+
+The ежегибкая (`manual`) task type is non-periodic and must not be added to the periodic calendar engine. Define its state behavior in `domain/recurrence.js`, persist `next_due_at`, `last_completed_at`, and final `completed_at` through `task-use-cases.js`, and keep its Telegram interaction in `application/manual-task-flow.js`. The first date is required at creation. After completion, save the completion timestamp and next date together, or choose «не повторять» to finish permanently. Reuse shared date utilities and presentation conventions. See [the manual task model](RECURRENCE_MODEL.md#ежегибкая-задача).
