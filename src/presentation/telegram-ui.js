@@ -177,7 +177,7 @@ async function showTaskCategory(env, s, d, category, deps) {
   rows.push([{ text: "➕", callback_data: "addtype:" + category }]);
   let list;
   if (s.flow_message_id) {
-    const messageId = await editOrReplaceMessage(env, s.flow_message_id, definition.ui.sectionLabel,
+    const messageId = await editOrReplaceMessage(env, s.flow_message_id, definition.ui.sectionLabel + " задачи",
       { inline_keyboard: rows }, deps);
     list = { message_id: messageId };
     s.flow_message_id = null;
@@ -189,14 +189,14 @@ async function showTaskCategory(env, s, d, category, deps) {
     s.flow_origin_task_id = null;
     s.flow_origin_detail_origin = null;
   } else {
-    list = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: definition.ui.sectionLabel,
+    list = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: definition.ui.sectionLabel + " задачи",
       reply_markup: { inline_keyboard: rows } });
   }
   s.section_message_ids = [list.message_id];
   s.screen_message_id = null;
   s.current_task_category = category;
   s.current_view = "category";
-  await screen(env, s, "действия", {
+  await screen(env, s, "действия для " + definition.ui.sectionLabel.toLowerCase() + " задач", {
     inline_keyboard: [[{ text: COPY.buttons.back, callback_data: "categories" }]]
   }, deps);
   await deps.save(env, s);
@@ -234,7 +234,7 @@ async function showCurrentTasks(env, s, d, deps) {
   rows.push([{ text: "➕", callback_data: "newtask" }]);
   let message;
   if (s.flow_message_id) {
-    const messageId = await editOrReplaceMessage(env, s.flow_message_id, "задачи",
+    const messageId = await editOrReplaceMessage(env, s.flow_message_id, "текущие задачи",
       { inline_keyboard: rows }, deps);
     message = { message_id: messageId };
     s.flow_message_id = null;
@@ -246,7 +246,7 @@ async function showCurrentTasks(env, s, d, deps) {
     s.flow_origin_task_id = null;
     s.flow_origin_detail_origin = null;
   } else {
-    message = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: "задачи",
+    message = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: "текущие задачи",
       reply_markup: { inline_keyboard: rows } });
   }
   s.section_message_ids = [message.message_id];
@@ -258,7 +258,6 @@ async function showCurrentTasks(env, s, d, deps) {
 async function configureCommands(env, deps) {
   const commands = [
     { command: "current", description: COPY.menu.current },
-    { command: "new", description: COPY.menu.new },
     { command: "tasks", description: COPY.menu.categories },
     { command: "settings", description: COPY.menu.settings }
   ];
