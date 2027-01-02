@@ -12,5 +12,8 @@ export const DEFAULT_STATE = {
   paused_day: null,
   paused_until: null,
   pending_action: null,
-  screen_message_id: null
+  screen_message_id: null,
+  flow_message_id: null,
+  flow_origin_text: null,
+  flow_origin_keyboard: null
 };
