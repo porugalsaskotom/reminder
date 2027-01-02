@@ -165,6 +165,7 @@ async function showTaskCategory(env, s, d, category, deps) {
     s.flow_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
+    s.flow_origin_category = null;
   } else {
     list = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: definition.ui.sectionLabel,
       reply_markup: { inline_keyboard: rows } });
@@ -207,6 +208,7 @@ async function showCurrentTasks(env, s, d, deps) {
     s.flow_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
+    s.flow_origin_category = null;
   } else {
     message = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: "задачи",
       reply_markup: { inline_keyboard: rows } });
@@ -237,6 +239,7 @@ async function showSettings(env, s, d, deps) {
   s.flow_message_id = null;
   s.flow_origin_text = null;
   s.flow_origin_keyboard = null;
+  s.flow_origin_category = null;
   await deps.save(env, s);
 }
 
