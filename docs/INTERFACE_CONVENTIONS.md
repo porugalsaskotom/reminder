@@ -43,15 +43,17 @@ Task creation does not ask for a description. New tasks store an empty descripti
 
 Ask only «точно удалить задачу „название“?» and use «точно» as the confirmation button. Do not add a separate warning paragraph. Keep the back arrow as the cancellation action.
 
-## Back navigation
+## Back navigation and interaction flows
 
-The icon-only symbol `←` means **return to the previous screen**.
+Follow the shared [Telegram bot interface standard](https://github.com/porugalsaskotom/project-standards/blob/main/project-workflow/telegram-bot-interface.md).
 
-- Use the arrow alone, without labels such as “к задачам”, “к текущим задачам”, “отмена”, or “назад”.
-- From a nested screen, return to the screen from which the user entered it.
-- Returning from an input prompt cancels the unfinished action and clears its temporary state. Editing a task name or description returns to that task’s detail screen; task creation returns to its category; settings inputs return to settings.
-- From a top-level screen, preserve the existing fallback destination (currently the current-task list).
-- Preserve callback identifiers unless a behavior change is required to make cancellation consistent.
+- On ordinary screens, `←` returns to the previous screen.
+- Inside any unsaved creation or editing flow, `←` cancels the entire operation and returns to the screen where that operation began. It does not move one step backward inside a form.
+- Keep each creation or editing flow in the same Telegram message as its originating screen. Replace that message at every step; do not leave the old list or detail message alongside a new prompt.
+- Keep `←` visible on every flow step, including type selection, date selection, text input, and confirmation.
+- Cancellation discards temporary values and restores the original message without saving. Successful completion replaces the flow message with the refreshed originating destination.
+- Ordinary navigation callbacks remain distinct from the flow-cancellation callback.
+- For an optional description, `🚫` clears the description; it is an action button, not text the user has to type.
 
 
 ## Notification pauses
