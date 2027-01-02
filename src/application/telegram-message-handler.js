@@ -3,7 +3,7 @@ import { COPY } from "../presentation/copy.js";
 
 export function createMessageHandler(context) {
   const {
-    tg, deleteMsg, save, showHome, configureCommands, showSettings, showCategory,
+    tg, deleteMsg, save, showHome, configureCommands, showSettings, showCategory, showTaskTypes,
     clearPendingFlow, prompt, showTaskDetail, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
   } = context;
 
@@ -14,6 +14,7 @@ export function createMessageHandler(context) {
   const commandRoutes = {
     "/current": showHomeFromCommand,
     "/new": (env, s, d) => taskCreation.startNewTask(env, s, d),
+    "/tasks": (env, s, d) => showTaskTypes(env, s, d, { tg, deleteMsg, save }),
     "/settings": (env, s, d) => showSettings(env, s, d, { tg, deleteMsg, save }),
     "/one_off": (env, s, d) => showCategory(env, s, d, "once"),
     "/daily": (env, s, d) => showCategory(env, s, d, "daily"),
