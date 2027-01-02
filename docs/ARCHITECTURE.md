@@ -36,7 +36,7 @@ src/
 
 ## Telegram task navigation
 
-The command menu order is `/current`, `/new`, `/one_off`, `/daily`, `/monthly`, `/yearly`, `/irregular`, and `/settings`. Category command identifiers do not use a `_tasks` suffix. The `/new` flow presents all creatable task types from the canonical `getTaskTypes()` definitions, then delegates to the selected type's existing creation flow. Category screens list only their own tasks and provide a separate add message with one plus button. There is no all-tasks command or combined all-category list. Old `*_tasks` command names remain accepted as aliases but are not shown in the menu.
+The command menu order is `/current`, `/new`, `/one_off`, `/daily`, `/monthly`, `/yearly`, `/irregular`, `/manual`, and `/settings`. Category command identifiers do not use a `_tasks` suffix. The `/new` flow presents all creatable task types from the canonical `getTaskTypes()` definitions, then delegates to the selected type's existing creation flow. Category screens list only their own tasks and provide a separate add message with one plus button. There is no all-tasks command or combined all-category list. Old `*_tasks` command names remain accepted as aliases but are not shown in the menu.
 
 ## Layers
 
