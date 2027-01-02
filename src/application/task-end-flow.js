@@ -9,7 +9,7 @@ export function createTaskEndFlow(context) {
   function cancelKeyboard(taskId, origin) {
     return [[{
       text: COPY.buttons.back,
-      callback_data: "taskendcancel:" + taskId + ":" + origin
+      callback_data: "flowcancel"
     }]];
   }
 
