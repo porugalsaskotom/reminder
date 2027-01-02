@@ -39,6 +39,25 @@ The icon-only symbol `🚫` means **leave this optional field empty**.
 
 Task creation does not ask for a description. New tasks store an empty description; users can add or change it from the task detail screen.
 
+## Task creation order
+
+Task creation in Reminder follows one consistent sequence: **first determine when the task starts, then determine its recurrence if needed, and ask for the task name last**. Do not ask for the name before schedule details.
+
+- One-off tasks: ask «когда начать задачу?» with «сегодня» and «задать дату». If today is selected, proceed directly to the name. If a date is selected, ask for the date and then the name.
+- Daily tasks: the start date and recurrence are implicit (today, every day). Ask only for the name.
+- Monthly tasks: ask for the first occurrence by month day (1–31), then ask for the name. The recurrence is fixed at once per month and does not need a separate question.
+- Yearly tasks: ask for the first occurrence by month and day, then ask for the name. The recurrence is fixed at once per year and does not need a separate question.
+- User-interval («ежекогдашние») tasks: ask for the first start date, then the recurrence unit (days, weeks, months, or years), then the interval amount, and finally the name.
+- Flexible («ежегибкие») tasks: ask for the first due date, then the name. The next date is selected manually after each completion, so no recurrence question is needed.
+
+Use a consistent date-component order wherever a date is requested:
+- Full date: year → month → day.
+- Date without a year: month → day.
+- If the year is implicit or not part of the schedule, do not ask for it.
+- If a task type has a shortcut such as «сегодня», offer it before opening the date-component selectors.
+
+This rule applies to all future task types added to Reminder. Determine all required schedule information before requesting the task name. Daily tasks are the exception only in that their date and recurrence are implicit, so they proceed straight to the name.
+
 ## Task deletion confirmation
 
 Ask only «точно удалить задачу „название“?» and use «точно» as the confirmation button. Do not add a separate warning paragraph. Keep the back arrow as the cancellation action.
