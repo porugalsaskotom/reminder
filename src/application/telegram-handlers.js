@@ -65,6 +65,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
         { text: COPY.buttons.editDescription, callback_data: "taskeditdescription:" + task.id }
       ]);
       rows.push([{ text: COPY.buttons.endDate, callback_data: "taskend:" + task.id + ":all" }]);
+      if (task.type === "manual" && status !== "done") rows.push([{ text: COPY.buttons.manualEditDate, callback_data: "manualeditdate:" + task.id }]);
 
       const actions = [];
       if (status !== "waiting") {
