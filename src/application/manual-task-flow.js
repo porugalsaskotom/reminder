@@ -3,7 +3,7 @@ import { dayKey } from "../utils/time.js";
 import { COPY } from "../presentation/copy.js";
 
 export function createManualTaskFlow(context) {
-  const { tg, deleteMsg, save, screen, showCategory, showTaskDetail, clearPendingFlow, prompt } = context;
+  const { tg, deleteMsg, save, screen, showCategory, showTaskDetail, clearPendingFlow, prompt, returnToFlowOrigin } = context;
   const months = COPY.months;
 
   function todayKey(s, d) { return dayKey(d, s.reset_at, s.utc_offset); }
@@ -97,17 +97,16 @@ export function createManualTaskFlow(context) {
     if (s.pending_action === "manual_create_date") {
       const task = createTask(s, { text: s.pending_task_text, description: "", type: "manual", startDate: selected }, d);
       clearPendingFlow(s);
-      if (!task) return showCategory(env, s, d, "manual");
-      return showCategory(env, s, d, "manual");
+      if (!task) return returnToFlowOrigin(env, s, d, "manual");
+      return returnToFlowOrigin(env, s, d, "manual");
     }
     const task = s.tasks.find(item => item.id === s.manual_flow_task_id && item.type === "manual");
-    if (!task) { clearPendingFlow(s); return showCategory(env, s, d, "manual"); }
+    if (!task) { clearPendingFlow(s); return returnToFlowOrigin(env, s, d, "manual"); }
     let updated = null;
     if (s.pending_action === "manual_complete_date") updated = completeManualTask(s, task.id, selected, d);
     else if (s.pending_action === "manual_edit_date") updated = updateManualTaskDate(s, task.id, selected, d);
     clearPendingFlow(s);
-    if (!updated) return showTaskDetail(env, s, task, d, origin);
-    return showTaskDetail(env, s, updated, d, origin);
+    return returnToFlowOrigin(env, s, d, "manual");
   }
 
   function handlesCallback(data) {
@@ -127,7 +126,7 @@ export function createManualTaskFlow(context) {
       const origin = s.manual_flow_origin || "all";
       const updated = task && finishManualTask(s, task.id, d);
       clearPendingFlow(s);
-      return updated ? showTaskDetail(env, s, updated, d, origin) : showCategory(env, s, d, "manual");
+      return returnToFlowOrigin(env, s, d, "manual");
     }
     if (data.startsWith("manualeditdate:")) {
       const id = Number(data.slice("manualeditdate:".length));
