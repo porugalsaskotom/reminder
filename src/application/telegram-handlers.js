@@ -106,6 +106,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
     s.current_task_detail_id = task.id;
     s.current_task_detail_origin = origin;
     s.flow_message_id = null;
+    s.flow_origin_screen_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
     s.flow_origin_category = null;
