@@ -58,7 +58,7 @@ export function taskState(task, state, date = new Date()) {
   }
   if (task?.type === "manual") {
     if (task.completed_at) return "done";
-    if (typeof task.next_due_at !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(task.next_due_at) || !Number.isFinite(dayStart(task.next_due_at, state.utc_offset, state.reset_at))) return "unsupported";
+    if (typeof task.next_due_at !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(task.next_due_at) || !Number.isFinite(dayStart(task.next_due_at, state.utc_offset, state.reset_at))) return "unsupported";
     return task.next_due_at > dayKey(date, state.reset_at, state.utc_offset) ? "waiting" : "active";
   }
   const recurrence = taskType(task);
