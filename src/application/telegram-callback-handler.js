@@ -17,6 +17,32 @@ export function createCallbackHandler(context) {
 
     const data = c.data || "";
 
+    if (data === "flowcancel") {
+      const messageId = s.flow_message_id || c.message?.message_id;
+      const originText = s.flow_origin_text;
+      const originKeyboard = s.flow_origin_keyboard;
+      clearPendingFlow(s);
+      if (messageId && originText) {
+        await tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: messageId,
+          text: originText, reply_markup: originKeyboard || { inline_keyboard: [] } });
+      }
+      s.flow_message_id = null;
+      s.flow_origin_text = null;
+      s.flow_origin_keyboard = null;
+      await save(env, s);
+      return;
+    }
+
+    const startsFlow = data === "newtask" || data.startsWith("addtype:") ||
+      data.startsWith("taskeditname:") || data.startsWith("taskeditdescription:") ||
+      data.startsWith("taskend:") || ["setinterval", "sethours", "setreset", "settimezone"].includes(data) ||
+      data.startsWith("manualeditdate:") || data.startsWith("tasktogglehome:") || data.startsWith("tasktoggleall:");
+    if (startsFlow && !s.flow_message_id && c.message) {
+      s.flow_message_id = c.message.message_id;
+      s.flow_origin_text = c.message.text || "";
+      s.flow_origin_keyboard = c.message.reply_markup || { inline_keyboard: [] };
+    }
+
     if (data === "noop") return;
     if (manualTaskFlow.handlesCallback(data)) {
       return manualTaskFlow.handleCallback(env, s, data, d);
