@@ -104,8 +104,13 @@ export function createTaskCreationFlow(context) {
       if (definition.type === "once") {
         s.pending_recurrence = null;
         s.pending_task_type = "once";
-        s.pending_action = "recurrence_text";
-        return prompt(env, s, d, COPY.prompts.taskName, "recurrence_text");
+        s.pending_action = "once_start_choice";
+        await screen(env, s, COPY.prompts.onceStartDate, { inline_keyboard: [
+          [{ text: COPY.buttons.today, callback_data: "oncetoday" },
+            { text: COPY.buttons.setDate, callback_data: "oncedate" }],
+          [{ text: COPY.buttons.back, callback_data: "flowcancel" }]
+        ] }, { tg, deleteMsg, save });
+        return save(env, s);
       }
       s.pending_task_type = "periodic";
       s.pending_recurrence = { type: "periodic", category: type };
@@ -126,7 +131,8 @@ export function createTaskCreationFlow(context) {
     if (data === "oncetoday") {
       if (s.pending_action !== "once_start_choice") return;
       s.pending_once_start_date = key(d, s.reset_at, s.utc_offset);
-      return finishNewTask(env, s, d);
+      s.pending_action = "recurrence_text";
+      return prompt(env, s, d, COPY.prompts.taskName, "recurrence_text");
     }
 
     if (data === "oncedate") {
@@ -179,7 +185,8 @@ export function createTaskCreationFlow(context) {
       s.pending_once_start_date = selected;
       s.pending_date_year = null;
       s.pending_date_month = null;
-      return finishNewTask(env, s, d);
+      s.pending_action = "recurrence_text";
+      return prompt(env, s, d, COPY.prompts.taskName, "recurrence_text");
     }
 
     if (data.startsWith("rmonthday:")) {
@@ -294,15 +301,6 @@ export function createTaskCreationFlow(context) {
     if (s.pending_action === "recurrence_text") {
       if (text.length > 180) return prompt(env, s, d, COPY.validation.nameTooLong, "recurrence_text");
       s.pending_task_text = text;
-      if (s.pending_task_type === "once") {
-        s.pending_action = "once_start_choice";
-        await screen(env, s, COPY.prompts.onceStartDate, { inline_keyboard: [
-          [{ text: COPY.buttons.today, callback_data: "oncetoday" },
-            { text: COPY.buttons.setDate, callback_data: "oncedate" }],
-          [{ text: COPY.buttons.back, callback_data: "flowcancel" }]
-        ] }, { tg, deleteMsg, save });
-        return save(env, s);
-      }
       return finishNewTask(env, s, d);
     }
     if (s.pending_action === "recurrence_description") {
