@@ -4,7 +4,7 @@ import { COPY } from "../presentation/copy.js";
 export function createMessageHandler(context) {
   const {
     tg, deleteMsg, save, showHome, configureCommands, showSettings, showCategory,
-    clearPendingFlow, prompt, showTaskDetail, taskCreation, taskEndFlow, settingsFlow
+    clearPendingFlow, prompt, showTaskDetail, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
   } = context;
 
   async function showHomeFromCommand(env, s, d) {
@@ -20,6 +20,7 @@ export function createMessageHandler(context) {
     "/monthly": (env, s, d) => showCategory(env, s, d, "monthly"),
     "/yearly": (env, s, d) => showCategory(env, s, d, "yearly"),
     "/irregular": (env, s, d) => showCategory(env, s, d, "irregular"),
+    "/manual": (env, s, d) => showCategory(env, s, d, "manual"),
     // Keep the previous command identifiers working for messages sent from old shortcuts.
     "/current_tasks": showHomeFromCommand,
     "/one_off_tasks": (env, s, d) => showCategory(env, s, d, "once"),
@@ -75,6 +76,9 @@ export function createMessageHandler(context) {
       return showTaskDetail(env, s, task, d, "all");
     }
 
+    if (manualTaskFlow.handlesMessage(s)) {
+      return manualTaskFlow.handleMessage(env, s, text, d);
+    }
     if (taskEndFlow.handlesMessage(s)) {
       return taskEndFlow.handleMessage(env, s, text, d);
     }
