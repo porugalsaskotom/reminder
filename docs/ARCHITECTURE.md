@@ -49,7 +49,7 @@ Contains Cloudflare handlers (`fetch`, `scheduled`), state loading and saving, a
 - `recurrence-engine.js` - pure calendar arithmetic, occurrence calculation, and periodic task-state rules
 - `recurrence.js` - fixed task-type definitions and shared task-state operations
 
-The recurrence engine is used only by periodic tasks. Ежеразовые задачи use timestamp-based state (`created_at` and `completed_at`) and do not have a recurrence schedule. The project does not use class inheritance.
+The recurrence engine is used only by periodic tasks. Ежеразовые tasks use `start_date` and `completed_at`; ежегибкие tasks use `next_due_at`, `last_completed_at`, and a final `completed_at` when the user chooses not to repeat. Neither is part of the periodic recurrence engine. The project does not use class inheritance.
 
 ### Periodic recurrence model
 
@@ -80,14 +80,14 @@ All recurrence units use the latest scheduled occurrence at or before the curren
 - `telegram-handlers.js` - composition root that assembles the Telegram handlers and shared dependencies
 - `telegram-message-handler.js` - routes incoming text messages and slash commands
 - `telegram-callback-handler.js` - routes callback queries from inline keyboard buttons
-- `task-creation-flow.js` - handles task creation, including category, recurrence, date, and name selection
+- `task-creation-flow.js` - handles periodic and one-off task creation, including category, recurrence, date, and name selection\n- `manual-task-flow.js` - handles manual task creation dates, completion follow-up dates, cancellation, and next-date editing
 - `task-end-flow.js` - handles task deadline date selection and local time input
 - `settings-flow.js` - handles settings conversations and notification preferences
 - `task-use-cases.js` - task creation, renaming, description updates, recurrence updates, completion, and deletion
 
 Ежеразовые задачи bypass recurrence selection and use the same name flow as periodic tasks. They are created with an empty description, which can be added or changed from task details. Their creation timestamp is recorded automatically. They use the same task detail UI and completion toggle as periodic tasks, but never reset at the period boundary.
 
-Periodic task creation is category-specific and all date choices use Telegram buttons: daily uses the current effective date automatically; monthly selects a day number; yearly selects month then day; «ежекогдашние» selects year (current effective year through +11), then month, then a valid day, followed by unit and interval amount. Do not ask users to type a formatted date when it can be selected. Monthly/yearly recurrence records retain the requested anchor day (and month for yearly schedules) separately so clamped first occurrences do not cause schedule drift. After any required date and recurrence choices, the flow asks for a name and creates the task with an empty description. Users can add or change a description from task details.
+Ежегибкие tasks require a first appearance date at creation. After an active task is marked for completion, `manual-task-flow.js` requires either a next date or «не повторять». Selecting a date atomically records `last_completed_at` and `next_due_at`; the next date may be today or later. The back arrow returns one step without completing the task. Category lists retain waiting manual tasks so their next date can be edited, while current tasks and reminders exclude them.\n\nPeriodic task creation is category-specific and all date choices use Telegram buttons: daily uses the current effective date automatically; monthly selects a day number; yearly selects month then day; «ежекогдашние» selects year (current effective year through +11), then month, then a valid day, followed by unit and interval amount. Do not ask users to type a formatted date when it can be selected. Monthly/yearly recurrence records retain the requested anchor day (and month for yearly schedules) separately so clamped first occurrences do not cause schedule drift. After any required date and recurrence choices, the flow asks for a name and creates the task with an empty description. Users can add or change a description from task details.
 
 ### Presentation - presentation/
 
