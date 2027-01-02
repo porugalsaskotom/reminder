@@ -3,7 +3,7 @@ import { COPY } from "../presentation/copy.js";
 import { pauseOptionsKeyboard } from "./pause-options.js";
 
 export function createSettingsFlow(context) {
-  const { tg, deleteMsg, save, screen, showSettings, showCategory, clearPendingFlow, prompt } = context;
+  const { tg, deleteMsg, save, screen, showSettings, showCategory, clearPendingFlow, prompt, returnToFlowOrigin } = context;
 
   function intervalArg(value) {
     const match = /^(\d{2}):(\d{2})$/.exec(value);
@@ -108,8 +108,7 @@ export function createSettingsFlow(context) {
     const returnView = s.return_view;
     const category = s.return_category || s.current_task_category;
     clearPendingFlow(s);
-    if (returnView === "category") return showCategory(env, s, d, category);
-    return showSettings(env, s, d, { tg, deleteMsg, save });
+    return returnToFlowOrigin(env, s, d, category);
   }
 
   return { handlesCallback, handleCallback, handlesMessage, handleMessage };
