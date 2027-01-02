@@ -1,5 +1,5 @@
 import { getTaskTypes } from "../domain/recurrence.js";
-import { toggleTaskCompletion, removeTask, pauseTaskNotifications, resumeTaskNotifications } from "./task-use-cases.js";
+import { toggleTaskCompletion, removeTask, pauseTaskNotifications, resumeTaskNotifications, updateTaskDescription } from "./task-use-cases.js";
 import { dayKey, dayStart, nextWeekStart } from "../utils/time.js";
 import { pauseOptionsKeyboard } from "./pause-options.js";
 import { COPY } from "../presentation/copy.js";
@@ -47,6 +47,14 @@ export function createCallbackHandler(context) {
       s.flow_message_id = c.message.message_id;
       s.flow_origin_text = c.message.text || "";
       s.flow_origin_keyboard = c.message.reply_markup || { inline_keyboard: [] };
+    }
+
+    if (data === "descriptionempty") {
+      const task = s.tasks.find(item => item.id === s.editing_task_id);
+      if (!task) { clearPendingFlow(s); return showHome(env, s, d, { tg, deleteMsg, save }); }
+      updateTaskDescription(s, task.id, "");
+      clearPendingFlow(s);
+      return showTaskDetail(env, s, task, d, "all");
     }
 
     if (data === "noop") return;
