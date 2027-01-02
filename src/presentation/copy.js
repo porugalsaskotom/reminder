@@ -11,7 +11,7 @@ export const COPY = {
   },
   months: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"],
   buttons: {
-    back: "←", add: "добавить", tasks: "задачи",
+    back: "←", add: "добавить", tasks: "задачи", today: "сегодня", setDate: "задать дату",
     settings: "⚙️ настройки", editName: "✏️ название",
     editDescription: "✏️ описание", endDate: "срок", delete: "🗑 удалить",
     confirmDelete: "точно", confirmPauseForever: "да, приостановить", pause: "Ⅱ", resume: "▶",
@@ -19,7 +19,7 @@ export const COPY = {
     timezone: "часовой пояс"
   },
   prompts: {
-    chooseTaskType: "какую задачу создать?",
+    chooseTaskType: "какую задачу создать?", onceStartDate: "когда начать задачу?",
     chooseMonthDay: "выбери число месяца", chooseMonth: "выбери месяц",
     chooseYear: "выбери год", chooseDay: "выбери день",
     chooseYearDay: "выбери день месяца", recurrenceUnit: "как часто повторять задачу?",
