@@ -17,7 +17,7 @@ export function createTaskCreationFlow(context) {
     }
     rows.push([{
       text: COPY.buttons.back,
-      callback_data: "category:" + (s.pending_recurrence?.category || s.current_task_category || "daily")
+      callback_data: "flowcancel"
     }]);
     s.pending_action = prefix.startsWith("rmonth")
       ? "recurrence_month_day"
@@ -73,7 +73,7 @@ export function createTaskCreationFlow(context) {
       text: item.ui.sectionLabel,
       callback_data: "addtype:" + item.category
     }]);
-    rows.push([{ text: COPY.buttons.back, callback_data: "home" }]);
+    rows.push([{ text: COPY.buttons.back, callback_data: "flowcancel" }]);
     s.pending_action = "recurrence_type";
     await screen(env, s, COPY.prompts.chooseTaskType, { inline_keyboard: rows }, { tg, deleteMsg, save });
     return save(env, s);
@@ -256,7 +256,7 @@ export function createTaskCreationFlow(context) {
         [{ text: "месяцы", callback_data: "periodunit:month" },
           { text: "годы", callback_data: "periodunit:year" }],
         [{ text: COPY.buttons.back,
-          callback_data: "category:" + (s.return_category || s.current_task_category || "daily") }]
+          callback_data: "flowcancel" }]
       ] }, { tg, deleteMsg, save });
       return save(env, s);
     }
@@ -299,7 +299,7 @@ export function createTaskCreationFlow(context) {
         await screen(env, s, COPY.prompts.onceStartDate, { inline_keyboard: [
           [{ text: COPY.buttons.today, callback_data: "oncetoday" },
             { text: COPY.buttons.setDate, callback_data: "oncedate" }],
-          [{ text: COPY.buttons.back, callback_data: "category:once" }]
+          [{ text: COPY.buttons.back, callback_data: "flowcancel" }]
         ] }, { tg, deleteMsg, save });
         return save(env, s);
       }
