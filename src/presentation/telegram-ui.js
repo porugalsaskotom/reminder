@@ -173,6 +173,7 @@ async function showTaskCategory(env, s, d, category, deps) {
   s.section_message_ids = [list.message_id];
   s.screen_message_id = null;
   s.current_task_category = category;
+  s.current_view = "category";
   await screen(env, s, "действия", {
     inline_keyboard: [[{ text: COPY.buttons.back, callback_data: "categories" }]]
   }, deps);
@@ -187,6 +188,7 @@ async function showTaskTypes(env, s, d, deps) {
   }]);
   rows.push([{ text: COPY.buttons.back, callback_data: "home" }]);
   await screen(env, s, "все задачи", { inline_keyboard: rows }, deps);
+  s.current_view = "types";
   await deps.save(env, s);
 }
 
@@ -215,6 +217,7 @@ async function showCurrentTasks(env, s, d, deps) {
   }
   s.section_message_ids = [message.message_id];
   s.screen_message_id = null;
+  s.current_view = "home";
   await deps.save(env, s);
 }
 
@@ -236,6 +239,7 @@ async function showHome(env, s, d, deps) {
 async function showSettings(env, s, d, deps) {
   await cleanOldScreens(env, s, deps);
   await screen(env, s, settingsText(s, d), settingsKb(s), deps);
+  s.current_view = "settings";
   s.flow_message_id = null;
   s.flow_origin_text = null;
   s.flow_origin_keyboard = null;
