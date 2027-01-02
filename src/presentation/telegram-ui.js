@@ -144,7 +144,7 @@ async function showTaskCategory(env, s, d, category, deps) {
   if (!definition) return showHome(env, s, d, deps);
   await cleanOldScreens(env, s, deps);
   const tasks = definition.sortTasks(s.tasks.filter(task =>
-    taskType(task).category === category && taskState(task, s, d) !== "waiting"
+    taskType(task).category === category && (category === "manual" || taskState(task, s, d) !== "waiting")
   ), d, s);
   const rows = tasks.map(task => [{
     text: formatTaskLabel(task, s, d),
@@ -200,6 +200,7 @@ async function configureCommands(env, deps) {
     { command: "monthly", description: COPY.menu.monthly },
     { command: "yearly", description: COPY.menu.yearly },
     { command: "irregular", description: COPY.menu.irregular },
+    { command: "manual", description: COPY.menu.manual },
     { command: "settings", description: COPY.menu.settings }
   ];
   await deps.tg(env, "setMyCommands", { commands });
