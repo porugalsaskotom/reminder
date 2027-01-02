@@ -192,6 +192,13 @@ async function showTaskTypes(env, s, d, deps) {
   rows.push([{ text: COPY.buttons.back, callback_data: "home" }]);
   await screen(env, s, "все задачи", { inline_keyboard: rows }, deps);
   s.current_view = "types";
+  s.flow_message_id = null;
+  s.flow_origin_text = null;
+  s.flow_origin_keyboard = null;
+  s.flow_origin_category = null;
+  s.flow_origin_view = null;
+  s.flow_origin_task_id = null;
+  s.flow_origin_detail_origin = null;
   await deps.save(env, s);
 }
 
