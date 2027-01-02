@@ -135,33 +135,8 @@ export function createManualTaskFlow(context) {
       return startEditDate(env, s, task, d);
     }
     if (data.startsWith("manualback")) {
-      const stage = data.split(":")[1] || "root";
-      if (stage === "month" && s.pending_date_year) {
-        s.pending_date_month = null;
-        return chooseMonth(env, s, d);
-      }
-      if (stage === "year") {
-        s.pending_date_year = null;
-        s.pending_date_month = null;
-        return chooseYear(env, s, d);
-      }
-      const mode = s.manual_flow_mode;
-      const origin = s.manual_flow_origin || "all";
-      const task = s.tasks.find(item => item.id === s.manual_flow_task_id && item.type === "manual");
-      if (mode === "complete" && s.pending_action !== "manual_complete_choice") {
-        if (!task) { clearPendingFlow(s); return showCategory(env, s, d, "manual"); }
-        return startCompletion(env, s, task, d, s.manual_flow_origin || "all");
-      }
-      if (mode === "create") {
-        s.pending_date_year = null;
-        s.pending_date_month = null;
-        s.pending_action = "manual_create_text";
-        return prompt(env, s, d, COPY.prompts.taskName, "manual_create_text");
-      }
       clearPendingFlow(s);
-      if (mode === "edit" && task) return showTaskDetail(env, s, task, d, "all");
-      if (mode === "complete" && task) return showTaskDetail(env, s, task, d, origin);
-      return showCategory(env, s, d, "manual");
+      return returnToFlowOrigin(env, s, d, "manual");
     }
     if (data.startsWith("manualyear:")) {
       if (!["manual_create_date", "manual_complete_date", "manual_edit_date"].includes(s.pending_action)) return;
