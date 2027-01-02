@@ -127,4 +127,15 @@ The processor removes eligible expired tasks before sending reminders. It does n
 Cloudflare Workers Builds is connected to `porugalsaskotom/reminder`, watches the `main` branch, and has automatic builds enabled. Push commits directly to GitHub `main`; Cloudflare then builds and deploys the production Worker with `npx wrangler deploy`. There is no separate push through the Cloudflare dashboard or Dash Quest, and this path does not use GitHub Actions. Do not run a manual deploy during ordinary development.
 
 The repository connection and build/deploy commands are configured in Cloudflare Workers Builds. `wrangler.toml` defines the Worker runtime configuration, D1 binding, and Cron schedule.
-\n\n## Manual task contract\n\n- A manual task is created only after its required first `next_due_at` date is selected.\n- The date selector uses the configured effective date and fixed UTC offset; the current effective date and future dates are valid, past dates are not.\n- Marking an active manual task for completion opens a required choice: select the next date or «не повторять». Do not persist completion while the date choice is pending.\n- Selecting a next date updates `last_completed_at` and `next_due_at` together in one state mutation. Choosing today makes the task active again immediately.\n- «Не повторять» sets `completed_at` and `ends_at`; the existing processor cleanup removes it after completion.\n- Back navigation clears or restores only temporary flow state; abandoning the selection leaves the task active and unchanged.\n- Manual tasks remain visible in their category while waiting so their next date can be edited. They are excluded from current tasks and reminders until due.\n- Editing `next_due_at` never changes `last_completed_at`.\n
+
+
+## Manual task contract
+
+- A manual task is created only after its required first `next_due_at` date is selected.
+- The date selector uses the configured effective date and fixed UTC offset; the current effective date and future dates are valid, past dates are not.
+- Marking an active manual task for completion opens a required choice: select the next date or «не повторять». Do not persist completion while the date choice is pending.
+- Selecting a next date updates `last_completed_at` and `next_due_at` together in one state mutation. Choosing today makes the task active again immediately.
+- «Не повторять» sets `completed_at` and `ends_at`; the existing processor cleanup removes it after completion.
+- Back navigation clears or restores only temporary flow state; abandoning the selection leaves the task active and unchanged.
+- Manual tasks remain visible in their category while waiting so their next date can be edited. They are excluded from current tasks and reminders until due.
+- Editing `next_due_at` never changes `last_completed_at`.
