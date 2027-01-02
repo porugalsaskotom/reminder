@@ -6,7 +6,7 @@ import { COPY } from "../presentation/copy.js";
 
 export function createCallbackHandler(context) {
   const {
-    tg, deleteMsg, save, screen, showHome, showSettings, showCategory,
+    tg, deleteMsg, save, screen, showHome, showSettings, showCategory, showTaskTypes,
     clearPendingFlow, prompt, showTaskDetail, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
   } = context;
 
@@ -35,6 +35,11 @@ export function createCallbackHandler(context) {
 
     if (settingsFlow.handlesCallback(data)) {
       return settingsFlow.handleCallback(env, s, data, d);
+    }
+
+    if (data === "categories") {
+      clearPendingFlow(s);
+      return showTaskTypes(env, s, d, { tg, deleteMsg, save });
     }
 
     if (data === "settings") {
