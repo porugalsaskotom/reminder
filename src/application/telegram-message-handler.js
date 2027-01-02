@@ -37,7 +37,9 @@ export function createMessageHandler(context) {
     const route = commandRoutes[command];
     if (!route) return false;
     if (command === "/new" && !s.flow_message_id) {
-      s.flow_message_id = s.section_message_ids?.[0] || s.screen_message_id || null;
+      s.flow_message_id = s.current_view === "home" || s.current_view === "category"
+        ? s.section_message_ids?.[0] || s.screen_message_id || null
+        : s.screen_message_id || s.section_message_ids?.[0] || null;
       s.flow_origin_text = "";
       s.flow_origin_keyboard = null;
       s.flow_origin_category = s.current_view === "category" ? s.current_task_category : null;
