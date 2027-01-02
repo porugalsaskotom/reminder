@@ -60,8 +60,8 @@ export function createManualTaskFlow(context) {
     s.current_task_category = "manual";
     s.return_category = "manual";
     s.return_view = "category";
-    s.pending_action = "manual_create_text";
-    await prompt(env, s, d, COPY.prompts.taskName, "manual_create_text");
+    s.pending_action = "manual_create_date";
+    return chooseYear(env, s, d);
   }
 
   async function startCompletion(env, s, task, d, origin = "all") {
@@ -95,10 +95,9 @@ export function createManualTaskFlow(context) {
     const selected = year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
     if (selected < todayKey(s, d)) return;
     if (s.pending_action === "manual_create_date") {
-      const task = createTask(s, { text: s.pending_task_text, description: "", type: "manual", startDate: selected }, d);
-      clearPendingFlow(s);
-      if (!task) return returnToFlowOrigin(env, s, d, "manual");
-      return returnToFlowOrigin(env, s, d, "manual");
+      s.pending_once_start_date = selected;
+      s.pending_action = "manual_create_text";
+      return prompt(env, s, d, COPY.prompts.taskName, "manual_create_text");
     }
     const task = s.tasks.find(item => item.id === s.manual_flow_task_id && item.type === "manual");
     if (!task) { clearPendingFlow(s); return returnToFlowOrigin(env, s, d, "manual"); }
@@ -166,9 +165,15 @@ export function createManualTaskFlow(context) {
     if (s.pending_action !== "manual_create_text") return save(env, s);
     if (!text.trim()) return prompt(env, s, d, COPY.validation.taskNameRequired, "manual_create_text");
     if (text.length > 180) return prompt(env, s, d, COPY.validation.nameTooLong, "manual_create_text");
-    s.pending_task_text = text;
-    s.pending_action = "manual_create_date";
-    return chooseYear(env, s, d);
+    const task = createTask(s, {
+      text,
+      description: "",
+      type: "manual",
+      startDate: s.pending_once_start_date
+    }, d);
+    clearPendingFlow(s);
+    if (!task) return returnToFlowOrigin(env, s, d, "manual");
+    return returnToFlowOrigin(env, s, d, "manual");
   }
 
   return { handlesCallback, handleCallback, handlesMessage, handleMessage, startCompletion };
