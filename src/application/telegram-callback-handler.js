@@ -173,8 +173,6 @@ export function createCallbackHandler(context) {
       return showTaskDetail(env, s, task, d);
     }
 
-    if (data.startsWith("manualeditdate:")) return manualTaskFlow.handleCallback(env, s, data, d);
-
     if (data.startsWith("taskeditdescription:")) {
       const id = +data.slice(20);
       const task = s.tasks.find(task => task.id === id);
