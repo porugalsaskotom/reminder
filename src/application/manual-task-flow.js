@@ -21,7 +21,7 @@ export function createManualTaskFlow(context) {
       })));
     }
     const backStage = prefix === "manualday:" ? "month" : prefix === "manualmonth:" ? "year" : "root";
-    rows.push([{ text: COPY.buttons.back, callback_data: "manualback:" + backStage }]);
+    rows.push([{ text: COPY.buttons.back, callback_data: "flowcancel" }]);
     await screen(env, s, title, { inline_keyboard: rows }, { tg, deleteMsg, save });
     return save(env, s);
   }
@@ -73,7 +73,7 @@ export function createManualTaskFlow(context) {
     await screen(env, s, COPY.prompts.manualNextDate, { inline_keyboard: [
       [{ text: COPY.buttons.manualSetNextDate, callback_data: "manualnext" }],
       [{ text: COPY.buttons.manualNoRepeat, callback_data: "manualfinish" }],
-      [{ text: COPY.buttons.back, callback_data: "manualback" }]
+      [{ text: COPY.buttons.back, callback_data: "flowcancel" }]
     ] }, { tg, deleteMsg, save });
     return save(env, s);
   }
