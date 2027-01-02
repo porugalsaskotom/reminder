@@ -116,16 +116,16 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   }
 
   const manualTaskFlow = createManualTaskFlow({
-    tg, deleteMsg, save, screen, showCategory, showTaskDetail, clearPendingFlow, prompt
+    tg, deleteMsg, save, screen, showCategory, showTaskDetail, clearPendingFlow, prompt, returnToFlowOrigin
   });
   const taskCreation = createTaskCreationFlow({
-    tg, deleteMsg, save, screen, showCategory, clearPendingFlow, prompt
+    tg, deleteMsg, save, screen, showCategory, clearPendingFlow, prompt, returnToFlowOrigin
   });
   const taskEndFlow = createTaskEndFlow({
-    tg, deleteMsg, save, screen, clearPendingFlow, showTaskDetail
+    tg, deleteMsg, save, screen, clearPendingFlow, showTaskDetail, returnToFlowOrigin
   });
   const settingsFlow = createSettingsFlow({
-    tg, deleteMsg, save, screen, showSettings, showCategory, clearPendingFlow, prompt
+    tg, deleteMsg, save, screen, showSettings, showCategory, clearPendingFlow, prompt, returnToFlowOrigin
   });
 
   const context = {
