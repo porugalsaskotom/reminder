@@ -143,8 +143,12 @@ export function createTaskCreationFlow(context) {
       const currentYear = Number(key(d, s.reset_at, s.utc_offset).slice(0, 4));
       if (!Number.isInteger(year) || year < currentYear || year > currentYear + 6) return;
       s.pending_date_year = year;
+      const currentDate = key(d, s.reset_at, s.utc_offset);
+      const currentMonth = Number(currentDate.slice(5, 7));
+      const months = MONTHS.map((label, i) => ({ label, value: i + 1 }))
+        .filter(item => year > currentYear || item.value >= currentMonth);
       return dateChoices(env, s, d, COPY.prompts.chooseMonth,
-        MONTHS.map((label, i) => ({ label, value: i + 1 })), "oncemonth:", 3);
+        months, "oncemonth:", 3);
     }
 
     if (data.startsWith("oncemonth:")) {
@@ -152,9 +156,13 @@ export function createTaskCreationFlow(context) {
       const month = Number(data.slice(10));
       if (month < 1 || month > 12) return;
       s.pending_date_month = month;
+      const currentDate = key(d, s.reset_at, s.utc_offset);
+      const firstDay = s.pending_date_year + "-" + String(month).padStart(2, "0") + "-01";
+      const minimumDay = firstDay.slice(0, 7) === currentDate.slice(0, 7)
+        ? Number(currentDate.slice(8, 10)) : 1;
       return dateChoices(env, s, d, COPY.prompts.chooseDay,
-        Array.from({ length: monthDays(s.pending_date_year, month) },
-          (_, i) => ({ label: i + 1, value: i + 1 })),
+        Array.from({ length: monthDays(s.pending_date_year, month) - minimumDay + 1 },
+          (_, i) => ({ label: minimumDay + i, value: minimumDay + i })),
         "onceday:", 7);
     }
 
