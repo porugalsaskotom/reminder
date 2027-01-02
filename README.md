@@ -1,6 +1,6 @@
 # reminder
 
-A Telegram bot for recurring tasks and reminders, including the user-facing category «ежеразовые».
+A Telegram bot for recurring tasks and reminders, including the user-facing categories «ежеразовые» and «ежегибкие».
 
 ## Purpose
 
@@ -30,7 +30,7 @@ The UTC offset is a manually configured fixed offset and does not automatically 
 
 ## Task navigation
 
-The Telegram command menu is ordered as `/current`, `/new`, `/one_off`, `/daily`, `/monthly`, `/yearly`, `/irregular`, and `/settings`. The `/new` command first offers every creatable task type from the canonical task-type definitions, then opens the selected type's existing creation flow. Each category screen shows only tasks of that type under the message «задачи», followed by a separate «добавить» message with a single plus button. The previous `*_tasks` command identifiers remain accepted as hidden aliases but are not shown in the menu. The former `/all_tasks` command is retired.
+The Telegram command menu is ordered as `/current`, `/new`, `/one_off`, `/daily`, `/monthly`, `/yearly`, `/irregular`, `/manual`, and `/settings`. The `/new` command first offers every creatable task type from the canonical task-type definitions, then opens the selected type's existing creation flow. Each category screen shows only tasks of that type under the message «задачи», followed by a separate «добавить» message with a single plus button. The previous `*_tasks` command identifiers remain accepted as hidden aliases but are not shown in the menu. The former `/all_tasks` command is retired.
 
 ## Periodic tasks
 
@@ -56,7 +56,7 @@ Daily tasks start on the current effective date automatically. Monthly tasks use
 
 Ежеразовые задачи (single-instance tasks) are stored separately from periodic recurrence data. They have `type: "once"`, an automatically assigned ISO timestamp in `created_at`, a `start_date` calendar date, and a nullable `completed_at`. At creation, the user chooses «сегодня» or a future date. Future tasks remain hidden from task lists and reminders until the configured period-start boundary on `start_date`; then they behave like ordinary ежеразовые tasks. Completion can be toggled in either direction. Completed one-off tasks are removed by the next scheduled processor run after their activation boundary.
 
-## Stored state
+## Ежегибкие задачи\n\nЕжегибкие задачи use `type: "manual"` and a required `next_due_at` calendar date. The date is selected at creation. After completing an active task, the user must either select the next appearance date (today or a future date) or choose «не повторять». Completion and the next date are saved together; leaving the date-selection flow does not complete the task. The task can be renamed and its next appearance date edited from its category detail screen. Future tasks remain visible in the category for editing but are hidden from current tasks and reminders until their date.\n\n## Stored state
 
 The D1 `state_json` record already contains the canonical periodic task model. The Worker loads that state and applies configuration defaults; it does not convert old task formats or run schema migrations.
 
