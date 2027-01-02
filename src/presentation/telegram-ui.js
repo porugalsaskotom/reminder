@@ -176,6 +176,17 @@ async function showTaskCategory(env, s, d, category, deps) {
   await deps.save(env, s);
 }
 
+async function showTaskTypes(env, s, d, deps) {
+  await cleanOldScreens(env, s, deps);
+  const rows = getTaskTypes().map(item => [{
+    text: item.ui.sectionLabel,
+    callback_data: "category:" + item.category
+  }]);
+  rows.push([{ text: COPY.buttons.back, callback_data: "home" }]);
+  await screen(env, s, "все задачи", { inline_keyboard: rows }, deps);
+  await deps.save(env, s);
+}
+
 async function showCurrentTasks(env, s, d, deps) {
   await cleanOldScreens(env, s, deps);
   const tasks = pending(s, d).sort((a, b) =>
@@ -199,12 +210,7 @@ async function configureCommands(env, deps) {
   const commands = [
     { command: "current", description: COPY.menu.current },
     { command: "new", description: COPY.menu.new },
-    { command: "one_off", description: COPY.menu.once },
-    { command: "daily", description: COPY.menu.daily },
-    { command: "monthly", description: COPY.menu.monthly },
-    { command: "yearly", description: COPY.menu.yearly },
-    { command: "irregular", description: COPY.menu.irregular },
-    { command: "manual", description: COPY.menu.manual },
+    { command: "tasks", description: COPY.menu.categories },
     { command: "settings", description: COPY.menu.settings }
   ];
   await deps.tg(env, "setMyCommands", { commands });
@@ -223,5 +229,5 @@ async function showSettings(env, s, d, deps) {
 
 export {
   estimate, formatDateTime, settingsText, settingsKb, configureCommands,
-  screen, cleanOldScreens, showTaskCategory, showCurrentTasks, showHome, showSettings
+  screen, cleanOldScreens, showTaskCategory, showTaskTypes, showCurrentTasks, showHome, showSettings
 };
