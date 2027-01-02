@@ -16,5 +16,11 @@ export const DEFAULT_STATE = {
   flow_message_id: null,
   flow_origin_text: null,
   flow_origin_keyboard: null,
-  flow_origin_category: null
+  flow_origin_category: null,
+  current_view: "home",
+  current_task_detail_id: null,
+  current_task_detail_origin: "all",
+  flow_origin_view: null,
+  flow_origin_task_id: null,
+  flow_origin_detail_origin: null
 };
