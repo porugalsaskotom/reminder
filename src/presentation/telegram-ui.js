@@ -4,7 +4,11 @@ import {
 import { dayKey, dayStart, isWithinTimeWindow as active, formatTime as fmt, formatDateTime, formatDuration as it } from "../utils/time.js";
 import { COPY, recurrenceLabel } from "./copy.js";
 
-function taskScheduleLabel(recurrence) {
+function taskScheduleLabel(recurrence, task) {
+  if (recurrence.type === "manual" && task?.next_due_at) {
+    const [year, month, day] = task.next_due_at.split("-");
+    return day + "." + month + "." + year + ": ";
+  }
   if (recurrence.type !== "periodic") return "";
   const [year, month, day] = recurrence.start_date.split("-").map(Number);
   if (recurrence.category === "daily") return "";
@@ -25,7 +29,7 @@ export function formatTaskLabel(task, state, date, { showPause = true, minimal =
   const status = taskState(task, state, date);
   const mark = status === "done" ? "✓ " : status === "waiting" ? "◷ " : "";
   const paused = showPause && taskNotificationsPaused(task, date) ? "Ⅱ " : "";
-  return paused + mark + taskScheduleLabel(taskType(task)) + task.text;
+  return paused + mark + taskScheduleLabel(taskType(task), task) + task.text;
 }
 
 function estimate(s, d) {
