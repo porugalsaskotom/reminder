@@ -42,9 +42,10 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
         )
         : "settings";
 
-    await screen(env, s, text, {
-      inline_keyboard: [[{ text: COPY.buttons.back, callback_data: "flowcancel" }]]
-    }, { tg, deleteMsg, save });
+    const rows = action === "editdescription"
+      ? [[{ text: "🚫", callback_data: "descriptionempty" }]] : [];
+    rows.push([{ text: COPY.buttons.back, callback_data: "flowcancel" }]);
+    await screen(env, s, text, { inline_keyboard: rows }, { tg, deleteMsg, save });
     await save(env, s);
   }
 
