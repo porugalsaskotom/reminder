@@ -89,6 +89,9 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
     }
 
     await screen(env, s, body, { inline_keyboard: rows }, { tg, deleteMsg, save });
+    s.current_view = "task_detail";
+    s.current_task_detail_id = task.id;
+    s.current_task_detail_origin = origin;
     s.flow_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
