@@ -50,6 +50,7 @@ Follow the shared [Telegram bot interface standard](https://github.com/porugalsa
 - On ordinary screens, `←` returns to the previous screen.
 - Inside any unsaved creation or editing flow, `←` cancels the entire operation and returns to the screen where that operation began. It does not move one step backward inside a form.
 - Keep each creation or editing flow in the same Telegram message as its originating screen. Replace that message at every step; do not leave the old list or detail message alongside a new prompt.
+- If the originating list or detail screen has a separate `действия` message, delete that message as soon as the flow starts. During the flow, only the single prompt message should remain.
 - Keep `←` visible on every flow step, including type selection, date selection, text input, and confirmation.
 - Cancellation discards temporary values and restores the original message without saving. Successful completion replaces the flow message with the refreshed originating destination.
 - Ordinary navigation callbacks remain distinct from the flow-cancellation callback.
