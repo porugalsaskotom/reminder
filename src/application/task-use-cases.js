@@ -1,9 +1,9 @@
 import { taskState } from "../domain/recurrence.js";
-import { dayStart } from "../utils/time.js";
+import { dayStart, dayKey } from "../utils/time.js";
 import { isValidPeriodicRecurrence } from "../domain/recurrence-engine.js";
 
 export function createTask(state, { text, description = "", recurrence, type = "periodic", startDate }, date = new Date()) {
-  if (!text?.trim() || typeof description !== "string" || !["once", "periodic"].includes(type)) return null;
+  if (!text?.trim() || typeof description !== "string" || !["once", "manual", "periodic"].includes(type)) return null;
 
   let task;
   if (type === "once") {
@@ -20,6 +20,14 @@ export function createTask(state, { text, description = "", recurrence, type = "
       completed_at: null,
       ends_at: activationAt,
       notifications_paused_until: null
+    };
+  } else if (type === "manual") {
+    if (typeof startDate !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate)) return null;
+    const createdAt = date.toISOString();
+    task = {
+      id: state.next_task_id++, text: text.trim(), description: description.trim(), type: "manual",
+      created_at: createdAt, next_due_at: startDate, last_completed_at: null, completed_at: null,
+      ends_at: null, notifications_paused_until: null
     };
   } else {
     if (!isValidPeriodicRecurrence(recurrence)) return null;
@@ -86,8 +94,44 @@ export function toggleTaskCompletion(state, taskId, date) {
   const current = taskState(task, state, date);
   if (task.type === "once") {
     task.completed_at = current === "active" ? date.toISOString() : null;
+  } else if (task.type === "manual") {
+    if (current === "done") task.completed_at = null;
+    else if (current === "active") {
+      task.completed_at = date.toISOString();
+      task.ends_at = date.toISOString();
+    }
   } else if (current === "active") task.last_completed_at = date.toISOString();
   else if (current === "done") task.last_completed_at = null;
+  return task;
+}
+
+
+export function completeManualTask(state, taskId, nextDate, date) {
+  const task = state.tasks.find(item => item.id === taskId && item.type === "manual");
+  if (!task || task.completed_at || typeof nextDate !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(nextDate)) return null;
+  const today = dayKey(date, state.reset_at, state.utc_offset);
+  if (nextDate < today) return null;
+  task.last_completed_at = date.toISOString();
+  task.next_due_at = nextDate;
+  task.completed_at = null;
+  task.ends_at = null;
+  return task;
+}
+
+export function finishManualTask(state, taskId, date) {
+  const task = state.tasks.find(item => item.id === taskId && item.type === "manual");
+  if (!task || task.completed_at || taskState(task, state, date) !== "active") return null;
+  task.last_completed_at = date.toISOString();
+  task.completed_at = date.toISOString();
+  task.ends_at = date.toISOString();
+  return task;
+}
+
+export function updateManualTaskDate(state, taskId, nextDate, date) {
+  const task = state.tasks.find(item => item.id === taskId && item.type === "manual");
+  if (!task || task.completed_at || typeof nextDate !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(nextDate)) return null;
+  if (nextDate < dayKey(date, state.reset_at, state.utc_offset)) return null;
+  task.next_due_at = nextDate;
   return task;
 }
 
