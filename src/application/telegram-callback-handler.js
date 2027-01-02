@@ -21,10 +21,12 @@ export function createCallbackHandler(context) {
       const messageId = s.flow_message_id || c.message?.message_id;
       const originText = s.flow_origin_text;
       const originKeyboard = s.flow_origin_keyboard;
+      const originScreenMessageId = s.flow_origin_screen_message_id;
       clearPendingFlow(s);
       if (messageId && originText) {
         await tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: messageId,
           text: originText, reply_markup: originKeyboard || { inline_keyboard: [] } });
+        s.screen_message_id = originScreenMessageId || null;
       } else {
         s.flow_message_id = messageId || null;
         if (s.flow_origin_view === "category" && s.flow_origin_category) {
@@ -42,6 +44,7 @@ export function createCallbackHandler(context) {
         }
       }
       s.flow_message_id = null;
+      s.flow_origin_screen_message_id = null;
       s.flow_origin_text = null;
       s.flow_origin_keyboard = null;
       s.flow_origin_category = null;
@@ -61,6 +64,7 @@ export function createCallbackHandler(context) {
     const startsManualCompletion = manualToggle && s.tasks.some(task => task.id === toggleTaskId && task.type === "manual" && !task.completed_at);
     if ((startsFlow || startsManualCompletion) && !s.flow_message_id && c.message) {
       s.flow_message_id = c.message.message_id;
+      s.flow_origin_screen_message_id = s.screen_message_id || null;
       s.flow_origin_text = c.message.text || "";
       s.flow_origin_keyboard = c.message.reply_markup || { inline_keyboard: [] };
       s.flow_origin_view = s.current_view || null;
