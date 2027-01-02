@@ -98,7 +98,7 @@ Completing a task records the completion timestamp. It does not change `start_da
 }
 ```
 
-`created_at` is assigned automatically when the task is created. A null `completed_at` means active; a timestamp means done. Toggling completion sets or clears that timestamp. Ежеразовые задачи never become due again after completion and are not reset when the effective day changes. They use the same lists, detail screen, editing actions, and reminder interval as periodic tasks.
+`created_at` is assigned automatically when the task is created. `start_date` is the selected activation date in the configured fixed UTC offset. If `start_date` is in the future, the task remains `waiting`, is hidden from category/current lists, and is excluded from reminders until the configured `reset_at` boundary on that date. If `start_date` is today, it is active immediately. A null `completed_at` means active after activation; a timestamp means done. Toggling completion sets or clears that timestamp. Ежеразовые задачи never become due again after completion and are not reset when the effective day changes. They use the same lists, detail screen, editing actions, and reminder interval as periodic tasks.
 
 ## Stored data
 
@@ -137,7 +137,7 @@ Examples:
 
 The selected start date is the first scheduled occurrence and the permanent anchor. The first occurrence is waiting until its configured period-start boundary.
 
-Task creation does not ask for a description. New tasks store an empty description and can be given a description later from the task detail screen. Creating a one-off task asks only for its name; its `ends_at` is automatically set to its creation timestamp. Creating a periodic task leaves `ends_at` null.
+Task creation does not ask for a description. New tasks store an empty description and can be given a description later from the task detail screen. Creating a one-off task asks for its name, then offers «сегодня» or «задать дату». The date selector offers the current year and the following six years, then month and valid day buttons. `ends_at` is set to the activation boundary, not the creation timestamp. Existing one-off records without `start_date` retain their immediate-activation behavior. Creating a periodic task leaves `ends_at` null.
 
 ## Architecture
 
