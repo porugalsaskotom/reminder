@@ -27,11 +27,13 @@ export function createCallbackHandler(context) {
           text: originText, reply_markup: originKeyboard || { inline_keyboard: [] } });
       } else {
         s.flow_message_id = messageId || null;
-        await showHome(env, s, d, { tg, deleteMsg, save });
+        if (s.flow_origin_category) await showCategory(env, s, d, s.flow_origin_category);
+        else await showHome(env, s, d, { tg, deleteMsg, save });
       }
       s.flow_message_id = null;
       s.flow_origin_text = null;
       s.flow_origin_keyboard = null;
+      s.flow_origin_category = null;
       await save(env, s);
       return;
     }
