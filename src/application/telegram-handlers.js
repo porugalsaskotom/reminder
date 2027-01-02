@@ -13,6 +13,19 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
   const showCategory = (env, s, d, category = s.current_task_category) =>
     showTaskCategory(env, s, d, category, { tg, deleteMsg, save });
 
+  async function returnToFlowOrigin(env, s, d, fallbackCategory = s.return_category || s.current_task_category) {
+    const view = s.flow_origin_view;
+    if (view === "category" && s.flow_origin_category) return showCategory(env, s, d, s.flow_origin_category);
+    if (view === "settings") return showSettings(env, s, d, { tg, deleteMsg, save });
+    if (view === "types") return showTaskTypes(env, s, d, { tg, deleteMsg, save });
+    if (view === "task_detail" && s.flow_origin_task_id) {
+      const task = s.tasks.find(item => item.id === s.flow_origin_task_id);
+      if (task) return showTaskDetail(env, s, task, d, s.flow_origin_detail_origin || "all");
+    }
+    if (view === "home") return showHome(env, s, d, { tg, deleteMsg, save });
+    return showCategory(env, s, d, fallbackCategory);
+  }
+
   function clearPendingFlow(s) {
     s.pending_action = null;
     s.pending_recurrence = null;
@@ -117,7 +130,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
 
   const context = {
     tg, deleteMsg, save, ui, screen, showHome, configureCommands, showSettings, showCategory, showTaskTypes,
-    clearPendingFlow, prompt, showTaskDetail, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
+    clearPendingFlow, prompt, showTaskDetail, returnToFlowOrigin, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
   };
 
   return {
