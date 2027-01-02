@@ -144,7 +144,7 @@ async function showTaskCategory(env, s, d, category, deps) {
   if (!definition) return showHome(env, s, d, deps);
   await cleanOldScreens(env, s, deps);
   const tasks = definition.sortTasks(s.tasks.filter(task =>
-    taskType(task).category === category
+    taskType(task).category === category && taskState(task, s, d) !== "waiting"
   ), d, s);
   const rows = tasks.map(task => [{
     text: formatTaskLabel(task, s, d),
