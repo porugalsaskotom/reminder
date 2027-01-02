@@ -237,6 +237,9 @@ async function showCurrentTasks(env, s, d, deps) {
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
     s.flow_origin_category = null;
+    s.flow_origin_view = null;
+    s.flow_origin_task_id = null;
+    s.flow_origin_detail_origin = null;
   } else {
     message = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: "задачи",
       reply_markup: { inline_keyboard: rows } });
