@@ -7,7 +7,7 @@ import { COPY } from "../presentation/copy.js";
 export function createCallbackHandler(context) {
   const {
     tg, deleteMsg, save, screen, showHome, showSettings, showCategory,
-    clearPendingFlow, prompt, showTaskDetail, taskCreation, taskEndFlow, settingsFlow
+    clearPendingFlow, prompt, showTaskDetail, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
   } = context;
 
   return async function callback(env, s, c, d) {
@@ -18,6 +18,9 @@ export function createCallbackHandler(context) {
     const data = c.data || "";
 
     if (data === "noop") return;
+    if (manualTaskFlow.handlesCallback(data)) {
+      return manualTaskFlow.handleCallback(env, s, data, d);
+    }
     if (taskEndFlow.handlesCallback(data)) {
       return taskEndFlow.handleCallback(env, s, data, d);
     }
@@ -141,6 +144,7 @@ export function createCallbackHandler(context) {
     if (data.startsWith("tasktogglehome:")) {
       const task = s.tasks.find(task => task.id === +data.slice(15));
       clearPendingFlow(s);
+      if (task?.type === "manual") return manualTaskFlow.startCompletion(env, s, task, d, "home");
       if (task) toggleTaskCompletion(s, task.id, d);
       return showHome(env, s, d, { tg, deleteMsg, save });
     }
@@ -149,6 +153,7 @@ export function createCallbackHandler(context) {
       const task = s.tasks.find(task => task.id === +data.slice(14));
       clearPendingFlow(s);
       if (!task) return showCategory(env, s, d);
+      if (task.type === "manual") return manualTaskFlow.startCompletion(env, s, task, d, "all");
       toggleTaskCompletion(s, task.id, d);
       return showTaskDetail(env, s, task, d, "all");
     }
@@ -159,6 +164,8 @@ export function createCallbackHandler(context) {
       if (!task) return showCategory(env, s, d);
       return showTaskDetail(env, s, task, d);
     }
+
+    if (data.startsWith("manualeditdate:")) return manualTaskFlow.handleCallback(env, s, data, d);
 
     if (data.startsWith("taskeditdescription:")) {
       const id = +data.slice(20);
