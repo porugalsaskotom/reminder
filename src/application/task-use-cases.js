@@ -136,7 +136,7 @@ export function finishManualTask(state, taskId, date) {
 
 export function updateManualTaskDate(state, taskId, nextDate, date) {
   const task = state.tasks.find(item => item.id === taskId && item.type === "manual");
-  if (!task || task.completed_at || typeof nextDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(nextDate) || !Number.isFinite(dayStart(nextDate, state.utc_offset, state.reset_at))) return null;
+  if (!task || task.completed_at || !isValidDateKey(nextDate)) return null;
   if (nextDate < dayKey(date, state.reset_at, state.utc_offset)) return null;
   task.next_due_at = nextDate;
   return task;
