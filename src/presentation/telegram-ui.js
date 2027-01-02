@@ -161,12 +161,12 @@ async function showTaskCategory(env, s, d, category, deps) {
   if (s.flow_message_id) {
     list = { message_id: s.flow_message_id };
     await deps.tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: s.flow_message_id,
-      text: COPY.buttons.tasks, reply_markup: { inline_keyboard: rows } });
+      text: definition.ui.sectionLabel, reply_markup: { inline_keyboard: rows } });
     s.flow_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
   } else {
-    list = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: COPY.buttons.tasks,
+    list = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: definition.ui.sectionLabel,
       reply_markup: { inline_keyboard: rows } });
   }
   s.section_message_ids = [list.message_id];
