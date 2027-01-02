@@ -8,7 +8,7 @@ export function createTask(state, { text, description = "", recurrence, type = "
   let task;
   if (type === "once") {
     const createdAt = date.toISOString();
-    const activationDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(startDate || "") ? startDate : createdAt.slice(0, 10);
+    const activationDate = /^\d{4}-\d{2}-\d{2}$/.test(startDate || "") ? startDate : createdAt.slice(0, 10);
     const activationAt = new Date(dayStart(activationDate, state.utc_offset, state.reset_at)).toISOString();
     task = {
       id: state.next_task_id++,
