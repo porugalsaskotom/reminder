@@ -43,7 +43,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
         : "settings";
 
     await screen(env, s, text, {
-      inline_keyboard: [[{ text: COPY.buttons.back, callback_data: cancel }]]
+      inline_keyboard: [[{ text: COPY.buttons.back, callback_data: "flowcancel" }]]
     }, { tg, deleteMsg, save });
     await save(env, s);
   }
@@ -98,6 +98,9 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
     }
 
     await screen(env, s, body, { inline_keyboard: rows }, { tg, deleteMsg, save });
+    s.flow_message_id = null;
+    s.flow_origin_text = null;
+    s.flow_origin_keyboard = null;
     return save(env, s);
   }
 
