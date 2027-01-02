@@ -40,6 +40,7 @@ export function createMessageHandler(context) {
       s.flow_message_id = s.section_message_ids?.[0] || s.screen_message_id || null;
       s.flow_origin_text = "";
       s.flow_origin_keyboard = null;
+      s.flow_origin_category = s.section_message_ids?.length ? s.current_task_category : null;
     }
     clearPendingFlow(s);
     try {
