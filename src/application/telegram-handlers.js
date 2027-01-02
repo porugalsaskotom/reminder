@@ -55,7 +55,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
       ? ui.formatDateTime(new Date(task.ends_at), s.utc_offset)
       : "бессрочно";
     const body = title + (task.description ? "\n\n" + task.description : "") +
-      "\n\nсрок окончания: " + endTime +
+      (task.type === "manual" ? "" : "\n\nсрок окончания: " + endTime) +
       "\nследующее уведомление: " + ui.taskNextNotificationText(task, s, d);
     const rows = [];
 
@@ -64,7 +64,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
         { text: COPY.buttons.editName, callback_data: "taskeditname:" + task.id },
         { text: COPY.buttons.editDescription, callback_data: "taskeditdescription:" + task.id }
       ]);
-      rows.push([{ text: COPY.buttons.endDate, callback_data: "taskend:" + task.id + ":all" }]);
+      if (task.type !== "manual") rows.push([{ text: COPY.buttons.endDate, callback_data: "taskend:" + task.id + ":all" }]);
       if (task.type === "manual" && status !== "done") rows.push([{ text: COPY.buttons.manualEditDate, callback_data: "manualeditdate:" + task.id }]);
 
       const actions = [];
