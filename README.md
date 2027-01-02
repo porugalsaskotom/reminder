@@ -54,7 +54,7 @@ Daily tasks start on the current effective date automatically. Monthly tasks use
 
 ## Ежеразовые задачи
 
-Ежеразовые задачи (single-instance tasks) are stored separately from periodic recurrence data. They have `type: "once"`, an automatically assigned ISO timestamp in `created_at`, and a nullable `completed_at`. They appear in the same task lists and detail screens as periodic tasks. Completion can be toggled in either direction; ежеразовые задачи never reset at the period boundary and remain active until completed.
+Ежеразовые задачи (single-instance tasks) are stored separately from periodic recurrence data. They have `type: "once"`, an automatically assigned ISO timestamp in `created_at`, a `start_date` calendar date, and a nullable `completed_at`. At creation, the user chooses «сегодня» or a future date. Future tasks remain hidden from task lists and reminders until the configured period-start boundary on `start_date`; then they behave like ordinary ежеразовые tasks. Completion can be toggled in either direction. Completed one-off tasks are removed by the next scheduled processor run after their activation boundary.
 
 ## Stored state
 
