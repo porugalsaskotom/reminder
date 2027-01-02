@@ -196,7 +196,7 @@ async function showTaskCategory(env, s, d, category, deps) {
   s.screen_message_id = null;
   s.current_task_category = category;
   s.current_view = "category";
-  await screen(env, s, "действия для " + definition.ui.sectionLabel.toLowerCase() + " задач", {
+  await screen(env, s, "действия", {
     inline_keyboard: [[{ text: COPY.buttons.back, callback_data: "categories" }]]
   }, deps);
   await deps.save(env, s);
