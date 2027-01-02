@@ -135,6 +135,7 @@ async function screen(env, s, text, keyboard, deps) {
   });
   if (previousMessageId) await deps.deleteMsg(env, previousMessageId);
   s.screen_message_id = result.message_id;
+  if (s.flow_message_id) s.flow_message_id = result.message_id;
 }
 
 async function cleanOldScreens(env, s, deps) {
