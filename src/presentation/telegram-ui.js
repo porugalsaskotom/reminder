@@ -155,7 +155,7 @@ async function editOrReplaceMessage(env, messageId, text, keyboard, deps) {
 }
 
 async function cleanOldScreens(env, s, deps) {
-  const ids = [...(s.section_message_ids || []), s.screen_message_id];
+  const ids = [...(s.section_message_ids || []), s.screen_message_id, s.flow_origin_screen_message_id];
   for (const id of new Set(ids)) if (id && id !== s.flow_message_id) await deps.deleteMsg(env, id);
   s.screen_message_id = null;
   s.section_message_ids = [];
@@ -179,6 +179,7 @@ async function showTaskCategory(env, s, d, category, deps) {
       { inline_keyboard: rows }, deps);
     list = { message_id: messageId };
     s.flow_message_id = null;
+    s.flow_origin_screen_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
     s.flow_origin_category = null;
@@ -209,6 +210,7 @@ async function showTaskTypes(env, s, d, deps) {
   await screen(env, s, "все задачи", { inline_keyboard: rows }, deps);
   s.current_view = "types";
   s.flow_message_id = null;
+  s.flow_origin_screen_message_id = null;
   s.flow_origin_text = null;
   s.flow_origin_keyboard = null;
   s.flow_origin_category = null;
