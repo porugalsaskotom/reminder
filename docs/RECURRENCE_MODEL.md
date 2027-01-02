@@ -93,8 +93,9 @@ Completing a task records the completion timestamp. It does not change `start_da
   description: "Check the weekend options",
   type: "once",
   created_at: "2026-12-15T00:07:00.000Z",
+  start_date: "2027-04-01",
   completed_at: null,
-  ends_at: "2026-12-15T00:07:00.000Z"
+  ends_at: "2027-04-01T02:00:00.000Z"
 }
 ```
 
@@ -169,6 +170,9 @@ The shared engine is composed into the periodic task logic. Avoid duplicating da
 - Fixed UTC offsets, including positive and negative offsets.
 - Effective task-day boundary immediately before and after `reset_at`.
 - Start date in the future, today, and in the past.
+- One-off tasks created for today are immediately active; future one-off tasks stay hidden and are excluded from reminders until the configured period-start boundary.
+- One-off date selection offers the current year and next six years, future months/days only, and rejects invalid or past dates.
+- Completing a scheduled one-off task removes it on the next scheduled processor run after its activation boundary.
 - Day and week intervals across month/year boundaries and leap days.
 - Monthly anchor days 28, 29, 30, and 31 across short months.
 - Yearly February 29 in leap and non-leap years.
