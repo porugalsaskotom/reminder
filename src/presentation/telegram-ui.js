@@ -154,6 +154,7 @@ async function showTaskCategory(env, s, d, category, deps) {
     text: formatTaskLabel(task, s, d),
     callback_data: "task:" + task.id
   }]);
+  rows.push([{ text: "➕", callback_data: "addtype:" + category }]);
   const list = await deps.tg(env, "sendMessage", {
     chat_id: env.CHAT_ID,
     text: COPY.buttons.tasks,
@@ -162,17 +163,9 @@ async function showTaskCategory(env, s, d, category, deps) {
   s.section_message_ids = [list.message_id];
   s.screen_message_id = null;
   s.current_task_category = category;
-  await deps.save(env, s);
-
-  const add = await deps.tg(env, "sendMessage", {
-    chat_id: env.CHAT_ID,
-    text: COPY.buttons.add,
-    reply_markup: { inline_keyboard: [[{
-      text: "➕",
-      callback_data: "addtype:" + category
-    }], [{ text: "←", callback_data: "categories" }]] }
-  });
-  s.section_message_ids = [list.message_id, add.message_id];
+  await screen(env, s, "действия", {
+    inline_keyboard: [[{ text: COPY.buttons.back, callback_data: "categories" }]]
+  }, deps);
   await deps.save(env, s);
 }
 
@@ -196,6 +189,7 @@ async function showCurrentTasks(env, s, d, deps) {
     text: formatTaskLabel(task, s, d, { minimal: true }),
     callback_data: "currenttask:" + task.id
   }]);
+  rows.push([{ text: "➕", callback_data: "newtask" }]);
   const message = await deps.tg(env, "sendMessage", {
     chat_id: env.CHAT_ID,
     text: "задачи",
