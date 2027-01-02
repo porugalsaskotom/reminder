@@ -36,6 +36,11 @@ export function createMessageHandler(context) {
   async function handleCommand(command, env, s, d) {
     const route = commandRoutes[command];
     if (!route) return false;
+    if (command === "/new" && !s.flow_message_id) {
+      s.flow_message_id = s.section_message_ids?.[0] || s.screen_message_id || null;
+      s.flow_origin_text = "";
+      s.flow_origin_keyboard = null;
+    }
     clearPendingFlow(s);
     try {
       await configureCommands(env, { tg });
