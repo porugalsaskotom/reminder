@@ -15,5 +15,6 @@ export const DEFAULT_STATE = {
   screen_message_id: null,
   flow_message_id: null,
   flow_origin_text: null,
-  flow_origin_keyboard: null
+  flow_origin_keyboard: null,
+  flow_origin_category: null
 };
