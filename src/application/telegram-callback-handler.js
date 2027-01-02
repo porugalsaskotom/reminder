@@ -63,10 +63,10 @@ export function createCallbackHandler(context) {
       s.flow_message_id = c.message.message_id;
       s.flow_origin_text = c.message.text || "";
       s.flow_origin_keyboard = c.message.reply_markup || { inline_keyboard: [] };
-      s.flow_origin_view = null;
-      s.flow_origin_category = null;
-      s.flow_origin_task_id = null;
-      s.flow_origin_detail_origin = null;
+      s.flow_origin_view = s.current_view || null;
+      s.flow_origin_category = s.current_view === "category" ? s.current_task_category : null;
+      s.flow_origin_task_id = s.current_task_detail_id;
+      s.flow_origin_detail_origin = s.current_task_detail_origin;
     }
 
     if (data === "descriptionempty") {
