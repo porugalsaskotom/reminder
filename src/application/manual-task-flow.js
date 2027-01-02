@@ -148,7 +148,10 @@ export function createManualTaskFlow(context) {
       }
       const mode = s.manual_flow_mode;
       const task = s.tasks.find(item => item.id === s.manual_flow_task_id && item.type === "manual");
-      if (mode === "complete" && s.pending_action !== "manual_complete_choice") return startCompletion(env, s, task, d, s.manual_flow_origin || "all");
+      if (mode === "complete" && s.pending_action !== "manual_complete_choice") {
+        if (!task) { clearPendingFlow(s); return showCategory(env, s, d, "manual"); }
+        return startCompletion(env, s, task, d, s.manual_flow_origin || "all");
+      }
       if (mode === "create") {
         s.pending_date_year = null;
         s.pending_date_month = null;
@@ -168,13 +171,16 @@ export function createManualTaskFlow(context) {
       return chooseMonth(env, s, d);
     }
     if (data.startsWith("manualmonth:")) {
-      if (!s.pending_date_year) return;
+      if (!["manual_create_date", "manual_complete_date", "manual_edit_date"].includes(s.pending_action) || !s.pending_date_year) return;
       const month = Number(data.slice(12));
       if (!Number.isInteger(month) || month < 1 || month > 12) return;
       s.pending_date_month = month;
       return chooseDay(env, s, d);
     }
-    if (data.startsWith("manualday:")) return selectDay(env, s, d, data.slice(10));
+    if (data.startsWith("manualday:")) {
+      if (!["manual_create_date", "manual_complete_date", "manual_edit_date"].includes(s.pending_action)) return;
+      return selectDay(env, s, d, data.slice(10));
+    }
   }
 
   function handlesMessage(s) {
