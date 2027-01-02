@@ -14,6 +14,7 @@ export const DEFAULT_STATE = {
   pending_action: null,
   screen_message_id: null,
   flow_message_id: null,
+  flow_origin_screen_message_id: null,
   flow_origin_text: null,
   flow_origin_keyboard: null,
   flow_origin_category: null,
