@@ -7,7 +7,7 @@ import { COPY } from "../presentation/copy.js";
 export function createCallbackHandler(context) {
   const {
     tg, deleteMsg, save, screen, showHome, showSettings, showCategory, showTaskTypes,
-    clearPendingFlow, prompt, showTaskDetail, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
+    clearPendingFlow, prompt, showTaskDetail, returnToFlowOrigin, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
   } = context;
 
   return async function callback(env, s, c, d) {
@@ -74,7 +74,7 @@ export function createCallbackHandler(context) {
       if (!task) { clearPendingFlow(s); return showHome(env, s, d, { tg, deleteMsg, save }); }
       updateTaskDescription(s, task.id, "");
       clearPendingFlow(s);
-      return showTaskDetail(env, s, task, d, "all");
+      return returnToFlowOrigin(env, s, d);
     }
 
     if (data === "noop") return;
