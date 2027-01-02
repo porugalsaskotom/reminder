@@ -25,6 +25,9 @@ export function createCallbackHandler(context) {
       if (messageId && originText) {
         await tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: messageId,
           text: originText, reply_markup: originKeyboard || { inline_keyboard: [] } });
+      } else {
+        s.flow_message_id = messageId || null;
+        await showHome(env, s, d, { tg, deleteMsg, save });
       }
       s.flow_message_id = null;
       s.flow_origin_text = null;
@@ -36,8 +39,11 @@ export function createCallbackHandler(context) {
     const startsFlow = data === "newtask" || data.startsWith("addtype:") ||
       data.startsWith("taskeditname:") || data.startsWith("taskeditdescription:") ||
       data.startsWith("taskend:") || ["setinterval", "sethours", "setreset", "settimezone"].includes(data) ||
-      data.startsWith("manualeditdate:") || data.startsWith("tasktogglehome:") || data.startsWith("tasktoggleall:");
-    if (startsFlow && !s.flow_message_id && c.message) {
+      data.startsWith("manualeditdate:");
+    const manualToggle = data.startsWith("tasktogglehome:") || data.startsWith("tasktoggleall:");
+    const toggleTaskId = manualToggle ? Number(data.split(":")[1]) : null;
+    const startsManualCompletion = manualToggle && s.tasks.some(task => task.id === toggleTaskId && task.type === "manual" && !task.completed_at);
+    if ((startsFlow || startsManualCompletion) && !s.flow_message_id && c.message) {
       s.flow_message_id = c.message.message_id;
       s.flow_origin_text = c.message.text || "";
       s.flow_origin_keyboard = c.message.reply_markup || { inline_keyboard: [] };
