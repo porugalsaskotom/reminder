@@ -92,6 +92,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
     s.flow_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
+    s.flow_origin_category = null;
     return save(env, s);
   }
 
