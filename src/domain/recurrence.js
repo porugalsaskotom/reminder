@@ -15,6 +15,7 @@ const periodicStrategy = {
 
 const categories = [
   { category: "once", type: "once", ui: { sectionLabel: "ежеразовые", addLabel: "ежеразовую", creation: "once" } },
+  { category: "manual", type: "manual", ui: { sectionLabel: "гибкие", addLabel: "гибкую", creation: "manual" } },
   { category: "daily", type: "periodic", ui: { sectionLabel: "ежедневные", addLabel: "ежедневную", creation: "fixed", unit: "day", value: 1 } },
   { category: "monthly", type: "periodic", ui: { sectionLabel: "ежемесячные", addLabel: "ежемесячную", creation: "fixed", unit: "month", value: 1 } },
   { category: "yearly", type: "periodic", ui: { sectionLabel: "ежегодные", addLabel: "ежегодную", creation: "fixed", unit: "year", value: 1 } },
@@ -27,6 +28,7 @@ function isKnownCategory(category) {
 
 export function taskType(task) {
   if (task?.type === "once") return { type: "once", category: "once" };
+  if (task?.type === "manual") return { type: "manual", category: "manual" };
   const recurrence = task?.recurrence;
   return recurrence?.type === "periodic" && isKnownCategory(recurrence.category)
     ? recurrence
@@ -38,12 +40,14 @@ export function getTaskTypes() {
     ...item,
     getState: item.type === "once"
       ? task => task.completed_at ? "done" : "active"
-      : periodicStrategy.getState,
+      : item.type === "manual"
+        ? task => task.completed_at ? "done" : "active"
+        : periodicStrategy.getState,
     sortTasks: item.type === "once"
-      ? tasks => [...tasks].sort((a, b) =>
-          String(a.created_at).localeCompare(String(b.created_at)) || a.id - b.id
-        )
-      : periodicStrategy.sortTasks
+      ? tasks => [...tasks].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.id - b.id)
+      : item.type === "manual"
+        ? tasks => [...tasks].sort((a, b) => String(a.next_due_at).localeCompare(String(b.next_due_at)) || a.id - b.id)
+        : periodicStrategy.sortTasks
   }));
 }
 
@@ -51,6 +55,11 @@ export function taskState(task, state, date = new Date()) {
   if (task?.type === "once") {
     if (task.completed_at) return "done";
     return task.start_date && task.start_date > dayKey(date, state.reset_at, state.utc_offset) ? "waiting" : "active";
+  }
+  if (task?.type === "manual") {
+    if (task.completed_at) return "done";
+    if (typeof task.next_due_at !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(task.next_due_at)) return "unsupported";
+    return task.next_due_at > dayKey(date, state.reset_at, state.utc_offset) ? "waiting" : "active";
   }
   const recurrence = taskType(task);
   if (recurrence.type !== "periodic" || !isValidPeriodicRecurrence(recurrence)) return "unsupported";
@@ -84,6 +93,10 @@ export function taskNextOccurrenceAt(task, state, date = new Date()) {
       ? dayStart(task.start_date, state.utc_offset, state.reset_at)
       : date.getTime();
   }
+  if (task?.type === "manual") {
+    const status = taskState(task, state, date);
+    return status === "waiting" ? dayStart(task.next_due_at, state.utc_offset, state.reset_at) : status === "active" ? date.getTime() : null;
+  }
   const status = taskState(task, state, date);
   if (status === "active") return date.getTime();
   if (status === "waiting" || status === "done") {
@@ -98,13 +111,14 @@ export function taskDueAt(task, state, date = new Date()) {
     const createdAt = new Date(task.created_at).getTime();
     return Number.isFinite(createdAt) ? createdAt : null;
   }
+  if (task?.type === "manual") return task.next_due_at ? dayStart(task.next_due_at, state.utc_offset, state.reset_at) : null;
   return periodicTaskDueAt(task, state, date);
 }
 
 export function taskExpiredAndClearable(task, state, date = new Date()) {
   const endsAt = typeof task?.ends_at === "string" ? Date.parse(task.ends_at) : NaN;
   if (!Number.isFinite(endsAt) || date.getTime() < endsAt) return false;
-  if (task?.type === "once") return Number.isFinite(Date.parse(task.completed_at));
+  if (task?.type === "once" || task?.type === "manual") return Number.isFinite(Date.parse(task.completed_at));
   const status = taskState(task, state, date);
   return status === "done" || status === "waiting";
 }
