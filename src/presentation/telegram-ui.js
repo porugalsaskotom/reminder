@@ -236,6 +236,7 @@ async function showCurrentTasks(env, s, d, deps) {
       { inline_keyboard: rows }, deps);
     message = { message_id: messageId };
     s.flow_message_id = null;
+    s.flow_origin_screen_message_id = null;
     s.flow_origin_text = null;
     s.flow_origin_keyboard = null;
     s.flow_origin_category = null;
@@ -272,6 +273,7 @@ async function showSettings(env, s, d, deps) {
   await screen(env, s, settingsText(s, d), settingsKb(s), deps);
   s.current_view = "settings";
   s.flow_message_id = null;
+  s.flow_origin_screen_message_id = null;
   s.flow_origin_text = null;
   s.flow_origin_keyboard = null;
   s.flow_origin_category = null;
