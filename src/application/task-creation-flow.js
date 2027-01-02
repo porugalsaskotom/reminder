@@ -4,7 +4,7 @@ import { createTask } from "./task-use-cases.js";
 import { COPY } from "../presentation/copy.js";
 
 export function createTaskCreationFlow(context) {
-  const { tg, deleteMsg, save, screen, showCategory, clearPendingFlow, prompt } = context;
+  const { tg, deleteMsg, save, screen, showCategory, clearPendingFlow, prompt, returnToFlowOrigin } = context;
   const MONTHS = COPY.months;
 
   async function dateChoices(env, s, d, title, values, prefix, columns = 3) {
@@ -64,7 +64,7 @@ export function createTaskCreationFlow(context) {
       return prompt(env, s, d, COPY.validation.taskCreationFailed, "recurrence_text");
     }
     clearPendingFlow(s);
-    return showCategory(env, s, category);
+    return returnToFlowOrigin(env, s, d, category);
   }
 
   async function startNewTask(env, s, d) {
