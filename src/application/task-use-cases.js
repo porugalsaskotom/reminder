@@ -29,7 +29,7 @@ export function createTask(state, { text, description = "", recurrence, type = "
       notifications_paused_until: null
     };
   } else if (type === "manual") {
-    if (typeof startDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || startDate < dayKey(date, state.reset_at, state.utc_offset) || !Number.isFinite(dayStart(startDate, state.utc_offset, state.reset_at))) return null;
+    if (!isValidDateKey(startDate) || startDate < dayKey(date, state.reset_at, state.utc_offset)) return null;
     const createdAt = date.toISOString();
     task = {
       id: state.next_task_id++, text: text.trim(), description: description.trim(), type: "manual",
@@ -115,7 +115,7 @@ export function toggleTaskCompletion(state, taskId, date) {
 
 export function completeManualTask(state, taskId, nextDate, date) {
   const task = state.tasks.find(item => item.id === taskId && item.type === "manual");
-  if (!task || task.completed_at || taskState(task, state, date) !== "active" || typeof nextDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(nextDate) || !Number.isFinite(dayStart(nextDate, state.utc_offset, state.reset_at))) return null;
+  if (!task || task.completed_at || taskState(task, state, date) !== "active" || !isValidDateKey(nextDate)) return null;
   const today = dayKey(date, state.reset_at, state.utc_offset);
   if (nextDate < today) return null;
   task.last_completed_at = date.toISOString();
