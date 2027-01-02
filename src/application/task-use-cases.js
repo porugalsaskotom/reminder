@@ -1,20 +1,24 @@
 import { taskState } from "../domain/recurrence.js";
+import { dayStart } from "../utils/time.js";
 import { isValidPeriodicRecurrence } from "../domain/recurrence-engine.js";
 
-export function createTask(state, { text, description = "", recurrence, type = "periodic" }, date = new Date()) {
+export function createTask(state, { text, description = "", recurrence, type = "periodic", startDate }, date = new Date()) {
   if (!text?.trim() || typeof description !== "string" || !["once", "periodic"].includes(type)) return null;
 
   let task;
   if (type === "once") {
     const createdAt = date.toISOString();
+    const activationDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(startDate || "") ? startDate : createdAt.slice(0, 10);
+    const activationAt = new Date(dayStart(activationDate, state.utc_offset, state.reset_at)).toISOString();
     task = {
       id: state.next_task_id++,
       text: text.trim(),
       description: description.trim(),
       type: "once",
       created_at: createdAt,
+      start_date: activationDate,
       completed_at: null,
-      ends_at: createdAt,
+      ends_at: activationAt,
       notifications_paused_until: null
     };
   } else {
