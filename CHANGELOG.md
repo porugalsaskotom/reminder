@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Moved the add button into the final row of each task list, including empty lists; the current-task list now opens task-type selection from its plus button.
+- Updated interface documentation to inherit the shared Telegram list-screen standard from Project Standards.
+
 - Clarified production deployment: push commits directly to GitHub `main`; Cloudflare Workers Builds automatically deploys the Worker. No separate dashboard/Dash Quest push, GitHub Actions workflow, or routine manual deploy is involved.
 
 - Упрощено подтверждение удаления: вопрос с названием задачи и кнопка «точно», без дополнительного предупреждения.
