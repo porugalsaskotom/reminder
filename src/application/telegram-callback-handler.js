@@ -27,13 +27,27 @@ export function createCallbackHandler(context) {
           text: originText, reply_markup: originKeyboard || { inline_keyboard: [] } });
       } else {
         s.flow_message_id = messageId || null;
-        if (s.flow_origin_category) await showCategory(env, s, d, s.flow_origin_category);
-        else await showHome(env, s, d, { tg, deleteMsg, save });
+        if (s.flow_origin_view === "category" && s.flow_origin_category) {
+          await showCategory(env, s, d, s.flow_origin_category);
+        } else if (s.flow_origin_view === "settings") {
+          await showSettings(env, s, d, { tg, deleteMsg, save });
+        } else if (s.flow_origin_view === "types") {
+          await showTaskTypes(env, s, d, { tg, deleteMsg, save });
+        } else if (s.flow_origin_view === "task_detail" && s.flow_origin_task_id) {
+          const task = s.tasks.find(item => item.id === s.flow_origin_task_id);
+          if (task) await showTaskDetail(env, s, task, d, s.flow_origin_detail_origin || "all");
+          else await showHome(env, s, d, { tg, deleteMsg, save });
+        } else {
+          await showHome(env, s, d, { tg, deleteMsg, save });
+        }
       }
       s.flow_message_id = null;
       s.flow_origin_text = null;
       s.flow_origin_keyboard = null;
       s.flow_origin_category = null;
+      s.flow_origin_view = null;
+      s.flow_origin_task_id = null;
+      s.flow_origin_detail_origin = null;
       await save(env, s);
       return;
     }
@@ -49,6 +63,10 @@ export function createCallbackHandler(context) {
       s.flow_message_id = c.message.message_id;
       s.flow_origin_text = c.message.text || "";
       s.flow_origin_keyboard = c.message.reply_markup || { inline_keyboard: [] };
+      s.flow_origin_view = null;
+      s.flow_origin_category = null;
+      s.flow_origin_task_id = null;
+      s.flow_origin_detail_origin = null;
     }
 
     if (data === "descriptionempty") {
