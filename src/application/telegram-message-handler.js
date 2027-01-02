@@ -4,7 +4,7 @@ import { COPY } from "../presentation/copy.js";
 export function createMessageHandler(context) {
   const {
     tg, deleteMsg, save, showHome, configureCommands, showSettings, showCategory, showTaskTypes,
-    clearPendingFlow, prompt, showTaskDetail, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
+    clearPendingFlow, prompt, showTaskDetail, returnToFlowOrigin, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
   } = context;
 
   async function showHomeFromCommand(env, s, d) {
@@ -72,7 +72,7 @@ export function createMessageHandler(context) {
       }
       renameTask(s, s.editing_task_id, text);
       clearPendingFlow(s);
-      return showTaskDetail(env, s, task, d);
+      return returnToFlowOrigin(env, s, d);
     }
 
     if (s.pending_action === "editdescription") {
@@ -83,7 +83,7 @@ export function createMessageHandler(context) {
       const task = updateTaskDescription(s, s.editing_task_id, description);
       clearPendingFlow(s);
       if (!task) return showCategory(env, s, d);
-      return showTaskDetail(env, s, task, d, "all");
+      return returnToFlowOrigin(env, s, d);
     }
 
     if (manualTaskFlow.handlesMessage(s)) {
