@@ -45,17 +45,16 @@ This document records implementation-specific contracts for reminder. Follow the
 
 ## Pending interaction state
 
-Only one Telegram interaction flow may be active at a time. `pending_action` identifies that flow; its temporary values (`pending_recurrence`, `pending_task_type`, `pending_task_text`, date selections, `pending_end_date`, `editing_task_id`, `return_view`, and `return_category`, `manual_flow_task_id`, `manual_flow_mode`, and `manual_flow_origin`) belong to it.
+Only one Telegram interaction flow may be active at a time. `pending_action` identifies that flow; its temporary values (`pending_recurrence`, `pending_task_type`, `pending_task_text`, date selections, `pending_end_date`, `editing_task_id`, `return_view`, and `return_category`, `manual_flow_task_id`, `manual_flow_mode`, and `manual_flow_origin`) belong to it. Presentation state also records `flow_message_id` and the originating message content/keyboard so the same Telegram message can be reused and restored on cancellation.
 
+- Every creation or editing flow edits its originating Telegram message at each step. The flow must not leave the old screen in place and send a second prompt message.
+- Every unsaved flow step has a persistent `←` callback that cancels the entire operation, clears temporary values, and restores the originating screen. It never means “previous form step”.
+- Ordinary navigation callbacks remain separate from flow cancellation.
 - Use `clearPendingFlow()` when navigation leaves the active flow, including navigation to the current-task list, settings, a task category, or another task detail.
-- The back button in task-name or task-description editing returns to that task's detail screen.
-- The back button during task creation returns to the originating category.
-- The back button during a settings prompt returns to settings.
-- Successful completion of a flow clears all its temporary values before rendering the destination screen.
-- Invalid input keeps the current flow active and repeats its prompt.
+- Successful completion clears temporary flow values and replaces the flow message with the refreshed destination screen.
+- Invalid input keeps the flow active and repeats its prompt in the same message.
 - A navigation command or callback must never leave a stale `pending_action` that can consume the user's next unrelated message.
-
-Do not persist new workflow state or change the `state_json` schema just to enforce these rules.
+- The presentation metadata lives in the flexible `state_json` record and does not require a D1 schema migration.
 
 ## Periodic recurrence contract
 
