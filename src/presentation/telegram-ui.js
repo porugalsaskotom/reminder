@@ -117,6 +117,12 @@ function settingsKb(s) {
 }
 
 async function screen(env, s, text, keyboard, deps) {
+  // When a flow starts from a list message, the separate contextual-actions
+  // message must be removed so the flow continues in a single Telegram message.
+  if (s.flow_message_id && s.screen_message_id && s.screen_message_id !== s.flow_message_id) {
+    await deps.deleteMsg(env, s.screen_message_id);
+    s.screen_message_id = null;
+  }
   const previousMessageId = s.flow_message_id || s.screen_message_id;
   if (previousMessageId) {
     try {
