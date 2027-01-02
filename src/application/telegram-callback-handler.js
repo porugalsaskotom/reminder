@@ -42,6 +42,11 @@ export function createCallbackHandler(context) {
       return showTaskTypes(env, s, d, { tg, deleteMsg, save });
     }
 
+    if (data === "newtask") {
+      clearPendingFlow(s);
+      return taskCreation.startNewTask(env, s, d);
+    }
+
     if (data === "settings") {
       clearPendingFlow(s);
       return showSettings(env, s, d, { tg, deleteMsg, save });
