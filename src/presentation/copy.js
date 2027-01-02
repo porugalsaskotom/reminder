@@ -15,7 +15,7 @@ export const COPY = {
   buttons: {
     back: "←", tasks: "задачи", today: "сегодня", setDate: "задать дату",
     settings: "⚙️ настройки", editName: "✏️ название",
-    editDescription: "✏️ описание", endDate: "срок", delete: "🗑 удалить",
+    editDescription: "✏️ описание", endDate: "✏️ срок", delete: "🗑 удалить",
     confirmDelete: "точно", confirmPauseForever: "да, приостановить", pause: "Ⅱ", resume: "▶",
     interval: "интервал", time: "время", periodStart: "начало периода",
     timezone: "часовой пояс",
@@ -29,7 +29,7 @@ export const COPY = {
     chooseYearDay: "выбери день месяца", recurrenceUnit: "как часто повторять задачу?",
     taskName: "напиши название задачи",
     editTaskName: "напиши новое название задачи",
-    editTaskDescription: "напиши новое описание или отправь - чтобы удалить его",
+    editTaskDescription: "напиши новое описание",
     deleteTask: text => "точно удалить задачу «" + text + "»?",
     pause: "на сколько приостановить уведомления?", pauseToday: "до конца дня",
     pauseWeek: "до конца недели",
