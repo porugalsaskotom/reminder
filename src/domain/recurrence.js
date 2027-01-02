@@ -15,7 +15,7 @@ const periodicStrategy = {
 
 const categories = [
   { category: "once", type: "once", ui: { sectionLabel: "ежеразовые", addLabel: "ежеразовую", creation: "once" } },
-  { category: "manual", type: "manual", ui: { sectionLabel: "гибкие", addLabel: "гибкую", creation: "manual" } },
+  { category: "manual", type: "manual", ui: { sectionLabel: "ежегибкие", addLabel: "ежегибкую", creation: "manual" } },
   { category: "daily", type: "periodic", ui: { sectionLabel: "ежедневные", addLabel: "ежедневную", creation: "fixed", unit: "day", value: 1 } },
   { category: "monthly", type: "periodic", ui: { sectionLabel: "ежемесячные", addLabel: "ежемесячную", creation: "fixed", unit: "month", value: 1 } },
   { category: "yearly", type: "periodic", ui: { sectionLabel: "ежегодные", addLabel: "ежегодную", creation: "fixed", unit: "year", value: 1 } },
