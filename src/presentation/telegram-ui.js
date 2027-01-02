@@ -170,7 +170,7 @@ async function showTaskCategory(env, s, d, category, deps) {
     reply_markup: { inline_keyboard: [[{
       text: "➕",
       callback_data: "addtype:" + category
-    }], [{ text: "←", callback_data: "home" }]] }
+    }], [{ text: "←", callback_data: "categories" }]] }
   });
   s.section_message_ids = [list.message_id, add.message_id];
   await deps.save(env, s);
