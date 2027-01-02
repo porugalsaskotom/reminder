@@ -169,7 +169,7 @@ export function createTaskEndFlow(context) {
     updateTaskEnd(s, taskId, endsAt);
     const origin = s.return_view === "home" ? "home" : "all";
     clearPendingFlow(s);
-    return showTaskDetail(env, s, task, d, origin);
+    return returnToFlowOrigin(env, s, d);
   }
 
   return { handlesCallback, handleCallback, handlesMessage, handleMessage };
