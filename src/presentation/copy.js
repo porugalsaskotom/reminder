@@ -18,7 +18,7 @@ export const COPY = {
     confirmDelete: "точно", confirmPauseForever: "да, приостановить", pause: "Ⅱ", resume: "▶",
     interval: "интервал", time: "время", periodStart: "начало периода",
     timezone: "часовой пояс",
-    manualSetNextDate: "назначить следующую дату", manualNoRepeat: "не повторять"
+    manualSetNextDate: "назначить следующую дату", manualNoRepeat: "не повторять", manualEditDate: "✏️ дата"
   },
   prompts: {
     chooseTaskType: "какую задачу создать?", onceStartDate: "когда начать задачу?",
