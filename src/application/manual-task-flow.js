@@ -55,6 +55,7 @@ export function createManualTaskFlow(context) {
 
   async function startCreate(env, s, d) {
     clearPendingFlow(s);
+    s.manual_flow_mode = "create";
     s.current_task_category = "manual";
     s.return_category = "manual";
     s.return_view = "category";
@@ -62,10 +63,11 @@ export function createManualTaskFlow(context) {
     await prompt(env, s, d, COPY.prompts.taskName, "manual_create_text");
   }
 
-  async function startCompletion(env, s, task, d) {
+  async function startCompletion(env, s, task, d, origin = "all") {
     clearPendingFlow(s);
     s.manual_flow_task_id = task.id;
     s.manual_flow_mode = "complete";
+    s.manual_flow_origin = origin;
     s.pending_action = "manual_complete_choice";
     await screen(env, s, COPY.prompts.manualNextDate, { inline_keyboard: [
       [{ text: COPY.buttons.manualSetNextDate, callback_data: "manualnext" }],
@@ -103,7 +105,7 @@ export function createManualTaskFlow(context) {
     else if (s.pending_action === "manual_edit_date") updated = updateManualTaskDate(s, task.id, selected, d);
     clearPendingFlow(s);
     if (!updated) return showTaskDetail(env, s, task, d, "all");
-    return showTaskDetail(env, s, updated, d, "all");
+    return showTaskDetail(env, s, updated, d, s.manual_flow_origin || "all");
   }
 
   function handlesCallback(data) {
@@ -122,9 +124,9 @@ export function createManualTaskFlow(context) {
       const task = s.tasks.find(item => item.id === s.manual_flow_task_id && item.type === "manual");
       const updated = task && finishManualTask(s, task.id, d);
       clearPendingFlow(s);
-      return updated ? showTaskDetail(env, s, updated, d, "all") : showCategory(env, s, d, "manual");
+      return updated ? showTaskDetail(env, s, updated, d, s.manual_flow_origin || "all") : showCategory(env, s, d, "manual");
     }
-    if (data === "manualeditdate:") {
+    if (data.startsWith("manualeditdate:")) {
       const id = Number(data.slice("manualeditdate:".length));
       const task = s.tasks.find(item => item.id === id && item.type === "manual");
       if (!task) return showCategory(env, s, d, "manual");
@@ -133,7 +135,11 @@ export function createManualTaskFlow(context) {
     if (data === "manualback") {
       const mode = s.manual_flow_mode;
       const task = s.tasks.find(item => item.id === s.manual_flow_task_id && item.type === "manual");
-      if (mode === "complete" && s.pending_action !== "manual_complete_choice") return startCompletion(env, s, task, d);
+      if (mode === "complete" && s.pending_action !== "manual_complete_choice") return startCompletion(env, s, task, d, s.manual_flow_origin || "all");
+      if (mode === "create") {
+        s.pending_action = "manual_create_text";
+        return prompt(env, s, d, COPY.prompts.taskName, "manual_create_text");
+      }
       clearPendingFlow(s);
       if (mode === "edit" && task) return showTaskDetail(env, s, task, d, "all");
       if (mode === "complete" && task) return showTaskDetail(env, s, task, d, "all");
