@@ -117,13 +117,14 @@ function settingsKb(s) {
 }
 
 async function screen(env, s, text, keyboard, deps) {
-  const previousMessageId = s.screen_message_id;
+  const previousMessageId = s.flow_message_id || s.screen_message_id;
   if (previousMessageId) {
     try {
       await deps.tg(env, "editMessageText", {
         chat_id: env.CHAT_ID, message_id: previousMessageId,
         text, reply_markup: keyboard
       });
+      if (s.flow_message_id) s.screen_message_id = s.flow_message_id;
       return;
     } catch (error) {
       if (String(error).includes("message is not modified")) return;
@@ -138,7 +139,7 @@ async function screen(env, s, text, keyboard, deps) {
 
 async function cleanOldScreens(env, s, deps) {
   const ids = [...(s.section_message_ids || []), s.screen_message_id];
-  for (const id of new Set(ids)) if (id) await deps.deleteMsg(env, id);
+  for (const id of new Set(ids)) if (id && id !== s.flow_message_id) await deps.deleteMsg(env, id);
   s.screen_message_id = null;
   s.section_message_ids = [];
 }
@@ -155,11 +156,18 @@ async function showTaskCategory(env, s, d, category, deps) {
     callback_data: "task:" + task.id
   }]);
   rows.push([{ text: "➕", callback_data: "addtype:" + category }]);
-  const list = await deps.tg(env, "sendMessage", {
-    chat_id: env.CHAT_ID,
-    text: COPY.buttons.tasks,
-    reply_markup: { inline_keyboard: rows }
-  });
+  let list;
+  if (s.flow_message_id) {
+    list = { message_id: s.flow_message_id };
+    await deps.tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: s.flow_message_id,
+      text: COPY.buttons.tasks, reply_markup: { inline_keyboard: rows } });
+    s.flow_message_id = null;
+    s.flow_origin_text = null;
+    s.flow_origin_keyboard = null;
+  } else {
+    list = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: COPY.buttons.tasks,
+      reply_markup: { inline_keyboard: rows } });
+  }
   s.section_message_ids = [list.message_id];
   s.screen_message_id = null;
   s.current_task_category = category;
@@ -190,11 +198,18 @@ async function showCurrentTasks(env, s, d, deps) {
     callback_data: "currenttask:" + task.id
   }]);
   rows.push([{ text: "➕", callback_data: "newtask" }]);
-  const message = await deps.tg(env, "sendMessage", {
-    chat_id: env.CHAT_ID,
-    text: "задачи",
-    reply_markup: { inline_keyboard: rows }
-  });
+  let message;
+  if (s.flow_message_id) {
+    message = { message_id: s.flow_message_id };
+    await deps.tg(env, "editMessageText", { chat_id: env.CHAT_ID, message_id: s.flow_message_id,
+      text: "задачи", reply_markup: { inline_keyboard: rows } });
+    s.flow_message_id = null;
+    s.flow_origin_text = null;
+    s.flow_origin_keyboard = null;
+  } else {
+    message = await deps.tg(env, "sendMessage", { chat_id: env.CHAT_ID, text: "задачи",
+      reply_markup: { inline_keyboard: rows } });
+  }
   s.section_message_ids = [message.message_id];
   s.screen_message_id = null;
   await deps.save(env, s);
@@ -218,6 +233,9 @@ async function showHome(env, s, d, deps) {
 async function showSettings(env, s, d, deps) {
   await cleanOldScreens(env, s, deps);
   await screen(env, s, settingsText(s, d), settingsKb(s), deps);
+  s.flow_message_id = null;
+  s.flow_origin_text = null;
+  s.flow_origin_keyboard = null;
   await deps.save(env, s);
 }
 
