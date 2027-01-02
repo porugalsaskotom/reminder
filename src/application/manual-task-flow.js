@@ -147,6 +147,7 @@ export function createManualTaskFlow(context) {
         return chooseYear(env, s, d);
       }
       const mode = s.manual_flow_mode;
+      const origin = s.manual_flow_origin || "all";
       const task = s.tasks.find(item => item.id === s.manual_flow_task_id && item.type === "manual");
       if (mode === "complete" && s.pending_action !== "manual_complete_choice") {
         if (!task) { clearPendingFlow(s); return showCategory(env, s, d, "manual"); }
@@ -160,7 +161,7 @@ export function createManualTaskFlow(context) {
       }
       clearPendingFlow(s);
       if (mode === "edit" && task) return showTaskDetail(env, s, task, d, "all");
-      if (mode === "complete" && task) return showTaskDetail(env, s, task, d, "all");
+      if (mode === "complete" && task) return showTaskDetail(env, s, task, d, origin);
       return showCategory(env, s, d, "manual");
     }
     if (data.startsWith("manualyear:")) {
