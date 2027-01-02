@@ -45,7 +45,7 @@ This document records implementation-specific contracts for reminder. Follow the
 
 ## Pending interaction state
 
-Only one Telegram interaction flow may be active at a time. `pending_action` identifies that flow; its temporary values (`pending_recurrence`, `pending_task_type`, `pending_task_text`, date selections, `pending_end_date`, `editing_task_id`, `return_view`, and `return_category`, `manual_flow_task_id`, `manual_flow_mode`, and `manual_flow_origin`) belong to it. Presentation state also records `flow_message_id` and the originating message content/keyboard so the same Telegram message can be reused and restored on cancellation.
+Only one Telegram interaction flow may be active at a time. `pending_action` identifies that flow; its temporary values (`pending_recurrence`, `pending_task_type`, `pending_task_text`, date selections, `pending_end_date`, `editing_task_id`, `return_view`, and `return_category`, `manual_flow_task_id`, `manual_flow_mode`, and `manual_flow_origin`) belong to it. Presentation state also records `flow_message_id`, the originating message content/keyboard, and any separate screen-message id so the same Telegram message can be reused and restored on cancellation without orphaning the category actions screen.
 
 - Every creation or editing flow edits its originating Telegram message at each step. The flow must not leave the old screen in place and send a second prompt message.
 - Every unsaved flow step has a persistent `←` callback that cancels the entire operation, clears temporary values, and restores the originating screen. It never means “previous form step”.
