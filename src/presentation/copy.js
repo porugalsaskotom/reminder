@@ -1,6 +1,6 @@
 export const COPY = {
   menu: {
-    current: "текущие",
+    current: "текущие задачи",
     categories: "все задачи",
     new: "новая задача",
     once: "ежеразовые",
