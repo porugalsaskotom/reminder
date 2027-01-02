@@ -80,7 +80,7 @@ export function createTaskCreationFlow(context) {
   }
 
   function handlesCallback(data) {
-    return data === "recurrence_description_empty" ||
+    return data === "recurrence_description_empty" || data === "oncetoday" || data === "oncedate" ||
       ["addtype:", "rmonthday:", "ryearmonth:", "ryearday:", "rdateyear:",
         "rdatemonth:", "rdateday:", "periodunit:", "onceyear:", "oncemonth:", "onceday:"].some(prefix => data.startsWith(prefix));
   }
