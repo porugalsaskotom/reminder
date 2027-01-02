@@ -40,7 +40,10 @@ export function createMessageHandler(context) {
       s.flow_message_id = s.section_message_ids?.[0] || s.screen_message_id || null;
       s.flow_origin_text = "";
       s.flow_origin_keyboard = null;
-      s.flow_origin_category = s.section_message_ids?.length ? s.current_task_category : null;
+      s.flow_origin_category = s.current_view === "category" ? s.current_task_category : null;
+      s.flow_origin_view = s.current_view || "home";
+      s.flow_origin_task_id = s.current_task_detail_id;
+      s.flow_origin_detail_origin = s.current_task_detail_origin;
     }
     clearPendingFlow(s);
     try {
