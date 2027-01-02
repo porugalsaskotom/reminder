@@ -4,6 +4,7 @@ import { createCallbackHandler } from "./telegram-callback-handler.js";
 import { createMessageHandler } from "./telegram-message-handler.js";
 import { createTaskCreationFlow } from "./task-creation-flow.js";
 import { createTaskEndFlow } from "./task-end-flow.js";
+import { createManualTaskFlow } from "./manual-task-flow.js";
 import { createSettingsFlow } from "./settings-flow.js";
 
 export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
@@ -18,6 +19,9 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
     s.pending_task_type = null;
     s.pending_task_text = null;
     s.pending_once_start_date = null;
+    s.manual_flow_task_id = null;
+    s.manual_flow_mode = null;
+    s.manual_flow_origin = null;
     s.pending_date_year = null;
     s.pending_date_month = null;
     s.pending_end_date = null;
@@ -30,11 +34,11 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
     s.pending_action = action;
     const cancel = (action === "editdescription" || action === "editname") && s.editing_task_id
       ? "task:" + s.editing_task_id
-      : action.startsWith("recurrence_")
+      : action.startsWith("recurrence_") || action.startsWith("manual_")
         ? "category:" + (
           s.pending_task_type === "once"
             ? "once"
-            : s.pending_recurrence?.category || s.current_task_category || "daily"
+            : s.pending_recurrence?.category || s.current_task_category || (action.startsWith("manual_") ? "manual" : "daily")
         )
         : "settings";
 
@@ -96,6 +100,9 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
     return save(env, s);
   }
 
+  const manualTaskFlow = createManualTaskFlow({
+    tg, deleteMsg, save, screen, showCategory, showTaskDetail, clearPendingFlow, prompt
+  });
   const taskCreation = createTaskCreationFlow({
     tg, deleteMsg, save, screen, showCategory, clearPendingFlow, prompt
   });
@@ -108,7 +115,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
 
   const context = {
     tg, deleteMsg, save, ui, screen, showHome, configureCommands, showSettings, showCategory,
-    clearPendingFlow, prompt, showTaskDetail, taskCreation, taskEndFlow, settingsFlow
+    clearPendingFlow, prompt, showTaskDetail, taskCreation, manualTaskFlow, taskEndFlow, settingsFlow
   };
 
   return {
