@@ -286,7 +286,7 @@ export function createCallbackHandler(context) {
           }],
           [{
             text: COPY.buttons.back,
-            callback_data: fromHome ? "home" : "category:" + (s.current_task_category || "once")
+            callback_data: fromHome ? "currenttask:" + id : "task:" + id
           }]
         ]
       }, { tg, deleteMsg, save });
