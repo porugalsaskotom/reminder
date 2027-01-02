@@ -32,16 +32,6 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
 
   async function prompt(env, s, d, text, action) {
     s.pending_action = action;
-    const cancel = (action === "editdescription" || action === "editname") && s.editing_task_id
-      ? "task:" + s.editing_task_id
-      : action.startsWith("recurrence_") || action.startsWith("manual_")
-        ? "category:" + (
-          s.pending_task_type === "once"
-            ? "once"
-            : s.pending_recurrence?.category || s.current_task_category || (action.startsWith("manual_") ? "manual" : "daily")
-        )
-        : "settings";
-
     const rows = action === "editdescription"
       ? [[{ text: "🚫", callback_data: "descriptionempty" }]] : [];
     rows.push([{ text: COPY.buttons.back, callback_data: "flowcancel" }]);
