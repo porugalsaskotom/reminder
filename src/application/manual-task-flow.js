@@ -88,6 +88,7 @@ export function createManualTaskFlow(context) {
   async function selectDay(env, s, d, value) {
     const year = s.pending_date_year;
     const month = s.pending_date_month;
+    const origin = s.manual_flow_origin || "all";
     const day = Number(value);
     if (!year || !month || !Number.isInteger(day) || day < 1 || day > monthDays(year, month)) return;
     const selected = year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
@@ -104,8 +105,8 @@ export function createManualTaskFlow(context) {
     if (s.pending_action === "manual_complete_date") updated = completeManualTask(s, task.id, selected, d);
     else if (s.pending_action === "manual_edit_date") updated = updateManualTaskDate(s, task.id, selected, d);
     clearPendingFlow(s);
-    if (!updated) return showTaskDetail(env, s, task, d, "all");
-    return showTaskDetail(env, s, updated, d, s.manual_flow_origin || "all");
+    if (!updated) return showTaskDetail(env, s, task, d, origin);
+    return showTaskDetail(env, s, updated, d, origin);
   }
 
   function handlesCallback(data) {
@@ -122,9 +123,10 @@ export function createManualTaskFlow(context) {
     if (data === "manualfinish") {
       if (s.pending_action !== "manual_complete_choice") return;
       const task = s.tasks.find(item => item.id === s.manual_flow_task_id && item.type === "manual");
+      const origin = s.manual_flow_origin || "all";
       const updated = task && finishManualTask(s, task.id, d);
       clearPendingFlow(s);
-      return updated ? showTaskDetail(env, s, updated, d, s.manual_flow_origin || "all") : showCategory(env, s, d, "manual");
+      return updated ? showTaskDetail(env, s, updated, d, origin) : showCategory(env, s, d, "manual");
     }
     if (data.startsWith("manualeditdate:")) {
       const id = Number(data.slice("manualeditdate:".length));
@@ -137,6 +139,8 @@ export function createManualTaskFlow(context) {
       const task = s.tasks.find(item => item.id === s.manual_flow_task_id && item.type === "manual");
       if (mode === "complete" && s.pending_action !== "manual_complete_choice") return startCompletion(env, s, task, d, s.manual_flow_origin || "all");
       if (mode === "create") {
+        s.pending_date_year = null;
+        s.pending_date_month = null;
         s.pending_action = "manual_create_text";
         return prompt(env, s, d, COPY.prompts.taskName, "manual_create_text");
       }
