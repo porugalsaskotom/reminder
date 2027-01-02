@@ -144,6 +144,10 @@ export function createCallbackHandler(context) {
     if (data.startsWith("tasktogglehome:")) {
       const task = s.tasks.find(task => task.id === +data.slice(15));
       clearPendingFlow(s);
+      if (task?.type === "manual" && task.completed_at) {
+        toggleTaskCompletion(s, task.id, d);
+        return showHome(env, s, d, { tg, deleteMsg, save });
+      }
       if (task?.type === "manual") return manualTaskFlow.startCompletion(env, s, task, d, "home");
       if (task) toggleTaskCompletion(s, task.id, d);
       return showHome(env, s, d, { tg, deleteMsg, save });
@@ -153,6 +157,10 @@ export function createCallbackHandler(context) {
       const task = s.tasks.find(task => task.id === +data.slice(14));
       clearPendingFlow(s);
       if (!task) return showCategory(env, s, d);
+      if (task.type === "manual" && task.completed_at) {
+        toggleTaskCompletion(s, task.id, d);
+        return showTaskDetail(env, s, task, d, "all");
+      }
       if (task.type === "manual") return manualTaskFlow.startCompletion(env, s, task, d, "all");
       toggleTaskCompletion(s, task.id, d);
       return showTaskDetail(env, s, task, d, "all");
