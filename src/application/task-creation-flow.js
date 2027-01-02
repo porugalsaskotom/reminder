@@ -54,7 +54,8 @@ export function createTaskCreationFlow(context) {
       text: s.pending_task_text,
       description: "",
       recurrence: s.pending_recurrence,
-      type: s.pending_task_type || "periodic"
+      type: s.pending_task_type || "periodic",
+      startDate: s.pending_once_start_date || key(d, s.reset_at, s.utc_offset)
     }, d);
     if (!task) {
       if (!s.pending_task_text?.trim()) {
@@ -81,7 +82,7 @@ export function createTaskCreationFlow(context) {
   function handlesCallback(data) {
     return data === "recurrence_description_empty" ||
       ["addtype:", "rmonthday:", "ryearmonth:", "ryearday:", "rdateyear:",
-        "rdatemonth:", "rdateday:", "periodunit:"].some(prefix => data.startsWith(prefix));
+        "rdatemonth:", "rdateday:", "periodunit:", "onceyear:", "oncemonth:", "onceday:"].some(prefix => data.startsWith(prefix));
   }
 
   async function handleCallback(env, s, data, d) {
@@ -120,6 +121,57 @@ export function createTaskCreationFlow(context) {
       }
       return chooseDateUnit(env, s, d, type === "monthly" ? "monthly" :
         type === "yearly" ? "yearly" : "irregular");
+    }
+
+    if (data === "oncetoday") {
+      if (s.pending_action !== "once_start_choice") return;
+      s.pending_once_start_date = key(d, s.reset_at, s.utc_offset);
+      return finishNewTask(env, s, d);
+    }
+
+    if (data === "oncedate") {
+      if (s.pending_action !== "once_start_choice") return;
+      const year = Number(key(d, s.reset_at, s.utc_offset).slice(0, 4));
+      return dateChoices(env, s, d, COPY.prompts.chooseYear,
+        Array.from({ length: 7 }, (_, i) => ({ label: year + i, value: year + i })),
+        "onceyear:", 3);
+    }
+
+    if (data.startsWith("onceyear:")) {
+      if (s.pending_action !== "recurrence_start_date") return;
+      const year = Number(data.slice(9));
+      const currentYear = Number(key(d, s.reset_at, s.utc_offset).slice(0, 4));
+      if (!Number.isInteger(year) || year < currentYear || year > currentYear + 6) return;
+      s.pending_date_year = year;
+      return dateChoices(env, s, d, COPY.prompts.chooseMonth,
+        MONTHS.map((label, i) => ({ label, value: i + 1 })), "oncemonth:", 3);
+    }
+
+    if (data.startsWith("oncemonth:")) {
+      if (s.pending_action !== "recurrence_start_date" || !s.pending_date_year) return;
+      const month = Number(data.slice(10));
+      if (month < 1 || month > 12) return;
+      s.pending_date_month = month;
+      return dateChoices(env, s, d, COPY.prompts.chooseDay,
+        Array.from({ length: monthDays(s.pending_date_year, month) },
+          (_, i) => ({ label: i + 1, value: i + 1 })),
+        "onceday:", 7);
+    }
+
+    if (data.startsWith("onceday:")) {
+      if (s.pending_action !== "recurrence_start_date" ||
+          !s.pending_date_year || !s.pending_date_month) return;
+      const year = s.pending_date_year;
+      const month = s.pending_date_month;
+      const day = Number(data.slice(8));
+      if (day < 1 || day > monthDays(year, month)) return;
+      const selected = year + "-" + String(month).padStart(2, "0") +
+        "-" + String(day).padStart(2, "0");
+      if (selected < key(d, s.reset_at, s.utc_offset)) return;
+      s.pending_once_start_date = selected;
+      s.pending_date_year = null;
+      s.pending_date_month = null;
+      return finishNewTask(env, s, d);
     }
 
     if (data.startsWith("rmonthday:")) {
@@ -214,12 +266,12 @@ export function createTaskCreationFlow(context) {
 
   function handlesMessage(s) {
     return ["recurrence_type", "recurrence_start_date", "recurrence_month_day", "recurrence_year_date",
-      "recurrence_value", "recurrence_text", "recurrence_description"].includes(s.pending_action);
+      "recurrence_value", "recurrence_text", "recurrence_description", "once_start_choice"].includes(s.pending_action);
   }
 
   async function handleMessage(env, s, text, d) {
     if (s.pending_action === "recurrence_type" ||
-        ["recurrence_start_date", "recurrence_month_day", "recurrence_year_date"].includes(s.pending_action)) {
+        ["recurrence_start_date", "recurrence_month_day", "recurrence_year_date", "once_start_choice"].includes(s.pending_action)) {
       return save(env, s);
     }
     if (s.pending_action === "recurrence_value") {
@@ -234,6 +286,15 @@ export function createTaskCreationFlow(context) {
     if (s.pending_action === "recurrence_text") {
       if (text.length > 180) return prompt(env, s, d, COPY.validation.nameTooLong, "recurrence_text");
       s.pending_task_text = text;
+      if (s.pending_task_type === "once") {
+        s.pending_action = "once_start_choice";
+        await screen(env, s, COPY.prompts.onceStartDate, { inline_keyboard: [
+          [{ text: COPY.buttons.today, callback_data: "oncetoday" },
+            { text: COPY.buttons.setDate, callback_data: "oncedate" }],
+          [{ text: COPY.buttons.back, callback_data: "category:once" }]
+        ] }, { tg, deleteMsg, save });
+        return save(env, s);
+      }
       return finishNewTask(env, s, d);
     }
     if (s.pending_action === "recurrence_description") {
