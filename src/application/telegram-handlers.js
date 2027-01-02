@@ -17,6 +17,7 @@ export function createTelegramHandlers({ tg, deleteMsg, save, ui }) {
     s.pending_recurrence = null;
     s.pending_task_type = null;
     s.pending_task_text = null;
+    s.pending_once_start_date = null;
     s.pending_date_year = null;
     s.pending_date_month = null;
     s.pending_end_date = null;
