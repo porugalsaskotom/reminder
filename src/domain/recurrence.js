@@ -48,7 +48,11 @@ export function getTaskTypes() {
 }
 
 export function taskState(task, state, date = new Date()) {
-  if (task?.type === "once") return task.completed_at ? "done" : "active";
+  if (task?.type === "once") {
+    if (task.completed_at) return "done";
+    const startDate = task.start_date || task.created_at?.slice(0, 10);
+    return startDate && startDate > dayKey(date, state.reset_at, state.utc_offset) ? "waiting" : "active";
+  }
   const recurrence = taskType(task);
   if (recurrence.type !== "periodic" || !isValidPeriodicRecurrence(recurrence)) return "unsupported";
   return periodicTaskState(task, state, date);
@@ -76,7 +80,12 @@ export function pendingTasks(state, date = new Date()) {
 
 export function taskNextOccurrenceAt(task, state, date = new Date()) {
   if (task?.type === "once") {
-    return task.completed_at ? null : date.getTime();
+    if (task.completed_at) return null;
+    const startDate = task.start_date || task.created_at?.slice(0, 10);
+    if (!startDate) return date.getTime();
+    const [year, month, day] = startDate.split("-").map(Number);
+    const activation = Date.UTC(year, month - 1, day) - (Number((state.utc_offset || "+04:00").slice(1, 3)) * 60 + Number((state.utc_offset || "+04:00").slice(4, 6))) * 60000;
+    return (state.utc_offset || "+04:00").startsWith("-") ? Date.UTC(year, month - 1, day) + (Number((state.utc_offset || "-04:00").slice(1, 3)) * 60 + Number((state.utc_offset || "-04:00").slice(4, 6))) * 60000 : activation;
   }
   const status = taskState(task, state, date);
   if (status === "active") return date.getTime();
@@ -88,6 +97,14 @@ export function taskNextOccurrenceAt(task, state, date = new Date()) {
 
 export function taskDueAt(task, state, date = new Date()) {
   if (task?.type === "once") {
+    const startDate = task.start_date || task.created_at?.slice(0, 10);
+    if (startDate) {
+      const [year, month, day] = startDate.split("-").map(Number);
+      const offset = state.utc_offset || "+04:00";
+      const sign = offset.startsWith("-") ? -1 : 1;
+      const minutes = (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4, 6))) * sign;
+      return Date.UTC(year, month - 1, day, 6, 0) - minutes * 60000;
+    }
     const createdAt = new Date(task.created_at).getTime();
     return Number.isFinite(createdAt) ? createdAt : null;
   }
